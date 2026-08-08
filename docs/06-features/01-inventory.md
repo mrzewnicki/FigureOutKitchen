@@ -1,0 +1,117 @@
+# Lodówka (Inventory)
+
+Nazwa w UI: **Lodówka**. W kodzie: `inventory` / `pantry`.
+Mimo nazwy przechowuje wszystkie produkty spożywcze — także makarony, przetwory,
+produkty z zamrażarki i szafki.
+
+## Cel
+
+Utrzymać wiarygodny obraz tego, co użytkownik faktycznie posiada. Ten stan jest
+wejściem dla: „Znajdź przepis", kalendarza, prognozy zużycia i listy zakupów.
+
+## Modele
+
+`Product`, `InventoryItem`, `InventoryTransaction` — `docs/03-data-model.md`.
+
+Rozdzielenie produktu (definicji) od pozycji (posiadanej ilości) jest
+fundamentalne: jedno mleko w katalogu, trzy kartony o różnych datach ważności
+w spiżarni.
+
+## Ekrany
+
+| Ekran | Trasa | Zawartość |
+|---|---|---|
+| Lista spiżarni | `Pantry.List` | Pozycje pogrupowane po produkcie, z sumą stanu; wyszukiwarka; filtry: kategoria, miejsce przechowywania, „kończy się termin" |
+| Szczegół produktu | `Pantry.ProductDetail` | Wartości odżywcze, źródło danych, partie, historia transakcji |
+| Dodaj / edytuj | `Pantry.AddItem` | Wybór produktu (lub utworzenie), ilość, jednostka, data ważności, miejsce |
+| Katalog produktów | `Products.List` | Zarządzanie definicjami produktów niezależnie od stanu |
+| Skaner | `Pantry.Scanner` | Skanowanie kodu kreskowego (MVP 3) |
+
+## Dodawanie produktu — przepływ
+
+```
+1. Użytkownik wyszukuje nazwę
+2. Trafienie w katalogu?
+   TAK → wybiera produkt
+   NIE → tworzy produkt (nazwa, kategoria, jednostka domyślna)
+         → opcjonalnie pobiera dane odżywcze (OFF/USDA, MVP 3)
+3. Podaje ilość + jednostkę (QuantityInput)
+4. Opcjonalnie: data ważności, miejsce przechowywania, notatka
+5. Zapis: InventoryItem + InventoryTransaction(type='ADD')
+```
+
+Dopuszczalne jednostki: `g`, `kg`, `mg`, `ml`, `l`, `szt.`, `opakowanie`.
+Jednostka `opakowanie` wymaga wcześniejszego zdefiniowania rozmiaru opakowania
+w produkcie — inaczej blokujemy zapis z podpowiedzią, czego brakuje.
+
+## Zużycie i historia
+
+Każda zmiana stanu tworzy `InventoryTransaction`. Transakcje są append-only.
+
+Źródła zużycia:
+- ręczne (użytkownik zmniejsza ilość),
+- ugotowanie przepisu (tryb Gotowanie, MVP 4) — odejmuje składniki,
+- oznaczenie posiłku jako zjedzony w kalendarzu (MVP 2),
+- wyrzucenie po terminie (`DISCARD`, `reason.kind='expiry'`),
+- głos (MVP 4).
+
+Zużycie zdejmuje z partii wg **FEFO** (`04-domain-algorithms.md` §5).
+
+Ekran historii pokazuje transakcje produktu chronologicznie z powodem.
+Historia jest podstawą przyszłych statystyk zużycia — nie kasujemy jej.
+
+## Daty ważności
+
+- `expiryDate` jest opcjonalne.
+- Pozycje z terminem ≤ 3 dni: oznaczenie `warning`; po terminie: `danger`.
+- Sekcja „Kończy się termin" na górze listy, jeśli coś kwalifikuje.
+- Bliskość terminu podbija ranking przepisu w „Znajdź przepis"
+  (`expiryUrgency` w §6 algorytmów).
+
+## Skanowanie kodów kreskowych (MVP 3)
+
+```
+1. Kamera (react-native-vision-camera) + ML Kit barcode (EAN-8/EAN-13)
+2. Odczyt kodu → szukaj w products.barcodes (lokalnie)
+   TRAFIENIE → od razu ekran ilości
+   BRAK      → foodCache → Open Food Facts
+               TRAFIENIE → podgląd danych, użytkownik potwierdza utworzenie produktu
+               BRAK      → ręczne utworzenie produktu z zapamiętanym kodem
+3. Każdy nowy kod dopisujemy do product.barcodes
+```
+
+Wymagania UX skanera: ramka celownicza, informacja zwrotna (wibracja + dźwięk)
+po odczycie, obsługa braku uprawnień do kamery, możliwość ręcznego wpisania cyfr
+kodu (kod bywa nieczytelny).
+
+## Znajdź przepis
+
+Wejście z ekranu spiżarni. Algorytm: `04-domain-algorithms.md` §6.
+
+- Domyślnie kubełek `READY`.
+- Przycisk **„Mało brakuje do tych dań"** odsłania kubełek `ALMOST` (1–3 braki),
+  z wyszczególnieniem, czego brakuje i w jakiej ilości.
+- Przepisy wymagające sprzętu, którego nie ma, są oznaczone i spychane w dół.
+- To jest algorytm wbudowany. AI tu nie występuje.
+
+## Asystent głosowy (MVP 4)
+
+Komendy: „Dodaj mleko 2 litry", „Usuń mleko 1 opakowanie", „Ile mam mąki".
+Braki w wypowiedzi asystent uzupełnia pytaniami. Szczegóły:
+`10-voice-assistant.md`.
+
+## Reguły walidacji
+
+- `amount > 0`; wartości ujemne odrzucamy.
+- Zmiana jednostki na niekompatybilną wymaga danych konwersji — inaczej
+  komunikat „uzupełnij gramaturę / gęstość produktu".
+- Usunięcie produktu z katalogu, gdy istnieją pozycje lub przepisy go
+  używające: blokada + propozycja archiwizacji (`isArchived`).
+
+## Stany brzegowe
+
+- Ten sam produkt w `g` i w `szt.` bez `piece.grams` → stan pokazujemy rozbity
+  na dwie jednostki, nie sumujemy na siłę.
+- Produkt bez danych odżywczych → widoczny znacznik „brak danych" i skrót do
+  uzupełnienia.
+- Offline → dodawanie działa (Firestore cache), pobranie danych z OFF nie.

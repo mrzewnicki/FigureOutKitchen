@@ -1,0 +1,90 @@
+# 07 — Interfejs i doświadczenie użytkownika
+
+Cel wg specyfikacji: nowoczesny, prosty, płynnie animowany, intuicyjny
+i **uspokajający**. Czytelność w różnych rozdzielczościach.
+
+## Zasady projektowe
+
+1. **Jedna decyzja na ekran.** Ekran ma jedną główną akcję (FAB lub przycisk
+   główny). Reszta jest drugorzędna.
+2. **Spokojna paleta.** Stonowane zielenie i ciepłe neutralne; kolory
+   akcentowe używane oszczędnie i wyłącznie znaczeniowo (brak, ostrzeżenie,
+   sukces).
+3. **Nic nie miga i nie skacze.** Animacje wejścia 180–240 ms, `ease-out`;
+   przejścia list – `LinearTransition` z Reanimated. Brak animacji dłuższych
+   niż 400 ms.
+4. **Czytelność przed gęstością.** Minimalny rozmiar tekstu podstawowego 16 sp,
+   kontrast ≥ 4.5:1, obszar dotyku ≥ 48 dp.
+5. **Stan pusty zawsze coś podpowiada.** Każda lista ma ekran pusty
+   z jednym zdaniem i akcją.
+
+## Tokeny (`src/ui/theme/`)
+
+```ts
+spacing:      4, 8, 12, 16, 24, 32, 48          // skala 4 pt
+radius:       sm 8, md 12, lg 16, pill 999
+typography:   display 28/34, title 22/28, subtitle 18/24,
+              body 16/22, caption 13/18         // rozmiar/interlinia
+elevation:    0, 1, 2, 3                        // cienie + tint
+duration:     fast 120, base 200, slow 320
+easing:       standard (0.2, 0, 0, 1)
+```
+
+Kolory semantyczne (jasny i ciemny wariant obowiązkowo):
+
+```
+surface, surfaceVariant, background, outline
+textPrimary, textSecondary, textDisabled
+primary, onPrimary
+success        → produkt dostępny, posiłek zbilansowany
+warning        → mało brakuje, zbliża się termin ważności
+danger         → brak produktów, przeterminowane
+info           → dane niepełne / źródło zewnętrzne
+```
+
+**Znaczenie kolorów jest globalne.** Czerwona karta w kalendarzu = brak
+produktów (`04-domain-algorithms.md` §7). Żółta = 1–3 braki. Zielona = gotowe.
+Nigdy nie używamy tych kolorów dekoracyjnie.
+
+## Prymitywy (`src/ui/components/`)
+
+`Screen`, `AppBar`, `Card`, `ListItem`, `Button` (primary/secondary/ghost),
+`IconButton`, `TextField`, `QuantityInput` (liczba + wybór jednostki),
+`Chip`, `Tag`, `SegmentedControl`, `Sheet`, `ConfirmDialog`, `EmptyState`,
+`Skeleton`, `Toast`, `NutritionBar` (pasek udziału makro), `StatusDot`.
+
+`QuantityInput` i `NutritionBar` są kluczowe — pojawiają się w większości
+funkcji i muszą być spójne.
+
+## Wzorce ekranów
+
+| Wzorzec | Zastosowanie |
+|---|---|
+| Lista + wyszukiwarka + filtry w nagłówku | Spiżarnia, Przepisy, Produkty |
+| Bottom sheet do szybkiego dodania | Dodanie produktu, dodanie pozycji do listy |
+| Ekran szczegółu z sekcjami | Produkt, Przepis |
+| Kreator wielokrokowy | Nowy przepis (podstawy → składniki → kroki → sprzęt) |
+| Tryb pełnoekranowy | Gotowanie, Skaner, Zakupy |
+
+## Dostępność
+
+- Wszystkie ikony mają `accessibilityLabel` z i18n.
+- Skalowanie czcionki systemowej respektowane do 130%; layouty nie mogą się
+  łamać (testujemy przy 130%).
+- Tryb ciemny od początku — nie doklejamy go później.
+- Tryb gotowania i tryb zakupów: duża typografia, wysoki kontrast, blokada
+  wygaszania ekranu.
+
+## Animacje — konkretne miejsca
+
+- Dodanie produktu do spiżarni: pozycja wjeżdża z fade + slide 8 dp.
+- Odznaczenie pozycji w trybie zakupów: przekreślenie + wygaszenie do 40%.
+- Przejście między krokami gotowania: poziomy slide z gestem swipe.
+- Zmiana liczby porcji: liczby animowane (`withTiming`), bez przeładowania listy.
+- Wszystkie animacje respektują `AccessibilityInfo.isReduceMotionEnabled`.
+
+## Ikonografia i grafika
+
+- Jeden zestaw ikon (Phosphor lub Lucide), waga „regular", rozmiar 24 dp.
+- Zdjęcia przepisów: proporcja 4:3, `resizeMode="cover"`, placeholder
+  z pierwszą literą nazwy na tle koloru pochodnego od hasha nazwy.

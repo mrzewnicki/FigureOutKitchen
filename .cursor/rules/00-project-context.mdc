@@ -1,0 +1,30 @@
+---
+alwaysApply: true
+---
+
+# Moja Spiżarnia — kontekst obowiązkowy
+
+Przed rozpoczęciem zadania przeczytaj `cursor.manifest` i wskazane w nim
+dokumenty właściwe dla zakresu zadania. Nie zgaduj modelu danych ani wzorów —
+są zapisane w `docs/03-data-model.md` i `docs/04-domain-algorithms.md`.
+
+## Zasady twarde
+
+- Aplikacja: React Native, Android, `minSdkVersion 28`.
+- Nazwy w kodzie (pliki, typy, funkcje, klucze i18n) po **angielsku**.
+  Teksty widoczne dla użytkownika wyłącznie po **polsku** i wyłącznie przez i18n.
+- Żaden tekst nie może być zahardkodowany w komponencie — używamy `t('...')`.
+- **AI nie liczy wartości odżywczych.** Kalorie, makro i bilans liczą
+  deterministyczne funkcje z `src/domain/`.
+- Dane żywieniowe pochodzą wyłącznie ze źródeł opisanych w `docs/05-data-sources.md`
+  albo są wprowadzone ręcznie przez użytkownika. Nie generujemy ich.
+- Logika domenowa (kalkulacje, dopasowania, prognozy) żyje w `src/domain/`,
+  jest czysta (bez I/O) i pokryta testami jednostkowymi.
+- Zmiana zakresu funkcji ⇒ aktualizacja odpowiedniego pliku w `plan/` i `docs/`.
+
+## Commity
+
+- Pracujemy na `master`.
+- Commit po każdej ukończonej funkcji z planu.
+- Format: `<typ>(<obszar>): <opis zmiany> [MVP<n>]`
+- **Nigdy nie commituj bez zgody użytkownika** — zaproponuj treść i poczekaj.

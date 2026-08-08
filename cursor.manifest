@@ -1,0 +1,67 @@
+# cursor.manifest — Moja Spiżarnia (MyPantry)
+
+Indeks wiedzy kontekstowej projektu. Agent pracujący nad zadaniem powinien
+przeczytać ten plik jako pierwszy, a następnie tylko te dokumenty, które
+dotyczą jego zadania.
+
+project:
+  displayName: "Moja spiżarnia"
+  codeName: "MyPantry"
+  platform: "Android (React Native)"
+  minSdk: 28            # Android 9
+  language_ui: "pl-PL"  # jedyny język UI, ale wszystko przez klucze i18n
+  language_code: "en"   # identyfikatory, nazwy plików, typy, klucze i18n
+  distribution: "Google Play — Internal Testing (jedno konto Google)"
+  branch: "master"
+
+specification:
+  source: "docs/00-source-spec.md"   # oryginalna specyfikacja użytkownika (źródło prawdy dla wymagań)
+
+docs:
+  - path: docs/01-product-overview.md
+    scope: "Wizja, zakres, aktorzy, słownik pojęć PL/EN, zasady produktowe"
+  - path: docs/02-architecture.md
+    scope: "Stack, warstwy, struktura katalogów, nawigacja, stan, offline, zależności"
+  - path: docs/03-data-model.md
+    scope: "Modele domenowe (TypeScript), kolekcje Firestore, indeksy, wersjonowanie schematu"
+  - path: docs/04-domain-algorithms.md
+    scope: "Konwersja jednostek, kalkulacje odżywcze, bilans, dopasowanie przepisów, prognoza zużycia, generowanie listy zakupów"
+  - path: docs/05-data-sources.md
+    scope: "PZH, USDA FoodData Central, Open Food Facts, EFSA — licencje, integracja, cache, priorytety"
+  - path: docs/07-ui-ux.md
+    scope: "Design system, tokeny, animacje, dostępność, wzorce ekranów"
+  - path: docs/08-security-and-auth.md
+    scope: "Bramka PIN, logowanie Google, reguły Firestore, przechowywanie sekretów, ryzyka"
+  - path: docs/09-localization.md
+    scope: "Konwencja kluczy i18n, pluralizacja, formatowanie liczb/jednostek/dat"
+  - path: docs/10-conventions.md
+    scope: "Konwencje kodu, testów, nazewnictwa, gita i commitów"
+  - path: docs/11-release.md
+    scope: "Build, podpisywanie, EAS/Gradle, publikacja w Internal Testing"
+
+features:
+  - path: docs/06-features/01-inventory.md          # Lodówka (spiżarnia) + skanowanie kodów
+  - path: docs/06-features/02-kitchen-equipment.md  # Kuchnia
+  - path: docs/06-features/03-recipes.md            # Przepisy
+  - path: docs/06-features/04-cooking-mode.md       # Gotowanie
+  - path: docs/06-features/05-calendar.md           # Kalendarz i planowanie posiłków
+  - path: docs/06-features/06-shopping.md           # Lista zakupów + tryb Zakupy
+  - path: docs/06-features/07-user-settings.md      # Ustawienia użytkownika
+  - path: docs/06-features/08-calculators.md        # Kalkulatory
+  - path: docs/06-features/09-ai.md                 # Funkcje AI
+  - path: docs/06-features/10-voice-assistant.md    # Asystent głosowy
+
+plan:
+  - path: plan/roadmap.md    # kolejność etapów, zależności, decyzje otwarte
+  - path: plan/mvp-1.md      # Produkty → Lodówka → Przepisy → Kalkulator → Lista zakupów
+  - path: plan/mvp-2.md      # Kalendarz → prognozowanie → automatyczna lista zakupów
+  - path: plan/mvp-3.md      # Skanowanie, AI, zamienniki
+  - path: plan/mvp-4.md      # Asystent głosowy, tryb gotowania, TTS
+
+hard_rules:
+  - "AI nigdy nie liczy wartości odżywczych — wyłącznie deterministyczne algorytmy z docs/04."
+  - "Aplikacja nie wymyśla danych żywieniowych — pochodzą ze źródeł z docs/05 lub od użytkownika."
+  - "Każdy tekst widoczny dla użytkownika przechodzi przez klucz i18n."
+  - "Nazwy w kodzie po angielsku, treści UI po polsku."
+  - "Plany MVP aktualizujemy na bieżąco, gdy zmienia się zakres."
+  - "Commit po każdej ukończonej funkcji z planu, zawsze po zatwierdzeniu przez użytkownika."
