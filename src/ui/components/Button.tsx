@@ -1,0 +1,102 @@
+import React from 'react';
+import {
+  ActivityIndicator,
+  Pressable,
+  StyleProp,
+  View,
+  ViewStyle,
+} from 'react-native';
+
+import {minTouchSize, useTheme} from '../theme';
+import {Text} from './Text';
+
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
+
+export interface ButtonProps {
+  label: string;
+  onPress: () => void;
+  variant?: ButtonVariant;
+  disabled?: boolean;
+  loading?: boolean;
+  fullWidth?: boolean;
+  accessibilityLabel?: string;
+  style?: StyleProp<ViewStyle>;
+  testID?: string;
+}
+
+export function Button({
+  label,
+  onPress,
+  variant = 'primary',
+  disabled = false,
+  loading = false,
+  fullWidth = true,
+  accessibilityLabel,
+  style,
+  testID,
+}: ButtonProps) {
+  const theme = useTheme();
+  const isInactive = disabled || loading;
+
+  const palette = {
+    primary: {
+      background: theme.colors.primary,
+      pressed: theme.colors.primaryPressed,
+      border: 'transparent',
+      text: 'textOnPrimary' as const,
+    },
+    secondary: {
+      background: theme.colors.surface,
+      pressed: theme.colors.surfaceVariant,
+      border: theme.colors.outline,
+      text: 'textPrimary' as const,
+    },
+    ghost: {
+      background: 'transparent',
+      pressed: theme.colors.surfaceVariant,
+      border: 'transparent',
+      text: 'primary' as const,
+    },
+    danger: {
+      background: theme.colors.danger,
+      pressed: theme.colors.danger,
+      border: 'transparent',
+      text: 'textOnPrimary' as const,
+    },
+  }[variant];
+
+  return (
+    <Pressable
+      testID={testID}
+      onPress={onPress}
+      disabled={isInactive}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityState={{disabled: isInactive, busy: loading}}
+      style={({pressed}) => [
+        {
+          minHeight: minTouchSize,
+          alignItems: 'center',
+          justifyContent: 'center',
+          paddingHorizontal: theme.spacing.lg,
+          borderRadius: theme.radius.md,
+          borderWidth: palette.border === 'transparent' ? 0 : 1,
+          borderColor: palette.border,
+          backgroundColor: pressed ? palette.pressed : palette.background,
+          opacity: isInactive ? 0.5 : 1,
+          alignSelf: fullWidth ? 'stretch' : 'flex-start',
+        },
+        style,
+      ]}>
+      {loading ? (
+        <ActivityIndicator color={theme.colors[palette.text]} />
+      ) : (
+        <View>
+          <Text variant="bodyStrong" color={palette.text}>
+            {label}
+          </Text>
+        </View>
+      )}
+    </Pressable>
+  );
+}
