@@ -1,0 +1,134 @@
+{
+  "common": {
+    "appName": "Moja spiżarnia",
+    "action": {
+      "cancel": "Anuluj",
+      "confirm": "Potwierdź",
+      "save": "Zapisz",
+      "delete": "Usuń",
+      "edit": "Edytuj",
+      "add": "Dodaj",
+      "back": "Wstecz",
+      "retry": "Spróbuj ponownie"
+    },
+    "unit": {
+      "mg": "mg",
+      "g": "g",
+      "kg": "kg",
+      "ml": "ml",
+      "l": "l",
+      "piece": "szt.",
+      "package": "opak."
+    }
+  },
+
+  "auth": {
+    "pin": {
+      "title": "Kod dostępu",
+      "description": "Wprowadź kod PIN, aby odblokować aplikację.",
+      "field": {
+        "label": "PIN",
+        "placeholder": "••••"
+      },
+      "action": {
+        "unlock": "Odblokuj"
+      },
+      "error": {
+        "invalid": "Nieprawidłowy kod PIN.",
+        "tooShort": "Kod PIN ma 4 cyfry."
+      },
+      "attemptsLeft_one": "Została {{count}} próba.",
+      "attemptsLeft_few": "Zostały {{count}} próby.",
+      "attemptsLeft_many": "Zostało {{count}} prób.",
+      "lockedFor_one": "Zbyt wiele prób. Odczekaj {{count}} sekundę.",
+      "lockedFor_few": "Zbyt wiele prób. Odczekaj {{count}} sekundy.",
+      "lockedFor_many": "Zbyt wiele prób. Odczekaj {{count}} sekund."
+    },
+    "login": {
+      "title": "Zaloguj się",
+      "description": "Aplikacja korzysta z konta Google do przechowywania Twoich danych.",
+      "action": {
+        "google": "Zaloguj się kontem Google",
+        "signOut": "Wyloguj się"
+      },
+      "error": {
+        "generic": "Nie udało się zalogować. Spróbuj ponownie.",
+        "cancelled": "Logowanie zostało przerwane."
+      },
+      "pending": {
+        "title": "Logowanie niedostępne",
+        "description": "Połączenie z Firebase nie jest jeszcze skonfigurowane. Ten ekran zostanie uruchomiony po utworzeniu projektu Firebase."
+      }
+    }
+  },
+
+  "navigation": {
+    "tab": {
+      "pantry": "Lodówka",
+      "recipes": "Przepisy",
+      "calendar": "Kalendarz",
+      "shopping": "Zakupy",
+      "more": "Więcej"
+    }
+  },
+
+  "pantry": {
+    "list": {
+      "title": "Lodówka",
+      "empty": {
+        "title": "Twoja spiżarnia jest pusta",
+        "description": "Dodaj pierwszy produkt, żeby aplikacja wiedziała, czym dysponujesz.",
+        "action": "Dodaj produkt"
+      }
+    }
+  },
+
+  "recipes": {
+    "list": {
+      "title": "Przepisy",
+      "empty": {
+        "title": "Brak przepisów",
+        "description": "Zapisz swój pierwszy przepis, żeby móc planować posiłki."
+      }
+    }
+  },
+
+  "calendar": {
+    "week": {
+      "title": "Kalendarz",
+      "empty": {
+        "title": "Plan jest pusty",
+        "description": "Zaplanuj posiłki, a aplikacja policzy, czego zabraknie."
+      }
+    }
+  },
+
+  "shopping": {
+    "lists": {
+      "title": "Zakupy",
+      "empty": {
+        "title": "Brak list zakupów",
+        "description": "Lista powstanie na podstawie planu posiłków i stanu spiżarni."
+      }
+    }
+  },
+
+  "more": {
+    "home": {
+      "title": "Więcej",
+      "section": {
+        "equipment": "Kuchnia",
+        "calculators": "Kalkulatory",
+        "settings": "Ustawienia"
+      }
+    }
+  },
+
+  "errors": {
+    "network": {
+      "offline": "Brak połączenia z internetem.",
+      "timeout": "Przekroczono czas oczekiwania."
+    },
+    "unknown": "Coś poszło nie tak."
+  }
+}
