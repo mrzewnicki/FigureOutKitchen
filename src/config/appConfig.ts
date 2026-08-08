@@ -1,0 +1,18 @@
+import {OPENAI_API_KEY, OPENAI_MODEL, PIN_HASH, USDA_API_KEY} from '@env';
+
+/**
+ * Wartości wstrzykiwane na etapie budowania z pliku .env.
+ * Sekrety nie trafiają do repozytorium — patrz docs/08-security-and-auth.md.
+ */
+export const appConfig = {
+  pinHash: PIN_HASH ?? '',
+  openAi: {
+    apiKey: OPENAI_API_KEY ?? '',
+    model: OPENAI_MODEL ?? '',
+  },
+  usdaApiKey: USDA_API_KEY ?? '',
+} as const;
+
+export function isPinConfigured(): boolean {
+  return appConfig.pinHash.length > 0;
+}
