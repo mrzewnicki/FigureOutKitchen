@@ -1,5 +1,7 @@
 export {AppBar} from './AppBar';
 export type {AppBarProps} from './AppBar';
+export {Badge} from './Badge';
+export type {BadgeProps, BadgeTone} from './Badge';
 export {Button} from './Button';
 export type {ButtonProps, ButtonVariant} from './Button';
 export {Card} from './Card';
@@ -10,6 +12,8 @@ export {EmptyState} from './EmptyState';
 export type {EmptyStateProps} from './EmptyState';
 export {ListItem} from './ListItem';
 export type {ListItemProps} from './ListItem';
+export {QuantityInput} from './QuantityInput';
+export type {QuantityInputProps} from './QuantityInput';
 export {Screen} from './Screen';
 export type {ScreenProps} from './Screen';
 export {Text} from './Text';

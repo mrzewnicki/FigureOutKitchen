@@ -6,6 +6,8 @@
 export const Routes = {
   pantryTab: 'PantryTab',
   pantryList: 'Pantry.List',
+  pantryAddItem: 'Pantry.AddItem',
+  pantryProduct: 'Pantry.Product',
 
   recipesTab: 'RecipesTab',
   recipeList: 'Recipes.List',
@@ -18,6 +20,9 @@ export const Routes = {
 
   moreTab: 'MoreTab',
   moreHome: 'More.Home',
+
+  productList: 'Products.List',
+  productForm: 'Products.Form',
 } as const;
 
 export type RouteName = (typeof Routes)[keyof typeof Routes];

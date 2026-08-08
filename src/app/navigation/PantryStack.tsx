@@ -1,0 +1,32 @@
+import React from 'react';
+import {createNativeStackNavigator} from '@react-navigation/native-stack';
+
+import {AddInventoryItemScreen} from '@/features/pantry/screens/AddInventoryItemScreen';
+import {PantryListScreen} from '@/features/pantry/screens/PantryListScreen';
+import {PantryProductScreen} from '@/features/pantry/screens/PantryProductScreen';
+import {ProductFormScreen} from '@/features/products/screens/ProductFormScreen';
+
+import {Routes} from './routes';
+import type {AppStackParamList} from './types';
+
+const Stack = createNativeStackNavigator<AppStackParamList>();
+
+/**
+ * Nagłówki rysujemy sami komponentem `AppBar`, więc systemowy jest wyłączony.
+ */
+export function PantryStack() {
+  return (
+    <Stack.Navigator screenOptions={{headerShown: false}}>
+      <Stack.Screen name={Routes.pantryList} component={PantryListScreen} />
+      <Stack.Screen
+        name={Routes.pantryAddItem}
+        component={AddInventoryItemScreen}
+      />
+      <Stack.Screen
+        name={Routes.pantryProduct}
+        component={PantryProductScreen}
+      />
+      <Stack.Screen name={Routes.productForm} component={ProductFormScreen} />
+    </Stack.Navigator>
+  );
+}

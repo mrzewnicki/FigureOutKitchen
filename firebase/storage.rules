@@ -1,0 +1,26 @@
+rules_version = '2';
+
+// Zdjęcia przepisów. Dostęp wyłącznie dla właściciela aplikacji (UID konta
+// z Firebase Auth). Limit rozmiaru i typu chroni przed przypadkowym wrzuceniem
+// dużych plików — Storage jest płatny za transfer.
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isOwner() {
+      return request.auth != null && request.auth.uid == 'jbrukhgsopgGlBJQhX1CdU8OFv22';
+    }
+
+    match /users/{uid}/recipes/{allPaths=**} {
+      allow read: if isOwner() && uid == request.auth.uid;
+      allow write: if isOwner()
+        && uid == request.auth.uid
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

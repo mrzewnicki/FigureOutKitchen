@@ -1,0 +1,36 @@
+{
+  "_comment": "Szablon. Prawdziwy google-services.json pobierz przez `firebase apps:sdkconfig ANDROID <appId> --out android/app/google-services.json`. Plik nie trafia do repozytorium (.gitignore).",
+  "project_info": {
+    "project_number": "TWÓJ_PROJECT_NUMBER",
+    "project_id": "TWÓJ_PROJECT_ID",
+    "storage_bucket": "TWÓJ_PROJECT_ID.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:TWÓJ_PROJECT_NUMBER:android:XXXXXXXXXXXXXXXX",
+        "android_client_info": {
+          "package_name": "pl.mypantry.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "_comment": "Pojawia się po włączeniu logowania Google w konsoli Firebase (Authentication → Sign-in method). Type 3 = Web client, jego client_id to webClientId dla GoogleSignin.configure().",
+          "client_id": "TWÓJ_WEB_CLIENT_ID.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "TWÓJ_API_KEY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

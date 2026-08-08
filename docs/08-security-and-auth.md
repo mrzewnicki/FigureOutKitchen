@@ -37,6 +37,26 @@ dostępu do danych są reguły Firestore związane z konkretnym UID.
 - **`google-services.json` nie trafia do repozytorium** — jest w `.gitignore`,
   a w repo leży `google-services.example.json` z opisem pól.
 
+## Projekt Firebase
+
+- Project ID: `mypantry-pl-app` (region danych: `eur3`, multi-region UE).
+- Utworzony i skonfigurowany przez Firebase CLI: `firebase projects:create`,
+  `firebase apps:create ANDROID`, `firebase apps:android:sha:create`,
+  `firebase apps:sdkconfig`, `firebase firestore:databases:create`,
+  `firebase deploy --only firestore`.
+- Konfiguracja w repo: `.firebaserc`, `firebase.json`, `firebase/firestore.rules`,
+  `firebase/firestore.indexes.json`, `firebase/storage.rules`.
+- Plan **Blaze** (pay-as-you-go) aktywny — konto rozliczeniowe podłączone przez
+  właściciela. Storage (domyślny bucket, `europe-west1`) utworzony i reguły wdrożone.
+- Logowanie Google **włączone** w konsoli (Authentication → Sign-in method).
+  `webClientId` (OAuth client typ 3) jest w `android/app/google-services.json`
+  i trzeba go użyć w `GoogleSignin.configure({ webClientId: ... })`.
+- Nazwa aplikacji widoczna na ekranie zgody OAuth (Google Sign-In) to
+  osobne ustawienie — Google Cloud Console → *APIs & Services* →
+  *OAuth consent screen* → *App name*. Nie ma do tego publicznego API dla
+  projektów spoza organizacji Google Workspace (IAP Brands API odrzuca takie
+  projekty), więc zmienia się je tylko ręcznie w konsoli.
+
 ## Reguły Firestore
 
 Aplikacja jest jednoosobowa, więc reguły mogą być maksymalnie restrykcyjne.
@@ -46,7 +66,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{db}/documents {
 
-    // Tylko właściciel aplikacji. OWNER_UID wstawiamy po pierwszym logowaniu.
+    // Tylko właściciel aplikacji — konkretny UID z Firebase Auth.
     function isOwner() {
       return request.auth != null && request.auth.uid == 'OWNER_UID';
     }
@@ -71,8 +91,13 @@ Reguły trzymamy w repo (`firebase/firestore.rules`) i wdrażamy przez
 `firebase deploy --only firestore:rules`. Do reguł piszemy testy w emulatorze
 (`@firebase/rules-unit-testing`) — przynajmniej: obcy UID nie czyta i nie pisze.
 
+W repozytorium `OWNER_UID` jest już zastąpiony realnym identyfikatorem konta
+właściciela, a reguły są wdrożone. Procedura zmiany konta: `docs/12-firebase-setup.md`.
+
 Firebase Storage (zdjęcia przepisów) dostaje analogiczną regułę na
-`users/{uid}/recipes/**`.
+`users/{uid}/recipes/**`, dodatkowo z limitem rozmiaru pliku (5 MB) i wymogiem
+typu `image/*` — Storage jest rozliczany za transfer, więc ograniczenie wejścia
+jest zabezpieczeniem kosztowym, nie tylko porządkowym.
 
 ## Klucz OpenAI — ryzyko przyjęte świadomie
 

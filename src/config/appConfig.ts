@@ -1,4 +1,10 @@
-import {OPENAI_API_KEY, OPENAI_MODEL, PIN_HASH, USDA_API_KEY} from '@env';
+import {
+  GOOGLE_WEB_CLIENT_ID,
+  OPENAI_API_KEY,
+  OPENAI_MODEL,
+  PIN_HASH,
+  USDA_API_KEY,
+} from '@env';
 
 /**
  * Wartości wstrzykiwane na etapie budowania z pliku .env.
@@ -11,6 +17,7 @@ export const appConfig = {
     model: OPENAI_MODEL ?? '',
   },
   usdaApiKey: USDA_API_KEY ?? '',
+  googleWebClientId: GOOGLE_WEB_CLIENT_ID ?? '',
 } as const;
 
 export function isPinConfigured(): boolean {

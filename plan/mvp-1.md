@@ -17,16 +17,16 @@ Legenda statusu: `todo` / `in progress` / `done`.
 | # | Funkcja | Status | Zakres |
 |---|---|---|---|
 | 0.1 | Inicjalizacja projektu | **done** | RN 0.86.2 + TypeScript strict, ESLint (czystość `src/domain`, kontrola literałów i18n), Prettier, Jest z aliasem `@/`, struktura `src/` z `docs/02-architecture.md`, `minSdkVersion 28`, `applicationId pl.mypantry.app`, build debug potwierdzony |
-| 0.2 | Projekt Firebase | **blocked (D7)** | Projekt, aplikacja Android, `google-services.json` poza repo, Firestore + Storage, reguły z `docs/08` + testy reguł w emulatorze |
+| 0.2 | Projekt Firebase | **in progress** | Zrobione (przez Firebase CLI + API): projekt `mypantry-pl-app` (plan **Blaze**), appka Android `pl.mypantry.app` + SHA-1/SHA-256 (debug), `google-services.json` poza repo (`google-services.example.json` w repo), Firestore (`eur3`) i Storage (`europe-west1`) włączone, `firebase/firestore.rules`, `firebase/storage.rules`, `firebase/firestore.indexes.json` wdrożone, reguły przypięte do realnego UID właściciela (zapis i odczyt działają). Zostaje: testy reguł w emulatorze (`@firebase/rules-unit-testing`) |
 | 0.3 | Bramka PIN | **done** | `src/domain/auth/pinPolicy.ts` (hash sha256, limit 5 prób, blokady 30 s / 2 min / 10 min, sesja 30 dni) + 22 testy, ekran PIN, stan w Keychain |
-| 0.4 | Logowanie Google | **blocked (D7)** | Google Sign-In → Firebase Auth, ekran logowania, wylogowanie, obsługa anulowania |
+| 0.4 | Logowanie Google | **done** | `useAuthStore` z realnym `GoogleSignin.signIn()` → `signInWithCredential()`, nasłuch `onAuthStateChanged`, ekran logowania z obsługą błędu/anulowania, wylogowanie (Firebase + Google), zweryfikowane na emulatorze (ekran logowania Google się otwiera). Nazwa aplikacji na ekranie zgody OAuth pozostaje osobnym manualnym krokiem w konsoli — patrz `docs/08-security-and-auth.md` |
 | 0.5 | i18n | **done** | i18next + `pl.json`, konwencja kluczy, pluralizacja PL, typowanie kluczy, reguła lintera na literały w JSX |
-| 0.6 | Design system | **in progress** | Zrobione: tokeny, motyw jasny/ciemny, `Screen`, `AppBar`, `Text`, `Button`, `Card`, `ListItem`, `EmptyState`, `Chip`, `TextField`. Zostaje: `Sheet`, `QuantityInput` (wymaga typu `Unit` z kroku 2.1), `NutritionBar`, `Skeleton`, `Toast` |
+| 0.6 | Design system | **in progress** | Zrobione: tokeny, motyw jasny/ciemny, `Screen`, `AppBar`, `Text`, `Button`, `Card`, `ListItem`, `EmptyState`, `Chip`, `TextField`, `Badge`, `QuantityInput`. Zostaje: `Sheet`, `NutritionBar`, `Skeleton`, `Toast` |
 | 0.7 | Nawigacja | **done** | Root (PIN → logowanie → zakładki), 5 zakładek z ikonami, stabilne nazwy tras w `src/app/navigation/routes.ts` |
 
-Uwaga do 0.6: `QuantityInput` przeniesiony do etapu 2, bo zależy od typu `Unit`
-i danych konwersji produktu. `Sheet` powstanie razem z pierwszym ekranem, który
-go potrzebuje (dodawanie pozycji do spiżarni).
+Uwaga do 0.6: `Sheet` nie powstał, bo dodawanie pozycji do spiżarni zrobiliśmy
+jako pełny ekran w stosie nawigacji — formularz ma kilka sekcji i w arkuszu
+byłby ciasny. `Sheet` doczeka funkcji, która faktycznie go potrzebuje.
 
 **Commity:** po każdej pozycji, np.
 `chore(build): inicjalizacja projektu React Native z TypeScript [MVP1]`
@@ -37,11 +37,11 @@ go potrzebuje (dodawanie pozycji do spiżarni).
 
 | # | Funkcja | Status | Kryteria akceptacji |
 |---|---|---|---|
-| 1.1 | Model i repozytorium produktów | todo | Typy z `docs/03`, `ProductRepository` (CRUD + wyszukiwanie po `nameNormalized`), walidacja `zod`, testy mapperów |
-| 1.2 | Normalizacja i wyszukiwanie | todo | `normalize()` z polskimi diakrytykami (testy dla `ł`, `ą`, `ż`), dopasowanie: dokładne → prefiks → zawieranie → Levenshtein |
-| 1.3 | Lista produktów | todo | Wirtualizowana lista, wyszukiwarka, filtr kategorii, stan pusty |
-| 1.4 | Dodanie / edycja produktu | todo | Nazwa, kategoria, jednostka domyślna, dane konwersji (gęstość, gramatura sztuki, opakowanie), wartości odżywcze ręcznie, `source.provider='user'` |
-| 1.5 | Archiwizacja produktu | todo | Blokada usunięcia używanego produktu, propozycja `isArchived` |
+| 1.1 | Model i repozytorium produktów | **done** | Typy w `src/domain/types/`, kodeki z walidacją `zod` (`src/data/codecs/`) + 23 testy mapperów, repozytorium na modularnym API Firestore z nasłuchem `onSnapshot` |
+| 1.2 | Normalizacja i wyszukiwanie | **done** | `normalize()` z jawną mapą polskich diakrytyków (`ł` i `ą` nie rozkładają się przez NFD), `matchByName`: dokładne → prefiks → zawieranie → Levenshtein z limitem; 17 testów |
+| 1.3 | Lista produktów | **done** | `ProductListScreen`: `FlatList`, wyszukiwarka, filtr kategorii (tylko kategorie faktycznie użyte), przełącznik archiwum, stan pusty z akcją |
+| 1.4 | Dodanie / edycja produktu | **done** | `ProductFormScreen`: nazwa, marka, aliasy, kategoria, jednostka domyślna, dane konwersji (gęstość, gramatura sztuki, opakowanie), wartości odżywcze z etykiety, `source.provider='user'` |
+| 1.5 | Archiwizacja produktu | **done** | Usuwania nie ma wcale — jedyną operacją jest archiwum, a produkt używany w spiżarni informuje o tym wprost w formularzu |
 
 ---
 
@@ -49,13 +49,13 @@ go potrzebuje (dodawanie pozycji do spiżarni).
 
 | # | Funkcja | Status | Kryteria akceptacji |
 |---|---|---|---|
-| 2.1 | Konwersja jednostek (domain) | todo | `toCanonical`, `convert` wg `docs/04 §1`; testy: kg→g, l→ml, opakowanie bez definicji, brak gęstości, sztuki→gramy |
-| 2.2 | Model spiżarni i repozytorium | todo | `InventoryItem` + `InventoryTransaction`, zapis `canonical` przy zapisie |
-| 2.3 | Dodanie pozycji do spiżarni | todo | Wybór/utworzenie produktu, `QuantityInput`, data ważności, miejsce; transakcja `ADD` |
-| 2.4 | Lista spiżarni ze stanem | todo | Grupowanie po produkcie, suma stanu (`docs/04 §5`), filtry, sekcja „kończy się termin" |
-| 2.5 | Zużycie i korekta (FEFO) | todo | `consume()` zdejmuje z partii FEFO, tworzy transakcje; testy: wiele partii, częściowe zużycie, niedobór |
-| 2.6 | Historia produktu | todo | Chronologiczna lista transakcji z powodem |
-| 2.7 | Terminy ważności | todo | Oznaczenia `warning` (≤3 dni) i `danger` (po terminie), akcja „wyrzuć" → transakcja `DISCARD` |
+| 2.1 | Konwersja jednostek (domain) | **done** | `toCanonical`, `convert`, `fromCanonical` wg `docs/04 §1`; 25 testów, w tym opakowanie bez definicji, brak gęstości, sztuki↔gramy, ilość ujemna, zero, bardzo duże liczby |
+| 2.2 | Model spiżarni i repozytorium | **done** | `InventoryItem` + `InventoryTransaction`, `canonical` liczone przy zapisie, partia i wpis historii w jednym `writeBatch` |
+| 2.3 | Dodanie pozycji do spiżarni | **done** | `AddInventoryItemScreen`: wybór z katalogu lub utworzenie produktu w miejscu, `QuantityInput`, termin z podpowiedziami, miejsce, notatka; transakcja `ADD` |
+| 2.4 | Lista spiżarni ze stanem | **done** | Grupowanie po produkcie i suma `canonical` (`docs/04 §5`), filtry „kończy się termin" i „po terminie", jawne zgłaszanie partii nieprzeliczalnych |
+| 2.5 | Zużycie i korekta (FEFO) | **in progress** | Zużycie gotowe: `planConsumption` zdejmuje wg FEFO i zwraca plan, repozytorium wykonuje go wsadowo; 15 testów (wiele partii, częściowe zużycie, niedobór, partie nieprzeliczalne). Korekta inwentaryzacyjna ma gotowe repozytorium (`adjustInventoryItem`, transakcja `ADJUST`), brakuje jej ekranu — zrobimy razem z edycją partii |
+| 2.6 | Historia produktu | **done** | `PantryProductScreen` pokazuje transakcje malejąco po `occurredAt` z indeksu `productId + occurredAt` |
+| 2.7 | Terminy ważności | **done** | `expiryInfo`: `warning` ≤ 3 dni, `expired` od dnia po terminie (dzień terminu jest jeszcze dobry), akcja „Wyrzuć" tworzy `DISCARD` |
 
 ---
 

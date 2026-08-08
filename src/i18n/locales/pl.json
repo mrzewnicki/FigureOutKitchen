@@ -1,6 +1,7 @@
 {
   "common": {
     "appName": "Moja spiżarnia",
+    "comingSoon": "Wkrótce",
     "action": {
       "cancel": "Anuluj",
       "confirm": "Potwierdź",
@@ -55,10 +56,7 @@
         "generic": "Nie udało się zalogować. Spróbuj ponownie.",
         "cancelled": "Logowanie zostało przerwane."
       },
-      "pending": {
-        "title": "Logowanie niedostępne",
-        "description": "Połączenie z Firebase nie jest jeszcze skonfigurowane. Ten ekran zostanie uruchomiony po utworzeniu projektu Firebase."
-      }
+      "devBypass": "Kontynuuj w trybie deweloperskim"
     }
   },
 
@@ -75,10 +73,229 @@
   "pantry": {
     "list": {
       "title": "Lodówka",
+      "action": {
+        "addItem": "Dodaj produkt do lodówki"
+      },
+      "search": {
+        "label": "Szukaj",
+        "placeholder": "Nazwa produktu"
+      },
+      "filter": {
+        "all": "Wszystko",
+        "expiring": "Kończy się termin",
+        "expired": "Po terminie"
+      },
+      "error": "Nie udało się odczytać danych. Sprawdź połączenie.",
       "empty": {
         "title": "Twoja spiżarnia jest pusta",
         "description": "Dodaj pierwszy produkt, żeby aplikacja wiedziała, czym dysponujesz.",
-        "action": "Dodaj produkt"
+        "action": "Dodaj produkt",
+        "filteredTitle": "Nic nie pasuje",
+        "filteredDescription": "Zmień wyszukiwanie albo wyłącz filtr."
+      }
+    },
+    "expiry": {
+      "expired_one": "Po terminie {{count}} dzień",
+      "expired_few": "Po terminie {{count}} dni",
+      "expired_many": "Po terminie {{count}} dni",
+      "today": "Termin dziś",
+      "inDays_one": "Zostaje {{count}} dzień",
+      "inDays_few": "Zostają {{count}} dni",
+      "inDays_many": "Zostaje {{count}} dni",
+      "expiredShort": "Po terminie",
+      "soonShort": "Kończy się"
+    },
+    "storage": {
+      "fridge": "Lodówka",
+      "freezer": "Zamrażalnik",
+      "pantry": "Szafka",
+      "other": "Inne"
+    },
+    "transaction": {
+      "add": "Dodano",
+      "purchase": "Zakup",
+      "consume": "Zużyto",
+      "discard": "Wyrzucono",
+      "adjust": "Korekta"
+    },
+    "conversionError": {
+      "negativeAmount": "Ilość nie może być ujemna.",
+      "invalidAmount": "Podaj poprawną ilość.",
+      "missingPackageSize": "Uzupełnij gramaturę opakowania w danych produktu.",
+      "invalidPackage": "Definicja opakowania jest nieprawidłowa.",
+      "missingDensity": "Uzupełnij gęstość produktu, żeby przeliczyć gramy na mililitry.",
+      "missingPieceGrams": "Uzupełnij wagę jednej sztuki w danych produktu."
+    },
+    "addItem": {
+      "title": "Dodaj do lodówki",
+      "selectedProduct": "Produkt",
+      "noProductsYet": "Nie masz jeszcze żadnego produktu w katalogu. Utwórz pierwszy.",
+      "action": {
+        "changeProduct": "Zmień produkt",
+        "createProduct": "Utwórz nowy produkt"
+      },
+      "search": {
+        "label": "Wybierz produkt",
+        "placeholder": "Szukaj w katalogu"
+      },
+      "quantity": {
+        "label": "Ilość",
+        "placeholder": "np. 500",
+        "unit": "Jednostka"
+      },
+      "expiry": {
+        "label": "Termin ważności",
+        "placeholder": "RRRR-MM-DD",
+        "helper": "Możesz pominąć, jeśli produkt nie ma terminu.",
+        "inThreeDays": "3 dni",
+        "inWeek": "Tydzień",
+        "inMonth": "Miesiąc",
+        "none": "Bez terminu"
+      },
+      "storage": {
+        "label": "Gdzie leży"
+      },
+      "note": {
+        "label": "Notatka",
+        "placeholder": "np. otwarte, z promocji"
+      },
+      "error": {
+        "noProduct": "Najpierw wybierz produkt.",
+        "amount": "Podaj ilość większą od zera.",
+        "expiry": "Termin musi mieć format RRRR-MM-DD.",
+        "save": "Nie udało się zapisać. Spróbuj ponownie."
+      }
+    },
+    "product": {
+      "title": "Produkt",
+      "missing": "Nie znaleziono tego produktu w katalogu.",
+      "stock": "Stan w spiżarni",
+      "noStock": "Brak",
+      "noBatches": "Nie masz teraz tego produktu.",
+      "nearestExpiry": "Najbliższy termin: {{date}}",
+      "unconvertible_one": "{{count}} partia pominięta w sumie — brakuje danych do przeliczenia jednostek.",
+      "unconvertible_few": "{{count}} partie pominięte w sumie — brakuje danych do przeliczenia jednostek.",
+      "unconvertible_many": "{{count}} partii pominiętych w sumie — brakuje danych do przeliczenia jednostek.",
+      "consumeTitle": "Zużycie",
+      "consumeAmount": "Ile zdjąć ze stanu",
+      "action": {
+        "consume": "Zużyj",
+        "discard": "Wyrzuć",
+        "addMore": "Dodaj kolejną partię"
+      },
+      "batchesTitle": "Partie",
+      "batchExpiry": "Termin: {{date}}",
+      "batchNoExpiry": "Bez terminu",
+      "historyTitle": "Historia",
+      "noHistory": "Brak wpisów.",
+      "shortfall": "Zdjęto tyle, ile było. Zabrakło {{amount}} {{unit}}.",
+      "error": {
+        "amount": "Podaj ilość większą od zera.",
+        "save": "Nie udało się zapisać operacji."
+      }
+    }
+  },
+
+  "products": {
+    "category": {
+      "dairy": "Nabiał",
+      "bakery": "Pieczywo",
+      "vegetables": "Warzywa",
+      "fruits": "Owoce",
+      "meat": "Mięso",
+      "fish": "Ryby",
+      "eggs": "Jaja",
+      "grains_pasta": "Kasze i makarony",
+      "legumes": "Strączkowe",
+      "nuts_seeds": "Orzechy i nasiona",
+      "fats_oils": "Tłuszcze",
+      "spices_herbs": "Przyprawy",
+      "sauces_condiments": "Sosy i dodatki",
+      "sweets_snacks": "Słodycze i przekąski",
+      "beverages": "Napoje",
+      "frozen": "Mrożonki",
+      "canned_preserves": "Konserwy i przetwory",
+      "ready_meals": "Gotowe dania",
+      "baking": "Do wypieków",
+      "other": "Inne"
+    },
+    "list": {
+      "title": "Katalog produktów",
+      "action": {
+        "add": "Dodaj produkt"
+      },
+      "search": {
+        "label": "Szukaj",
+        "placeholder": "Nazwa produktu"
+      },
+      "filter": {
+        "all": "Wszystkie",
+        "archived": "Z archiwum"
+      },
+      "error": "Nie udało się odczytać katalogu.",
+      "empty": {
+        "title": "Katalog jest pusty",
+        "description": "Produkt to definicja z katalogu — dopiero potem dodajesz jego konkretną ilość do lodówki.",
+        "filteredTitle": "Nic nie pasuje",
+        "filteredDescription": "Zmień wyszukiwanie albo wyłącz filtr kategorii."
+      }
+    },
+    "form": {
+      "addTitle": "Nowy produkt",
+      "editTitle": "Edytuj produkt",
+      "name": {
+        "label": "Nazwa",
+        "placeholder": "np. Śmietana 18%"
+      },
+      "brand": {
+        "label": "Marka"
+      },
+      "aliases": {
+        "label": "Inne nazwy",
+        "helper": "Rozdziel przecinkami. Pomagają w wyszukiwaniu."
+      },
+      "category": {
+        "label": "Kategoria"
+      },
+      "defaultUnit": {
+        "label": "Jednostka domyślna"
+      },
+      "measurement": {
+        "title": "Dane do przeliczeń",
+        "description": "Bez nich aplikacja nie przeliczy gramów na mililitry ani sztuk na wagę. Nie zgadujemy tych wartości.",
+        "density": "Gęstość (g/ml)",
+        "densityHelper": "Potrzebna, gdy raz kupujesz na wagę, a raz na objętość.",
+        "pieceGrams": "Waga jednej sztuki (g)",
+        "pieceHelper": "np. bułka 60 g, jajko 55 g.",
+        "packageAmount": "Zawartość opakowania",
+        "packageHelper": "Ile jest w jednym opakowaniu — wraz z jednostką poniżej."
+      },
+      "nutrition": {
+        "title": "Wartości odżywcze",
+        "description": "Wpisz z etykiety. Aplikacja liczy z nich kalorie i makro, nie wymyśla ich.",
+        "per100g": "Na 100 g",
+        "per100ml": "Na 100 ml",
+        "kcal": "Kalorie (kcal)",
+        "protein": "Białko (g)",
+        "fat": "Tłuszcz (g)",
+        "carbs": "Węglowodany (g)",
+        "fiber": "Błonnik (g)",
+        "salt": "Sól (g)"
+      },
+      "notes": {
+        "label": "Notatki"
+      },
+      "action": {
+        "archive": "Przenieś do archiwum",
+        "restore": "Przywróć z archiwum"
+      },
+      "archiveHint": "Produktów nie usuwamy — archiwum zachowuje historię i przepisy.",
+      "archiveInsteadOfDelete": "Ten produkt masz w spiżarni, więc nie da się go usunąć. Możesz go zarchiwizować.",
+      "error": {
+        "name": "Nazwa jest wymagana.",
+        "number": "Wartości liczbowe muszą być poprawne i nieujemne.",
+        "density": "Gęstość musi być większa od zera.",
+        "save": "Nie udało się zapisać. Spróbuj ponownie."
       }
     }
   },
@@ -117,10 +334,13 @@
     "home": {
       "title": "Więcej",
       "section": {
+        "products": "Katalog produktów",
+        "productsDescription": "Definicje produktów: jednostki, przeliczniki, wartości odżywcze",
         "equipment": "Kuchnia",
         "calculators": "Kalkulatory",
         "settings": "Ustawienia"
-      }
+      },
+      "plannedHint": "Oznaczone pozycje powstaną w kolejnych etapach — przepisy, kalkulatory i ustawienia profilu."
     }
   },
 

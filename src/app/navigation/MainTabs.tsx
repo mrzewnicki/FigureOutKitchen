@@ -10,12 +10,13 @@ import {
 } from 'lucide-react-native';
 
 import {CalendarWeekScreen} from '@/features/calendar/screens/CalendarWeekScreen';
-import {MoreHomeScreen} from '@/features/more/screens/MoreHomeScreen';
-import {PantryListScreen} from '@/features/pantry/screens/PantryListScreen';
 import {RecipeListScreen} from '@/features/recipes/screens/RecipeListScreen';
+import {useDataSubscriptions} from '@/features/shared/hooks/useDataSubscriptions';
 import {ShoppingListsScreen} from '@/features/shopping/screens/ShoppingListsScreen';
 import {useTheme} from '@/ui/theme';
 
+import {MoreStack} from './MoreStack';
+import {PantryStack} from './PantryStack';
 import {Routes} from './routes';
 import type {MainTabsParamList} from './types';
 
@@ -44,6 +45,10 @@ export function MainTabs() {
   const {t} = useTranslation();
   const theme = useTheme();
 
+  // Nasłuchy Firestore zakładamy tutaj, bo zakładki renderują się dopiero po
+  // zalogowaniu — wcześniej reguły bezpieczeństwa odrzuciłyby odczyt.
+  useDataSubscriptions();
+
   return (
     <Tab.Navigator
       screenOptions={{
@@ -57,7 +62,7 @@ export function MainTabs() {
       }}>
       <Tab.Screen
         name={Routes.pantryTab}
-        component={PantryListScreen}
+        component={PantryStack}
         options={{
           title: t('navigation.tab.pantry'),
           tabBarIcon: PantryIcon,
@@ -89,7 +94,7 @@ export function MainTabs() {
       />
       <Tab.Screen
         name={Routes.moreTab}
-        component={MoreHomeScreen}
+        component={MoreStack}
         options={{
           title: t('navigation.tab.more'),
           tabBarIcon: MoreIcon,

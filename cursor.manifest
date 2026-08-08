@@ -37,7 +37,9 @@ docs:
   - path: docs/10-conventions.md
     scope: "Konwencje kodu, testów, nazewnictwa, gita i commitów"
   - path: docs/11-release.md
-    scope: "Build, podpisywanie, EAS/Gradle, publikacja w Internal Testing"
+    scope: "Build, podpisywanie, Gradle, publikacja w Internal Testing"
+  - path: docs/12-firebase-setup.md
+    scope: "Jednorazowa konfiguracja Firebase: projekt, SHA, Firestore, Storage, wdrożenie reguł"
 
 features:
   - path: docs/06-features/01-inventory.md          # Lodówka (spiżarnia) + skanowanie kodów

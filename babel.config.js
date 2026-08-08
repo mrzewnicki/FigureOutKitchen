@@ -18,6 +18,9 @@ module.exports = {
         allowUndefined: true,
       },
     ],
+    // Zod 4 publikuje `export * as ns from ...`, czego preset React Native
+    // sam nie transformuje — bez tej wtyczki bundling kończy się błędem składni.
+    '@babel/plugin-transform-export-namespace-from',
     // Musi pozostać ostatni na liście.
     'react-native-worklets/plugin',
   ],

@@ -17,7 +17,7 @@
 | Ikony | `lucide-react-native` + `react-native-svg` | Jeden spójny zestaw, waga „regular”. |
 | Konfiguracja builda | `react-native-dotenv` (moduł `@env`) | Wartości z `.env` wstrzykiwane przez Babel; brak zmian natywnych. |
 | Magazyn bezpieczny | `react-native-keychain` | Sesja PIN i licznik nieudanych prób. |
-| Walidacja | `zod` | Dane z sieci wchodzą jako `unknown` i są walidowane. |
+| Walidacja | `zod` 4 | Dane z sieci i z Firestore wchodzą jako `unknown` i są walidowane. Wymaga wtyczki `@babel/plugin-transform-export-namespace-from` — zod 4 publikuje `export * as ns from`, czego preset React Native sam nie transformuje i bundling kończy się błędem składni. |
 | Daty | `date-fns` z locale `pl` | — |
 | Kamera / kody kreskowe | `react-native-vision-camera` + ML Kit barcode | Skanowanie EAN-8/13 offline. |
 | STT | `@react-native-voice/voice` | Rozpoznawanie mowy przez silnik systemowy Androida (offline dla pl-PL zależnie od urządzenia). |

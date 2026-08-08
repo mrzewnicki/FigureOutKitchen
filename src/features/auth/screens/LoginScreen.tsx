@@ -1,8 +1,8 @@
-import React from 'react';
+import React, {useCallback, useState} from 'react';
 import {View} from 'react-native';
 import {useTranslation} from 'react-i18next';
 
-import {Button, Card, Screen, Text} from '@/ui/components';
+import {Button, Screen, Text} from '@/ui/components';
 import {useTheme} from '@/ui/theme';
 
 import {useAuthStore} from '../store/useAuthStore';
@@ -10,9 +10,16 @@ import {useAuthStore} from '../store/useAuthStore';
 export function LoginScreen() {
   const {t} = useTranslation();
   const theme = useTheme();
-  const isBackendConfigured = useAuthStore(state => state.isBackendConfigured);
+  const error = useAuthStore(state => state.error);
   const signInWithGoogle = useAuthStore(state => state.signInWithGoogle);
   const signInAsDeveloper = useAuthStore(state => state.signInAsDeveloper);
+  const [isSigningIn, setIsSigningIn] = useState(false);
+
+  const handleSignIn = useCallback(async () => {
+    setIsSigningIn(true);
+    await signInWithGoogle();
+    setIsSigningIn(false);
+  }, [signInWithGoogle]);
 
   return (
     <Screen scrollable>
@@ -22,27 +29,27 @@ export function LoginScreen() {
           {t('auth.login.description')}
         </Text>
 
-        {isBackendConfigured ? (
-          <Button
-            label={t('auth.login.action.google')}
-            onPress={() => {
-              void signInWithGoogle();
-            }}
-          />
-        ) : (
-          <Card status="info">
-            <View style={{gap: theme.spacing.sm}}>
-              <Text variant="subtitle">{t('auth.login.pending.title')}</Text>
-              <Text variant="body" color="textSecondary">
-                {t('auth.login.pending.description')}
-              </Text>
-            </View>
-          </Card>
-        )}
+        <Button
+          label={t('auth.login.action.google')}
+          loading={isSigningIn}
+          onPress={() => {
+            void handleSignIn();
+          }}
+        />
 
-        {__DEV__ && !isBackendConfigured ? (
+        {error ? (
+          <Text variant="body" color="danger">
+            {t(
+              error === 'cancelled'
+                ? 'auth.login.error.cancelled'
+                : 'auth.login.error.generic',
+            )}
+          </Text>
+        ) : null}
+
+        {__DEV__ ? (
           <Button
-            label="Kontynuuj w trybie deweloperskim"
+            label={t('auth.login.devBypass')}
             variant="secondary"
             onPress={signInAsDeveloper}
             testID="dev-sign-in"

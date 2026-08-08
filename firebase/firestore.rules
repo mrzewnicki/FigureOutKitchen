@@ -1,0 +1,28 @@
+rules_version = '2';
+
+// Aplikacja jednoosobowa. Dostęp ma wyłącznie właściciel, wskazany przez UID
+// konta z Firebase Auth. Zmiana konta wymaga podmiany UID poniżej i ponownego
+// wdrożenia: firebase deploy --only firestore:rules
+// Szczegóły: docs/08-security-and-auth.md, docs/12-firebase-setup.md
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner() {
+      return request.auth != null && request.auth.uid == 'jbrukhgsopgGlBJQhX1CdU8OFv22';
+    }
+
+    match /users/{uid}/{document=**} {
+      allow read, write: if isOwner() && uid == request.auth.uid;
+    }
+
+    // Współdzielony cache odpowiedzi z Open Food Facts / USDA.
+    match /foodCache/{docId} {
+      allow read, write: if isOwner();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
