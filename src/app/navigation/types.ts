@@ -18,6 +18,7 @@ export type AppStackParamList = {
   [Routes.pantryList]: undefined;
   [Routes.pantryAddItem]: {productId?: string} | undefined;
   [Routes.pantryProduct]: {productId: string};
+  [Routes.pantryEditItem]: {itemId: string};
   [Routes.productList]: undefined;
   [Routes.productForm]: {productId?: string} | undefined;
   [Routes.moreHome]: undefined;

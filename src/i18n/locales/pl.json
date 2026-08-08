@@ -166,6 +166,22 @@
         "save": "Nie udało się zapisać. Spróbuj ponownie."
       }
     },
+    "editItem": {
+      "title": "Edytuj partię",
+      "missing": "Tej partii już nie ma — mogła zostać zużyta.",
+      "unknownProduct": "Produkt poza katalogiem",
+      "addedAt": "Dodano: {{date}}",
+      "quantity": "Ilość w partii",
+      "quantityHelper": "Zmiana ilości zapisze się w historii jako korekta.",
+      "action": {
+        "discard": "Wyrzuć całą partię"
+      },
+      "discardHint": "Wyrzucenie zapisuje się w historii i nie da się go cofnąć.",
+      "error": {
+        "amount": "Podaj ilość większą od zera.",
+        "save": "Nie udało się zapisać zmian."
+      }
+    },
     "product": {
       "title": "Produkt",
       "missing": "Nie znaleziono tego produktu w katalogu.",

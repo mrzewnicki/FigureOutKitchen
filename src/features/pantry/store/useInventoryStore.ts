@@ -6,6 +6,8 @@ import {
   applyConsumption,
   deleteInventoryItem,
   observeInventoryItems,
+  updateInventoryItem,
+  UpdateInventoryItemInput,
 } from '@/data/repositories/inventoryRepository';
 import {
   ConsumptionPlan,
@@ -42,8 +44,10 @@ interface InventoryState {
     type: Extract<TransactionType, 'CONSUME' | 'DISCARD'>;
     reason?: TransactionReason;
   }) => Promise<ConsumeOutcome>;
+  updateItem: (input: UpdateInventoryItemInput) => Promise<boolean>;
   removeItem: (item: InventoryItem) => Promise<boolean>;
   batchesOf: (productId: Id) => InventoryItem[];
+  itemById: (id: Id) => InventoryItem | undefined;
 }
 
 export const useInventoryStore = create<InventoryState>((set, get) => ({
@@ -112,6 +116,16 @@ export const useInventoryStore = create<InventoryState>((set, get) => ({
       : {kind: 'done', plan: plan.value};
   },
 
+  updateItem: async input => {
+    try {
+      await updateInventoryItem(input);
+      return true;
+    } catch (error) {
+      console.error('Nie udało się zapisać zmian w partii:', error);
+      return false;
+    }
+  },
+
   removeItem: async item => {
     try {
       await deleteInventoryItem(item);
@@ -124,4 +138,6 @@ export const useInventoryStore = create<InventoryState>((set, get) => ({
 
   batchesOf: productId =>
     get().items.filter(item => item.productId === productId),
+
+  itemById: id => get().items.find(item => item.id === id),
 }));

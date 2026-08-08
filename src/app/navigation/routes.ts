@@ -8,6 +8,7 @@ export const Routes = {
   pantryList: 'Pantry.List',
   pantryAddItem: 'Pantry.AddItem',
   pantryProduct: 'Pantry.Product',
+  pantryEditItem: 'Pantry.EditItem',
 
   recipesTab: 'RecipesTab',
   recipeList: 'Recipes.List',

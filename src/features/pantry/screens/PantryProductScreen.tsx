@@ -253,6 +253,11 @@ export function PantryProductScreen() {
                   ]
                     .filter(Boolean)
                     .join(' · ')}
+                  onPress={() =>
+                    navigation.navigate(Routes.pantryEditItem, {
+                      itemId: batch.id,
+                    })
+                  }
                   trailing={
                     info.status === 'expired' ? (
                       <Badge

@@ -1,5 +1,6 @@
 import {
   collection,
+  deleteField,
   doc,
   onSnapshot,
   orderBy,
@@ -24,6 +25,7 @@ import {
   TransactionReason,
   TransactionType,
 } from '@/domain/types';
+import {QUANTITY_EPSILON} from '@/domain/units/constants';
 
 import {
   decodeInventoryItem,
@@ -234,12 +236,26 @@ export async function applyConsumption(
   await batch.commit();
 }
 
-/** Korekta stanu partii wpisana ręcznie przez użytkownika. */
-export async function adjustInventoryItem(input: {
+export interface UpdateInventoryItemInput {
   item: InventoryItem;
   quantity: Quantity;
   canonical: {amount: number; unit: BaseUnit};
-}): Promise<void> {
+  storage?: StorageLocation;
+  expiryDate?: IsoDate;
+  note?: string;
+}
+
+/**
+ * Edycja partii razem z korektą stanu. Wpis `ADJUST` powstaje tylko wtedy, gdy
+ * faktycznie zmieniła się ilość — poprawa literówki w notatce nie jest zdarzeniem
+ * magazynowym i nie ma po co zaśmiecać historii.
+ *
+ * Pola wyczyszczone przez użytkownika usuwamy z dokumentu (`deleteField`),
+ * bo model traktuje brak wartości jako `undefined`, a nie jako puste pole.
+ */
+export async function updateInventoryItem(
+  input: UpdateInventoryItemInput,
+): Promise<void> {
   const uid = requireUid();
   const database = getDb();
   const now = new Date();
@@ -250,32 +266,53 @@ export async function adjustInventoryItem(input: {
     documentPath(uid, 'inventoryItems', input.item.id),
   );
 
-  const difference = input.canonical.amount - input.item.canonical.amount;
+  const trimmedNote = input.note?.trim();
 
   batch.update(itemReference, {
     quantity: input.quantity,
     canonical: input.canonical,
+    storage: input.storage ?? deleteField(),
+    expiryDate: input.expiryDate ?? deleteField(),
+    note: trimmedNote && trimmedNote.length > 0 ? trimmedNote : deleteField(),
     updatedAt: now,
     schemaVersion: SCHEMA_VERSION,
   });
 
-  batch.set(
-    doc(transactionsCollection(uid)),
-    encodeInventoryTransaction(
-      {
-        productId: input.item.productId,
-        inventoryItemId: input.item.id,
-        type: 'ADJUST',
-        quantity: input.quantity,
-        canonical: {amount: difference, unit: input.canonical.unit},
-        reason: {kind: 'manual'},
-        occurredAt: now,
-      },
-      now,
-    ),
-  );
+  const difference = quantityDifference(input);
+
+  if (difference !== undefined) {
+    batch.set(
+      doc(transactionsCollection(uid)),
+      encodeInventoryTransaction(
+        {
+          productId: input.item.productId,
+          inventoryItemId: input.item.id,
+          type: 'ADJUST',
+          quantity: input.quantity,
+          canonical: {amount: difference, unit: input.canonical.unit},
+          reason: {kind: 'manual'},
+          occurredAt: now,
+        },
+        now,
+      ),
+    );
+  }
 
   await batch.commit();
+}
+
+/**
+ * Różnica stanu w jednostce docelowej albo `undefined`, gdy ilość się nie
+ * zmieniła. Przy zmianie rodzaju jednostki (gramy → mililitry) porównanie nie
+ * ma sensu, więc traktujemy to jako pełną korektę „z zera".
+ */
+function quantityDifference(input: UpdateInventoryItemInput): number | undefined {
+  if (input.item.canonical.unit !== input.canonical.unit) {
+    return input.canonical.amount;
+  }
+
+  const difference = input.canonical.amount - input.item.canonical.amount;
+  return Math.abs(difference) < QUANTITY_EPSILON ? undefined : difference;
 }
 
 export async function deleteInventoryItem(item: InventoryItem): Promise<void> {

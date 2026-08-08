@@ -2,6 +2,7 @@ import React from 'react';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 
 import {AddInventoryItemScreen} from '@/features/pantry/screens/AddInventoryItemScreen';
+import {EditInventoryItemScreen} from '@/features/pantry/screens/EditInventoryItemScreen';
 import {PantryListScreen} from '@/features/pantry/screens/PantryListScreen';
 import {PantryProductScreen} from '@/features/pantry/screens/PantryProductScreen';
 import {ProductFormScreen} from '@/features/products/screens/ProductFormScreen';
@@ -25,6 +26,10 @@ export function PantryStack() {
       <Stack.Screen
         name={Routes.pantryProduct}
         component={PantryProductScreen}
+      />
+      <Stack.Screen
+        name={Routes.pantryEditItem}
+        component={EditInventoryItemScreen}
       />
       <Stack.Screen name={Routes.productForm} component={ProductFormScreen} />
     </Stack.Navigator>
