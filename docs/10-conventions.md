@@ -44,8 +44,11 @@ synonimów (`pantry` vs `fridge` vs `storage` dla tego samego pojęcia).
   Każdy algorytm z `04-domain-algorithms.md` ma plik testowy o tej samej nazwie.
 - Testy komponentów dla ekranów z logiką warunkową (kolorowanie kart,
   stany puste).
-- Testy reguł Firestore w emulatorze przy każdej zmianie reguł.
-- Uruchomienie: `npm test`. Przed commitem funkcji: `npm test && npx tsc --noEmit && npm run lint`.
+- Testy reguł Firestore i Storage w emulatorze przy każdej zmianie reguł:
+  `npm run test:rules` (pliki w `firebase/tests/`, wymaga Javy — patrz
+  `docs/12-firebase-setup.md`).
+- Uruchomienie: `npm test`. Przed commitem funkcji: `npm run check`
+  (typecheck + lint + testy), a po zmianie reguł dodatkowo `npm run test:rules`.
 
 ## Git
 

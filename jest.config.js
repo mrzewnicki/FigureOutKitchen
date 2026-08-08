@@ -4,6 +4,7 @@ module.exports = {
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1',
   },
+  testPathIgnorePatterns: ['<rootDir>/firebase/tests/'],
   transformIgnorePatterns: [
     'node_modules/(?!(?:@react-native|react-native|@react-navigation|react-native-.*|lucide-react-native)/)',
   ],

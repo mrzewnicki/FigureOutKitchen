@@ -73,16 +73,32 @@ Google Cloud Console → APIs & Services → OAuth consent screen → App name.
 Nie ma do tego publicznego API dla projektów spoza organizacji Workspace,
 więc wyłącznie ręcznie w konsoli.
 
-### 2. Testy reguł w emulatorze (do zrobienia w kroku 0.2)
+## Testy reguł w emulatorze
 
 ```powershell
-npm install --save-dev @firebase/rules-unit-testing
-npx firebase emulators:start --only firestore,auth,storage
+npm run test:rules
 ```
 
-Minimalny zakres: obcy UID nie czyta i nie pisze, właściciel czyta i pisze
-tylko własne `users/{uid}`, zapis do `foodCache` wymaga zalogowania.
-Porty emulatorów są w `firebase.json`.
+Skrypt sam startuje emulatory Firestore i Storage (`firebase emulators:exec`),
+uruchamia testy i gasi emulatory. Porty są w `firebase.json`.
+
+Testy leżą w `firebase/tests/`, poza główną konfiguracją Jest (działają w Node,
+nie w React Native — dlatego osobne `jest.rules.config.js` i `tsconfig.rules.json`).
+UID właściciela czytają wprost z plików `.rules`, więc po zmianie konta nie ma
+drugiego miejsca do poprawienia.
+
+Zakres: właściciel czyta i pisze tylko własne `users/{uid}`, obcy UID i gość nie
+mają dostępu, `foodCache` tylko dla właściciela, ścieżki poza modelem danych są
+zamknięte, a w Storage przechodzą wyłącznie obrazy poniżej 5 MB w
+`users/{uid}/recipes/`.
+
+> **Emulator wymaga Javy.** `firebase emulators:exec` woła `java -version`.
+> Jeśli nie ma jej w `PATH`, użyj runtime’u z Android Studio:
+>
+> ```powershell
+> $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
+> $env:PATH = "$env:JAVA_HOME\bin;$env:PATH"
+> ```
 
 ## Weryfikacja całości
 
@@ -90,4 +106,4 @@ Porty emulatorów są w `firebase.json`.
 - Logowanie Google kończy się wejściem na zakładki
 - Użytkownik widoczny w Authentication
 - Zapis produktu tworzy dokument w `users/{uid}/products`
-- Obcy UID nie ma dostępu (test w emulatorze)
+- Testy reguł przechodzą: `npm run test:rules`

@@ -49,6 +49,9 @@ google-services.json
 !google-services.example.json
 *.jks
 firebase-debug.log
+firestore-debug.log
+ui-debug.log
+storage-debug.log
 .firebase/
 
 # fastlane
