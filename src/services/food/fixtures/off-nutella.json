@@ -8,6 +8,11 @@
     "categories": "Spreads, Sweet spreads, Cocoa spreads",
     "categories_tags": ["en:sweet-spreads", "en:cocoa-spreads"],
     "quantity": "400 g",
+    "product_quantity": 400,
+    "product_quantity_unit": "g",
+    "allergens_tags": ["en:milk", "en:nuts", "en:soybeans"],
+    "ingredients_text_pl": "Cukier, olej palmowy, orzechy laskowe 13%, odtłuszczone kakao 7,4%, odtłuszczone mleko w proszku 6,6%, serwatka w proszku, emulgatory: lecytyny (soja), wanilina.",
+    "ingredients_text": "Sugar, palm oil, hazelnuts 13%, skimmed milk powder 6.6%, fat-reduced cocoa 7.4%, emulsifiers: lecithins (soya), vanillin.",
     "nutriments": {
       "energy-kcal_100g": 539,
       "proteins_100g": 6.3,
@@ -17,7 +22,10 @@
       "sugars_100g": 56.3,
       "fiber_100g": 0,
       "salt_100g": 0.107,
-      "sodium_100g": 0.0428
+      "sodium_100g": 0.0428,
+      "calcium_100g": 107,
+      "iron_100g": 2.1,
+      "vitamin-e_100g": 5.2
     }
   }
 }

@@ -76,6 +76,10 @@ export interface Product {
   barcodes: string[];
   source: DataSourceRef;
   tags: string[];
+  /** Alergeny z etykiety / OFF (`allergens_tags`), bez prefiksu języka. */
+  allergens: string[];
+  /** Tekst składu (preferujemy PL z OFF). */
+  ingredientsText?: string;
   notes?: string;
   isArchived: boolean;
   createdAt: Date;

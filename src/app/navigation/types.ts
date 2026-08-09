@@ -36,6 +36,14 @@ export type AppStackParamList = {
   [Routes.recipeDetail]: {recipeId: string};
   [Routes.recipeFind]: undefined;
 
+  [Routes.cookingServings]: {
+    recipeId: string;
+    plannedMealId?: string;
+  };
+  [Routes.cookingSession]: undefined;
+  [Routes.cookingStepsOverview]: undefined;
+  [Routes.cookingFinish]: undefined;
+
   [Routes.shoppingLists]: undefined;
   [Routes.shoppingListDetail]: {listId: string};
   [Routes.shoppingFromRecipes]: {recipeId?: string} | undefined;

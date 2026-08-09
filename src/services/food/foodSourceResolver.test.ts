@@ -17,6 +17,7 @@ function draft(name: string): ProductDraft {
     barcodes: [validEan],
     source: {provider: 'off', externalId: validEan, confidence: 'medium'},
     tags: [],
+    allergens: [],
     isArchived: false,
   };
 }

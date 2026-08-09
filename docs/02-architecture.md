@@ -23,6 +23,8 @@
 | Kamera / kody kreskowe | `react-native-vision-camera` 4.x (wbudowany code scanner / ML Kit) | Skanowanie EAN-8/13 offline. `VisionCamera_enableCodeScanner=true` w `android/gradle.properties`. |
 | STT | `@react-native-voice/voice` | Rozpoznawanie mowy przez silnik systemowy Androida (offline dla pl-PL zależnie od urządzenia). |
 | TTS | `react-native-tts` | Czytanie kroków i opisów. |
+| Keep-awake | `@sayem314/react-native-keep-awake` | Blokada wygaszania w trybie gotowania. |
+| Powiadomienia lokalne | `@notifee/react-native` | Minutnik kroków gotowania. |
 | Testy | Jest + `@testing-library/react-native` | Nacisk na testy `src/domain/`. |
 | Jakość | ESLint + Prettier + `tsc --noEmit` w CI lokalnym | — |
 

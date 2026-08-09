@@ -94,6 +94,8 @@ export const productDraftSchema = z.object({
   barcodes: z.array(z.string()).default([]),
   source: dataSourceRefSchema,
   tags: z.array(z.string()).default([]),
+  allergens: z.array(z.string()).default([]),
+  ingredientsText: z.string().optional(),
   notes: z.string().optional(),
   isArchived: z.boolean().default(false),
 });
@@ -338,6 +340,8 @@ export const userSettingsSchema = z.object({
   shoppingGrouping: z.enum(['by_category', 'by_meal']).default('by_category'),
   voiceAssistantEnabled: z.boolean().default(false),
   ttsEnabled: z.boolean().default(false),
+  ttsRate: z.number().min(0.5).max(1.5).default(1),
+  cookingContinuousListen: z.boolean().default(false),
   updatedAt: z.date(),
   schemaVersion: z.number().int().positive(),
 });

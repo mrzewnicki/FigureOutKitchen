@@ -88,6 +88,14 @@ export function SettingsScreen() {
     carbs: rangeToInput(settings.balanceRules.carbs),
     fat: rangeToInput(settings.balanceRules.fat),
   }));
+  const [voiceAssistantEnabled, setVoiceAssistantEnabled] = useState(
+    settings.voiceAssistantEnabled,
+  );
+  const [ttsEnabled, setTtsEnabled] = useState(settings.ttsEnabled);
+  const [ttsRate, setTtsRate] = useState(settings.ttsRate);
+  const [cookingContinuousListen, setCookingContinuousListen] = useState(
+    settings.cookingContinuousListen,
+  );
   const [error, setError] = useState<string | undefined>();
   const [isSaving, setIsSaving] = useState(false);
 
@@ -116,6 +124,10 @@ export function SettingsScreen() {
       carbs: rangeToInput(settings.balanceRules.carbs),
       fat: rangeToInput(settings.balanceRules.fat),
     });
+    setVoiceAssistantEnabled(settings.voiceAssistantEnabled);
+    setTtsEnabled(settings.ttsEnabled);
+    setTtsRate(settings.ttsRate);
+    setCookingContinuousListen(settings.cookingContinuousListen);
   }, [settings]);
 
   const rules = useMemo<BalanceRules | undefined>(() => {
@@ -186,8 +198,10 @@ export function SettingsScreen() {
       balanceRules: rules,
       mealSlots: slots,
       shoppingGrouping: grouping,
-      voiceAssistantEnabled: settings.voiceAssistantEnabled,
-      ttsEnabled: settings.ttsEnabled,
+      voiceAssistantEnabled,
+      ttsEnabled,
+      ttsRate,
+      cookingContinuousListen,
     };
 
     setError(undefined);
@@ -366,6 +380,49 @@ export function SettingsScreen() {
             {error}
           </Text>
         ) : null}
+
+        <ExpandableSection
+          title={t('settings.voice.title')}
+          description={t('settings.voice.hint')}>
+          <View style={{gap: theme.spacing.sm}}>
+            <Chip
+              label={t('settings.voice.assistant')}
+              selected={voiceAssistantEnabled}
+              onPress={() => setVoiceAssistantEnabled(value => !value)}
+            />
+            <Chip
+              label={t('settings.voice.tts')}
+              selected={ttsEnabled}
+              onPress={() => setTtsEnabled(value => !value)}
+            />
+            <Chip
+              label={t('settings.voice.continuousCooking')}
+              selected={cookingContinuousListen}
+              onPress={() => setCookingContinuousListen(value => !value)}
+            />
+            <Text variant="caption" color="textSecondary">
+              {t('settings.voice.rateLabel', {rate: ttsRate.toFixed(1)})}
+            </Text>
+            <View style={{flexDirection: 'row', gap: theme.spacing.sm}}>
+              <Button
+                label={t('settings.voice.rateSlower')}
+                variant="secondary"
+                fullWidth={false}
+                onPress={() =>
+                  setTtsRate(value => Math.max(0.5, Number((value - 0.1).toFixed(1))))
+                }
+              />
+              <Button
+                label={t('settings.voice.rateFaster')}
+                variant="secondary"
+                fullWidth={false}
+                onPress={() =>
+                  setTtsRate(value => Math.min(1.5, Number((value + 0.1).toFixed(1))))
+                }
+              />
+            </View>
+          </View>
+        </ExpandableSection>
 
         <Button
           label={t('common.action.save')}

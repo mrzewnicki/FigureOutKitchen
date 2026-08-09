@@ -20,6 +20,7 @@ describe('nutrition after substitution', () => {
       barcodes: [],
       source: {provider: 'user'},
       tags: [],
+      allergens: [],
       isArchived: false,
       createdAt: new Date(0),
       updatedAt: new Date(0),

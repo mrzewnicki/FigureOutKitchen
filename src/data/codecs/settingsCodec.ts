@@ -39,6 +39,8 @@ export function decodeUserSettings(
     shoppingGrouping: defaults.shoppingGrouping,
     voiceAssistantEnabled: defaults.voiceAssistantEnabled,
     ttsEnabled: defaults.ttsEnabled,
+    ttsRate: defaults.ttsRate,
+    cookingContinuousListen: defaults.cookingContinuousListen,
     schemaVersion: SCHEMA_VERSION,
     ...raw,
     uid,
@@ -69,6 +71,8 @@ export function encodeUserSettingsDraft(
     shoppingGrouping: draft.shoppingGrouping,
     voiceAssistantEnabled: draft.voiceAssistantEnabled,
     ttsEnabled: draft.ttsEnabled,
+    ttsRate: draft.ttsRate,
+    cookingContinuousListen: draft.cookingContinuousListen,
     updatedAt,
     schemaVersion: SCHEMA_VERSION,
   });

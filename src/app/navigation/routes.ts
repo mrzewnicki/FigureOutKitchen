@@ -19,6 +19,11 @@ export const Routes = {
   recipeDetail: 'Recipes.Detail',
   recipeFind: 'Recipes.Find',
 
+  cookingServings: 'Cooking.Servings',
+  cookingSession: 'Cooking.Session',
+  cookingStepsOverview: 'Cooking.StepsOverview',
+  cookingFinish: 'Cooking.Finish',
+
   calendarTab: 'CalendarTab',
   calendarWeek: 'Calendar.Week',
   calendarDay: 'Calendar.Day',

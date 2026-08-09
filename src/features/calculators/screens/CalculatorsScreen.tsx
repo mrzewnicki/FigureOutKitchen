@@ -217,6 +217,8 @@ export function CalculatorsScreen() {
       shoppingGrouping: settings.shoppingGrouping,
       voiceAssistantEnabled: settings.voiceAssistantEnabled,
       ttsEnabled: settings.ttsEnabled,
+      ttsRate: settings.ttsRate,
+      cookingContinuousListen: settings.cookingContinuousListen,
     });
 
     toast.show({

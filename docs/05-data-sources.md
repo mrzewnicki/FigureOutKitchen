@@ -34,8 +34,14 @@ Każde pobranie z sieci zapisuje wynik do `foodCache` i do produktu użytkownika
   o weryfikację.
 - **Mapowanie pól:**
 
-| OFF `nutriments` | `NutritionFacts` |
+| OFF | `Product` / `NutritionFacts` |
 |---|---|
+| `product_name_pl` / `product_name` | `name` |
+| `brands` | `brand` |
+| `categories_tags` | `category` (heurystyka) |
+| `quantity` / `product_quantity` + `product_quantity_unit` | `measurement.package` |
+| `allergens_tags` | `allergens` (bez prefiksu `en:`/`pl:`) |
+| `ingredients_text_pl` / `ingredients_text` | `ingredientsText` |
 | `energy-kcal_100g` | `kcal` |
 | `proteins_100g` | `protein` |
 | `fat_100g` | `fat` |
@@ -45,6 +51,10 @@ Każde pobranie z sieci zapisuje wynik do `foodCache` i do produktu użytkownika
 | `fiber_100g` | `fiber` |
 | `salt_100g` | `salt` |
 | `sodium_100g` (g) | `sodium` (mg, ×1000) |
+| `calcium_100g`, `iron_100g`, `vitamin-c_100g`, … | `nutrition.micro` |
+
+Formularz produktu (`Products.Form`) po skanie automatycznie wypełnia
+wszystkie powyższe pola, o ile źródło je zwróciło.
 
 ## USDA FoodData Central
 

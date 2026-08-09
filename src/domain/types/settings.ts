@@ -67,6 +67,10 @@ export interface UserSettings {
   shoppingGrouping: ShoppingGrouping;
   voiceAssistantEnabled: boolean;
   ttsEnabled: boolean;
+  /** Prędkość TTS, typowo 0.5–1.5. */
+  ttsRate: number;
+  /** Ciągły nasłuch w trybie gotowania. */
+  cookingContinuousListen: boolean;
   updatedAt: Date;
   schemaVersion: number;
 }
@@ -83,5 +87,7 @@ export function defaultUserSettingsDraft(): UserSettingsDraft {
     shoppingGrouping: 'by_category',
     voiceAssistantEnabled: false,
     ttsEnabled: false,
+    ttsRate: 1,
+    cookingContinuousListen: false,
   };
 }

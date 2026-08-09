@@ -1,14 +1,22 @@
 import {create} from 'zustand';
 
 import {
-  createProduct as createProductInFirestore,
+  createProduct as createProductInRepo,
+  deleteProduct as deleteProductInRepo,
   observeProducts,
   setProductArchived,
-  updateProduct as updateProductInFirestore,
+  updateProduct as updateProductInRepo,
 } from '@/data/repositories/productRepository';
+import {canDeleteProduct} from '@/domain/products/canDeleteProduct';
 import {Id, Product, ProductDraft} from '@/domain/types';
+import {usePlannedMealsStore} from '@/features/calendar/store/usePlannedMealsStore';
+import {useInventoryStore} from '@/features/pantry/store/useInventoryStore';
+import {useRecipesStore} from '@/features/recipes/store/useRecipesStore';
+import {useShoppingStore} from '@/features/shopping/store/useShoppingStore';
 
 export type DataStatus = 'idle' | 'loading' | 'ready' | 'error';
+
+export type DeleteProductResult = 'deleted' | 'blocked' | 'error';
 
 interface ProductsState {
   products: Product[];
@@ -24,6 +32,7 @@ interface ProductsState {
   create: (draft: ProductDraft) => Promise<Id | undefined>;
   update: (id: Id, draft: ProductDraft) => Promise<boolean>;
   setArchived: (id: Id, isArchived: boolean) => Promise<boolean>;
+  remove: (id: Id) => Promise<DeleteProductResult>;
   consumeLastCreatedId: () => Id | undefined;
 }
 
@@ -48,7 +57,7 @@ export const useProductsStore = create<ProductsState>((set, get) => ({
 
   create: async draft => {
     try {
-      const id = await createProductInFirestore(draft);
+      const id = await createProductInRepo(draft);
       set({lastCreatedId: id});
       return id;
     } catch (error) {
@@ -59,7 +68,7 @@ export const useProductsStore = create<ProductsState>((set, get) => ({
 
   update: async (id, draft) => {
     try {
-      await updateProductInFirestore(id, draft);
+      await updateProductInRepo(id, draft);
       return true;
     } catch (error) {
       console.error('Nie udało się zaktualizować produktu:', error);
@@ -74,6 +83,28 @@ export const useProductsStore = create<ProductsState>((set, get) => ({
     } catch (error) {
       console.error('Nie udało się zmienić archiwizacji produktu:', error);
       return false;
+    }
+  },
+
+  remove: async id => {
+    const usage = {
+      productId: id,
+      inventoryItems: useInventoryStore.getState().items,
+      recipes: useRecipesStore.getState().recipes,
+      shoppingLists: useShoppingStore.getState().lists,
+      plannedMeals: usePlannedMealsStore.getState().meals,
+    };
+
+    if (!canDeleteProduct(usage)) {
+      return 'blocked';
+    }
+
+    try {
+      await deleteProductInRepo(id);
+      return 'deleted';
+    } catch (error) {
+      console.error('Nie udało się usunąć produktu:', error);
+      return 'error';
     }
   },
 

@@ -60,6 +60,8 @@ export function encodeProductDraft(
     barcodes: draft.barcodes,
     source: draft.source,
     tags: draft.tags,
+    allergens: draft.allergens?.map(item => item.trim()).filter(Boolean) ?? [],
+    ingredientsText: draft.ingredientsText?.trim() || undefined,
     notes: draft.notes?.trim() || undefined,
     isArchived: draft.isArchived,
     ...(timestamps.createdAt ? {createdAt: timestamps.createdAt} : {}),

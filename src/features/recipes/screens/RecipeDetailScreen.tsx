@@ -344,6 +344,13 @@ export function RecipeDetailScreen() {
         ) : null}
 
         <Button
+          label={t('recipes.detail.action.cook')}
+          onPress={() =>
+            navigation.navigate(Routes.cookingServings, {recipeId: recipe.id})
+          }
+        />
+
+        <Button
           label={t('recipes.detail.action.addToShopping')}
           variant="secondary"
           onPress={() =>

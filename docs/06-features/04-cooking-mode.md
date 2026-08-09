@@ -34,7 +34,7 @@ zabicie aplikacji dzięki zapisowi w pamięci trwałej (`AsyncStorage`):
 ```
 
 Wymagania:
-- Blokada wygaszania ekranu przez cały czas sesji (`expo-keep-awake`).
+- Blokada wygaszania ekranu przez cały czas sesji (`@sayem314/react-native-keep-awake`).
 - Duża typografia (≥ 20 sp dla opisu kroku), wysoki kontrast.
 - Przejście między krokami gestem swipe i przyciskami, animacja poziomego slide.
 - Minutnik uruchamiany dla kroków z `durationMinutes`; powiadomienie lokalne

@@ -90,6 +90,8 @@ interface Product {
   barcodes: string[];
   source: DataSourceRef;
   tags: string[];               // dowolne etykiety użytkownika
+  allergens: string[];          // np. z OFF allergens_tags (bez prefiksu en:/pl:)
+  ingredientsText?: string;     // skład (preferowany PL)
   notes?: string;
   isArchived: boolean;
 
@@ -340,6 +342,8 @@ interface UserSettings {
   mealSlots: MealSlotDefinition[];
   voiceAssistantEnabled: boolean;
   ttsEnabled: boolean;
+  ttsRate: number;                 // 0.5–1.5, domyślnie 1
+  cookingContinuousListen: boolean;
   updatedAt: Date;
   schemaVersion: number;
 }

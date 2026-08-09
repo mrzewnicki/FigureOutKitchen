@@ -18,6 +18,7 @@ const validDocument = {
   barcodes: ['5900512300016'],
   source: {provider: 'user'},
   tags: [],
+  allergens: [],
   isArchived: false,
   createdAt: timestamp('2026-03-01T10:00:00Z'),
   updatedAt: timestamp('2026-03-02T11:00:00Z'),
@@ -36,11 +37,12 @@ describe('decodeProduct', () => {
   });
 
   it('uzupełnia brakujące listy wartościami domyślnymi', () => {
-    const {aliases, barcodes, tags, measurement, isArchived, ...rest} =
+    const {aliases, barcodes, tags, allergens, measurement, isArchived, ...rest} =
       validDocument;
     void aliases;
     void barcodes;
     void tags;
+    void allergens;
     void measurement;
     void isArchived;
 
@@ -50,6 +52,7 @@ describe('decodeProduct', () => {
       expect(result.value.aliases).toEqual([]);
       expect(result.value.barcodes).toEqual([]);
       expect(result.value.tags).toEqual([]);
+      expect(result.value.allergens).toEqual([]);
       expect(result.value.measurement).toEqual({});
       expect(result.value.isArchived).toBe(false);
     }
@@ -99,6 +102,7 @@ describe('encodeProductDraft', () => {
     barcodes: [],
     source: {provider: 'user'},
     tags: [],
+    allergens: [],
     isArchived: false,
   };
 

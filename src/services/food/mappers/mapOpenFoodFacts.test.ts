@@ -1,5 +1,5 @@
 import fixture from '../fixtures/off-nutella.json';
-import {mapOpenFoodFactsProduct} from './mapOpenFoodFacts';
+import {mapOpenFoodFactsProduct, mapPackage} from './mapOpenFoodFacts';
 
 describe('mapOpenFoodFactsProduct', () => {
   it('mapuje Nutella z fixtures: sodium g→mg i confidence', () => {
@@ -14,6 +14,11 @@ describe('mapOpenFoodFactsProduct', () => {
     expect(mapped?.draft.barcodes).toEqual(['3017620422003']);
     expect(mapped?.draft.nutrition?.kcal).toBe(539);
     expect(mapped?.draft.nutrition?.sodium).toBeCloseTo(42.8);
+    expect(mapped?.draft.nutrition?.micro?.calcium).toBe(107);
+    expect(mapped?.draft.nutrition?.micro?.iron).toBe(2.1);
+    expect(mapped?.draft.measurement.package).toEqual({amount: 400, unit: 'g'});
+    expect(mapped?.draft.allergens).toEqual(['milk', 'nuts', 'soybeans']);
+    expect(mapped?.draft.ingredientsText).toContain('orzechy laskowe');
     expect(mapped?.draft.source.provider).toBe('off');
     expect(mapped?.draft.source.license).toBe('ODbL');
     expect(mapped?.draft.source.confidence).toBe('high');
@@ -29,5 +34,25 @@ describe('mapOpenFoodFactsProduct', () => {
 
   it('zwraca undefined bez nazwy', () => {
     expect(mapOpenFoodFactsProduct('1', {nutriments: {}})).toBeUndefined();
+  });
+});
+
+describe('mapPackage', () => {
+  it('preferuje product_quantity + unit', () => {
+    expect(
+      mapPackage({
+        product_quantity: 250,
+        product_quantity_unit: 'ml',
+        quantity: '1 l',
+      }),
+    ).toEqual({amount: 250, unit: 'ml'});
+  });
+
+  it('parsuje quantity string z przecinkiem', () => {
+    expect(mapPackage({quantity: '1,5 l'})).toEqual({amount: 1.5, unit: 'l'});
+  });
+
+  it('przelicza cl na ml', () => {
+    expect(mapPackage({quantity: '33 cl'})).toEqual({amount: 330, unit: 'ml'});
   });
 });

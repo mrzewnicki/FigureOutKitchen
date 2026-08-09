@@ -297,30 +297,62 @@
       },
       "nutrition": {
         "title": "Wartości odżywcze",
-        "description": "Wpisz z etykiety. Aplikacja liczy z nich kalorie i makro, nie wymyśla ich.",
+        "description": "Wpisz z etykiety. Aplikacja liczy z nich kalorie i makro, nie wymyśla ich. Po skanie uzupełniamy to, co zwróci źródło.",
         "per100g": "Na 100 g",
         "per100ml": "Na 100 ml",
         "kcal": "Kalorie (kcal)",
         "protein": "Białko (g)",
         "fat": "Tłuszcz (g)",
+        "saturatedFat": "Tłuszcze nasycone (g)",
         "carbs": "Węglowodany (g)",
+        "sugars": "Cukry (g)",
         "fiber": "Błonnik (g)",
-        "salt": "Sól (g)"
+        "salt": "Sól (g)",
+        "sodium": "Sód (mg)"
+      },
+      "micro": {
+        "title": "Mikroelementy",
+        "description": "Wartości na 100 g/ml, jak w źródle danych. Puste pola oznaczają brak danych — nie podstawiamy zera.",
+        "calcium": "Wapń",
+        "iron": "Żelazo",
+        "magnesium": "Magnez",
+        "potassium": "Potas",
+        "zinc": "Cynk",
+        "vitamin-c": "Witamina C",
+        "vitamin-d": "Witamina D",
+        "vitamin-b12": "Witamina B12"
+      },
+      "allergens": {
+        "label": "Alergeny",
+        "helper": "Rozdziel przecinkami, np. milk, nuts, gluten."
+      },
+      "ingredients": {
+        "label": "Skład",
+        "helper": "Tekst ze składu opakowania."
       },
       "notes": {
         "label": "Notatki"
       },
       "action": {
         "archive": "Przenieś do archiwum",
-        "restore": "Przywróć z archiwum"
+        "restore": "Przywróć z archiwum",
+        "delete": "Usuń trwale"
       },
-      "archiveHint": "Produktów nie usuwamy — archiwum zachowuje historię i przepisy.",
-      "archiveInsteadOfDelete": "Ten produkt masz w spiżarni, więc nie da się go usunąć. Możesz go zarchiwizować.",
+      "archiveHint": "Archiwum ukrywa produkt z list, ale zachowuje historię i powiązania.",
+      "archiveInsteadOfDelete": "Ten produkt jest używany (spiżarnia, przepis, zakupy lub kalendarz), więc nie da się go usunąć. Możesz go zarchiwizować.",
+      "deleteHint": "Usunięcie jest nieodwracalne. Dostępne tylko, gdy produkt nigdzie nie występuje.",
+      "delete": {
+        "title": "Usunąć produkt?",
+        "message": "„{{name}}” zniknie z katalogu na stałe.",
+        "confirm": "Usuń trwale"
+      },
       "error": {
         "name": "Nazwa jest wymagana.",
         "number": "Wartości liczbowe muszą być poprawne i nieujemne.",
         "density": "Gęstość musi być większa od zera.",
-        "save": "Nie udało się zapisać. Spróbuj ponownie."
+        "save": "Nie udało się zapisać. Spróbuj ponownie.",
+        "delete": "Nie udało się usunąć produktu. Spróbuj ponownie.",
+        "deleteBlocked": "Nie można usunąć — produkt jest używany. Usuń go najpierw ze spiżarni, przepisów, listy zakupów i kalendarza albo zarchiwizuj."
       }
     }
   },
@@ -462,6 +494,7 @@
       "action": {
         "edit": "Edytuj",
         "delete": "Usuń przepis",
+        "cook": "Gotuj",
         "addToShopping": "Dopisz braki do listy zakupów",
         "aiSubstitute": "Szukaj zamiennika z AI",
         "aiModify": "Zmodyfikuj przepis z AI"
@@ -1032,6 +1065,16 @@
       "birthDate": "Data musi mieć format RRRR-MM-DD.",
       "slotName": "Każdy posiłek z własną nazwą musi mieć tę nazwę wypełnioną."
     },
+    "voice": {
+      "title": "Asystent głosowy",
+      "hint": "Mikrofon i czytanie na głos. Wyłączenie asystenta ukrywa mikrofon w całej aplikacji.",
+      "assistant": "Asystent głosowy włączony",
+      "tts": "Czytanie na głos (TTS)",
+      "continuousCooking": "Ciągły nasłuch w trybie gotowania",
+      "rateLabel": "Prędkość mowy: {{rate}}",
+      "rateSlower": "Wolniej",
+      "rateFaster": "Szybciej"
+    },
     "dataSources": {
       "title": "Źródła danych",
       "open": "Źródła danych żywieniowych",
@@ -1073,6 +1116,7 @@
       "title": "Skaner",
       "hint": "Skieruj ramkę na kod EAN‑8 lub EAN‑13.",
       "permissionDenied": "Bez dostępu do aparatu nie zeskanujesz kodu. Możesz wpisać go ręcznie.",
+      "nativeUnavailable": "Moduł aparatu nie jest dostępny w tej instalacji. Zainstaluj ponownie aplikację (pełny build Android), albo wpisz kod ręcznie.",
       "action": {
         "grantPermission": "Udziel dostępu do aparatu",
         "manual": "Wpisz kod ręcznie"
@@ -1170,6 +1214,83 @@
         "settings": "Ustawienia",
         "settingsDescription": "Profil i reguły zbilansowanego posiłku"
       }
+    }
+  },
+
+  "cooking": {
+    "servings": {
+      "title": "Gotowanie",
+      "hint": "Wybierz liczbę porcji — ilości w krokach przeliczymy automatycznie.",
+      "label": "Liczba porcji",
+      "error": "Podaj liczbę porcji większą od zera.",
+      "action": {
+        "start": "Zacznij gotować"
+      }
+    },
+    "session": {
+      "title": "Gotowanie",
+      "missing": "Brak aktywnej sesji gotowania.",
+      "noSteps": "Ten przepis nie ma kroków.",
+      "progress": "Krok {{current}} / {{total}}",
+      "ingredientsTitle": "Składniki (przeliczone)",
+      "equipment": "Sprzęt: {{list}}",
+      "duration": "Czas kroku: {{count}} min",
+      "unknownIngredient": "Składnik",
+      "continuousListen": "Nasłuch głosowy aktywny — użyj mikrofonu",
+      "action": {
+        "prev": "Wstecz",
+        "next": "Dalej",
+        "finish": "Zakończ",
+        "overview": "Kroki"
+      }
+    },
+    "overview": {
+      "title": "Wszystkie kroki",
+      "step": "Krok {{number}}",
+      "current": "Bieżący"
+    },
+    "timer": {
+      "remaining": "Pozostało {{time}}",
+      "notificationTitle": "Minutnik gotowania",
+      "notificationBody": "Czas minął: {{name}}",
+      "action": {
+        "start": "Uruchom minutnik",
+        "stop": "Zatrzymaj minutnik"
+      }
+    },
+    "finish": {
+      "title": "Koniec gotowania",
+      "hint": "Odjąć ze spiżarni składniki przepisu „{{name}}”?",
+      "emptyDemands": "Brak składników powiązanych z produktami do odjęcia.",
+      "leftoverHint": "Masz nadmiarowe porcje? Zaplanuj je później w kalendarzu jako resztki.",
+      "done": "Sesja zakończona.",
+      "action": {
+        "confirm": "Odejmij zaznaczone i zakończ",
+        "skipConsume": "Zakończ bez odjęcia"
+      }
+    }
+  },
+
+  "voice": {
+    "mic": {
+      "label": "Mikrofon",
+      "listening": "Słucham…",
+      "tapToSpeak": "Naciśnij i mów",
+      "permissionDenied": "Bez dostępu do mikrofonu asystent nie zadziała.",
+      "grantPermission": "Udziel dostępu do mikrofonu",
+      "languageMissing": "Brak pakietu językowego pl‑PL. Zainstaluj go w ustawieniach Androida.",
+      "notUnderstood": "Nie zrozumiałam. Powiedz na przykład: dodaj mleko dwa litry.",
+      "confirm": "Potwierdzasz?",
+      "confirmed": "Zrobione.",
+      "cancelled": "Anulowano.",
+      "askQuantity": "Ile?",
+      "askWhichProduct": "Który produkt: {{options}}?",
+      "stockResult": "Masz {{amount}} {{product}}.",
+      "stockEmpty": "Nie masz tego w spiżarni.",
+      "offlineAi": "Bez sieci nie rozpoznaję swobodnych komend. Spróbuj prostszej frazy."
+    },
+    "commands": {
+      "examples": "dodaj mleko dwa litry"
     }
   },
 

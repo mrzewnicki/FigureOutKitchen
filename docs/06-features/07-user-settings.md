@@ -14,7 +14,7 @@ Ekran ustawień ma rozwijane sekcje (domyślnie zwinięte), żeby skrócić scro
 | Posiłki | Reguły zbilansowanego posiłku, opcjonalny dzienny cel kcal |
 | Plan dnia | Liczba posiłków dziennie, nazwy slotów, opcjonalna godzina spożycia |
 | Lista zakupów | Domyślne grupowanie list |
-| Asystent głosowy | Włącz/wyłącz asystenta, włącz/wyłącz TTS (kolejne MVP) |
+| Asystent głosowy | Włącz/wyłącz asystenta, TTS, prędkość mowy, ciągły nasłuch w gotowaniu |
 | Źródła danych | Atrybucje i informacja o pochodzeniu danych |
 | Dane i konto | Konto Google, eksport danych, wylogowanie |
 | O aplikacji | Wersja, licencje bibliotek |

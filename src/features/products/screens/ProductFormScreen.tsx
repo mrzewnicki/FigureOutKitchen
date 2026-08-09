@@ -27,6 +27,7 @@ import {
   AppBar,
   Button,
   Chip,
+  ConfirmDialog,
   Screen,
   Text,
   TextField,
@@ -34,6 +35,10 @@ import {
 import {useTheme} from '@/ui/theme';
 
 import {useBarcodeScanStore} from '@/features/scanner/store/useBarcodeScanStore';
+import {usePlannedMealsStore} from '@/features/calendar/store/usePlannedMealsStore';
+import {useRecipesStore} from '@/features/recipes/store/useRecipesStore';
+import {useShoppingStore} from '@/features/shopping/store/useShoppingStore';
+import {canDeleteProduct} from '@/domain/products/canDeleteProduct';
 
 import {useProductsStore} from '../store/useProductsStore';
 
@@ -47,9 +52,12 @@ interface NumericFields {
   kcal: string;
   protein: string;
   fat: string;
+  saturatedFat: string;
   carbs: string;
+  sugars: string;
   fiber: string;
   salt: string;
+  sodium: string;
 }
 
 const EMPTY_NUMERIC: NumericFields = {
@@ -59,9 +67,38 @@ const EMPTY_NUMERIC: NumericFields = {
   kcal: '',
   protein: '',
   fat: '',
+  saturatedFat: '',
   carbs: '',
+  sugars: '',
   fiber: '',
   salt: '',
+  sodium: '',
+};
+
+/** Klucze `nutrition.micro` edytowalne w formularzu (zgodne z mapperem OFF). */
+const MICRO_FORM_KEYS = [
+  'calcium',
+  'iron',
+  'magnesium',
+  'potassium',
+  'zinc',
+  'vitamin-c',
+  'vitamin-d',
+  'vitamin-b12',
+] as const;
+
+type MicroFormKey = (typeof MICRO_FORM_KEYS)[number];
+type MicroFields = Record<MicroFormKey, string>;
+
+const EMPTY_MICRO: MicroFields = {
+  calcium: '',
+  iron: '',
+  magnesium: '',
+  potassium: '',
+  zinc: '',
+  'vitamin-c': '',
+  'vitamin-d': '',
+  'vitamin-b12': '',
 };
 
 function numericFromDraft(draft: {
@@ -75,10 +112,22 @@ function numericFromDraft(draft: {
     kcal: numberToInput(draft.nutrition?.kcal),
     protein: numberToInput(draft.nutrition?.protein),
     fat: numberToInput(draft.nutrition?.fat),
+    saturatedFat: numberToInput(draft.nutrition?.saturatedFat),
     carbs: numberToInput(draft.nutrition?.carbs),
+    sugars: numberToInput(draft.nutrition?.sugars),
     fiber: numberToInput(draft.nutrition?.fiber),
     salt: numberToInput(draft.nutrition?.salt),
+    sodium: numberToInput(draft.nutrition?.sodium),
   };
+}
+
+function microFromDraft(nutrition?: NutritionFacts): MicroFields {
+  const micro = nutrition?.micro ?? {};
+  const fields = {...EMPTY_MICRO};
+  for (const key of MICRO_FORM_KEYS) {
+    fields[key] = numberToInput(micro[key]);
+  }
+  return fields;
 }
 
 export function ProductFormScreen() {
@@ -94,7 +143,11 @@ export function ProductFormScreen() {
   const createProduct = useProductsStore(state => state.create);
   const updateProduct = useProductsStore(state => state.update);
   const setArchived = useProductsStore(state => state.setArchived);
+  const removeProduct = useProductsStore(state => state.remove);
   const inventoryItems = useInventoryStore(state => state.items);
+  const recipes = useRecipesStore(state => state.recipes);
+  const shoppingLists = useShoppingStore(state => state.lists);
+  const plannedMeals = usePlannedMealsStore(state => state.meals);
   const lastLookup = useBarcodeScanStore(state => state.lastLookup);
 
   const existing = useMemo(
@@ -127,6 +180,12 @@ export function ProductFormScreen() {
   const [nutritionBasis, setNutritionBasis] = useState<NutritionBasis>(
     seed?.nutritionBasis ?? 'per_100g',
   );
+  const [allergens, setAllergens] = useState(
+    seed?.allergens?.join(', ') ?? '',
+  );
+  const [ingredientsText, setIngredientsText] = useState(
+    seed?.ingredientsText ?? '',
+  );
   const [notes, setNotes] = useState(seed?.notes ?? '');
   const [barcodes, setBarcodes] = useState(() => {
     const fromSeed = seed && 'barcodes' in seed ? seed.barcodes : [];
@@ -138,17 +197,46 @@ export function ProductFormScreen() {
   const [numeric, setNumeric] = useState<NumericFields>(() =>
     seed ? numericFromDraft(seed) : EMPTY_NUMERIC,
   );
+  const [microFields, setMicroFields] = useState<MicroFields>(() =>
+    microFromDraft(seed?.nutrition),
+  );
+  const [extraMicro] = useState<Record<string, number>>(() => {
+    const micro = seed?.nutrition?.micro ?? {};
+    const extras: Record<string, number> = {};
+    for (const [key, value] of Object.entries(micro)) {
+      if (
+        !MICRO_FORM_KEYS.includes(key as MicroFormKey) &&
+        typeof value === 'number'
+      ) {
+        extras[key] = value;
+      }
+    }
+    return extras;
+  });
 
   const [error, setError] = useState<string | undefined>();
   const [isSaving, setIsSaving] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
-  const isUsedInPantry = useMemo(
-    () => inventoryItems.some(item => item.productId === productId),
-    [inventoryItems, productId],
-  );
+  const isUsedElsewhere = useMemo(() => {
+    if (!productId) {
+      return false;
+    }
+    return !canDeleteProduct({
+      productId,
+      inventoryItems,
+      recipes,
+      shoppingLists,
+      plannedMeals,
+    });
+  }, [inventoryItems, plannedMeals, productId, recipes, shoppingLists]);
 
   const setField = (field: keyof NumericFields, value: string) =>
     setNumeric(current => ({...current, [field]: value}));
+
+  const setMicroField = (field: MicroFormKey, value: string) =>
+    setMicroFields(current => ({...current, [field]: value}));
 
   const buildDraft = (): ProductDraft | string => {
     if (name.trim().length === 0) {
@@ -175,6 +263,19 @@ export function ProductFormScreen() {
       return t('products.form.error.density');
     }
 
+    const micro: Record<string, number> = {...extraMicro};
+    for (const key of MICRO_FORM_KEYS) {
+      const raw = microFields[key];
+      if (raw.trim().length === 0) {
+        continue;
+      }
+      const parsed = parseDecimal(raw);
+      if (parsed === undefined || parsed < 0) {
+        return t('products.form.error.number');
+      }
+      micro[key] = parsed;
+    }
+
     const measurement: ProductMeasurement = {
       density: numbers.density,
       piece:
@@ -191,13 +292,18 @@ export function ProductFormScreen() {
       kcal: numbers.kcal,
       protein: numbers.protein,
       fat: numbers.fat,
+      saturatedFat: numbers.saturatedFat,
       carbs: numbers.carbs,
+      sugars: numbers.sugars,
       fiber: numbers.fiber,
       salt: numbers.salt,
+      sodium: numbers.sodium,
+      micro: Object.keys(micro).length > 0 ? micro : undefined,
     };
-    const hasNutrition = Object.values(nutrition).some(
-      value => value !== undefined,
-    );
+    const hasNutrition =
+      Object.entries(nutrition).some(
+        ([key, value]) => key !== 'micro' && value !== undefined,
+      ) || nutrition.micro !== undefined;
 
     return {
       name: name.trim(),
@@ -218,10 +324,16 @@ export function ProductFormScreen() {
         ]),
       ),
       // Ręczna edycja → user; przy zapisie ze skanu zachowujemy źródło OFF/USDA.
-      source:
-        existing?.source ??
-        scanDraft?.source ?? {provider: 'user'},
+      source: existing?.source ?? scanDraft?.source ?? {provider: 'user'},
       tags: existing?.tags ?? scanDraft?.tags ?? [],
+      allergens: allergens
+        .split(',')
+        .map(item => item.trim())
+        .filter(Boolean),
+      ingredientsText:
+        ingredientsText.trim().length > 0
+          ? ingredientsText.trim()
+          : undefined,
       notes: notes.trim().length > 0 ? notes.trim() : undefined,
       isArchived: existing?.isArchived ?? false,
     };
@@ -260,6 +372,39 @@ export function ProductFormScreen() {
       setError(t('products.form.error.save'));
       return;
     }
+    navigation.goBack();
+  };
+
+  const onDeletePress = () => {
+    if (!existing) {
+      return;
+    }
+    if (isUsedElsewhere) {
+      setError(t('products.form.error.deleteBlocked'));
+      return;
+    }
+    setConfirmDelete(true);
+  };
+
+  const confirmPermanentDelete = async () => {
+    if (!existing) {
+      return;
+    }
+    setIsDeleting(true);
+    const result = await removeProduct(existing.id);
+    setIsDeleting(false);
+
+    if (result === 'blocked') {
+      setConfirmDelete(false);
+      setError(t('products.form.error.deleteBlocked'));
+      return;
+    }
+    if (result === 'error') {
+      setError(t('products.form.error.delete'));
+      return;
+    }
+
+    setConfirmDelete(false);
     navigation.goBack();
   };
 
@@ -435,9 +580,21 @@ export function ProductFormScreen() {
             keyboardType="decimal-pad"
           />
           <TextField
+            label={t('products.form.nutrition.saturatedFat')}
+            value={numeric.saturatedFat}
+            onChangeText={value => setField('saturatedFat', value)}
+            keyboardType="decimal-pad"
+          />
+          <TextField
             label={t('products.form.nutrition.carbs')}
             value={numeric.carbs}
             onChangeText={value => setField('carbs', value)}
+            keyboardType="decimal-pad"
+          />
+          <TextField
+            label={t('products.form.nutrition.sugars')}
+            value={numeric.sugars}
+            onChangeText={value => setField('sugars', value)}
             keyboardType="decimal-pad"
           />
           <TextField
@@ -452,7 +609,44 @@ export function ProductFormScreen() {
             onChangeText={value => setField('salt', value)}
             keyboardType="decimal-pad"
           />
+          <TextField
+            label={t('products.form.nutrition.sodium')}
+            value={numeric.sodium}
+            onChangeText={value => setField('sodium', value)}
+            keyboardType="decimal-pad"
+          />
         </View>
+
+        <View style={{gap: theme.spacing.md}}>
+          <Text variant="subtitle">{t('products.form.micro.title')}</Text>
+          <Text variant="caption" color="textSecondary">
+            {t('products.form.micro.description')}
+          </Text>
+          {MICRO_FORM_KEYS.map(key => (
+            <TextField
+              key={key}
+              label={t(`products.form.micro.${key}`)}
+              value={microFields[key]}
+              onChangeText={value => setMicroField(key, value)}
+              keyboardType="decimal-pad"
+            />
+          ))}
+        </View>
+
+        <TextField
+          label={t('products.form.allergens.label')}
+          helperText={t('products.form.allergens.helper')}
+          value={allergens}
+          onChangeText={setAllergens}
+        />
+
+        <TextField
+          label={t('products.form.ingredients.label')}
+          helperText={t('products.form.ingredients.helper')}
+          value={ingredientsText}
+          onChangeText={setIngredientsText}
+          multiline
+        />
 
         <TextField
           label={t('products.form.notes.label')}
@@ -485,13 +679,36 @@ export function ProductFormScreen() {
               onPress={() => void toggleArchived()}
             />
             <Text variant="caption" color="textSecondary">
-              {isUsedInPantry
+              {isUsedElsewhere
                 ? t('products.form.archiveInsteadOfDelete')
                 : t('products.form.archiveHint')}
+            </Text>
+
+            <Button
+              label={t('products.form.action.delete')}
+              variant="danger"
+              onPress={onDeletePress}
+            />
+            <Text variant="caption" color="textSecondary">
+              {t('products.form.deleteHint')}
             </Text>
           </View>
         ) : null}
       </View>
+
+      <ConfirmDialog
+        visible={confirmDelete}
+        tone="danger"
+        title={t('products.form.delete.title')}
+        message={t('products.form.delete.message', {name: existing?.name ?? ''})}
+        confirmLabel={t('products.form.delete.confirm')}
+        cancelLabel={t('common.action.cancel')}
+        loading={isDeleting}
+        onConfirm={() => {
+          void confirmPermanentDelete();
+        }}
+        onCancel={() => setConfirmDelete(false)}
+      />
     </Screen>
   );
 }

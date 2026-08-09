@@ -1,4 +1,5 @@
 import React from 'react';
+import {View} from 'react-native';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import {useTranslation} from 'react-i18next';
 import {
@@ -10,6 +11,7 @@ import {
 } from 'lucide-react-native';
 
 import {useDataSubscriptions} from '@/features/shared/hooks/useDataSubscriptions';
+import {VoiceMicButton} from '@/features/voice/components/VoiceMicButton';
 import {useTheme} from '@/ui/theme';
 
 import {CalendarStack} from './CalendarStack';
@@ -50,56 +52,59 @@ export function MainTabs() {
   useDataSubscriptions();
 
   return (
-    <Tab.Navigator
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: theme.colors.primary,
-        tabBarInactiveTintColor: theme.colors.textSecondary,
-        tabBarStyle: {
-          backgroundColor: theme.colors.surface,
-          borderTopColor: theme.colors.outline,
-        },
-      }}>
-      <Tab.Screen
-        name={Routes.pantryTab}
-        component={PantryStack}
-        options={{
-          title: t('navigation.tab.pantry'),
-          tabBarIcon: PantryIcon,
-        }}
-      />
-      <Tab.Screen
-        name={Routes.recipesTab}
-        component={RecipesStack}
-        options={{
-          title: t('navigation.tab.recipes'),
-          tabBarIcon: RecipesIcon,
-        }}
-      />
-      <Tab.Screen
-        name={Routes.calendarTab}
-        component={CalendarStack}
-        options={{
-          title: t('navigation.tab.calendar'),
-          tabBarIcon: CalendarIcon,
-        }}
-      />
-      <Tab.Screen
-        name={Routes.shoppingTab}
-        component={ShoppingStack}
-        options={{
-          title: t('navigation.tab.shopping'),
-          tabBarIcon: ShoppingIcon,
-        }}
-      />
-      <Tab.Screen
-        name={Routes.moreTab}
-        component={MoreStack}
-        options={{
-          title: t('navigation.tab.more'),
-          tabBarIcon: MoreIcon,
-        }}
-      />
-    </Tab.Navigator>
+    <View style={{flex: 1}}>
+      <Tab.Navigator
+        screenOptions={{
+          headerShown: false,
+          tabBarActiveTintColor: theme.colors.primary,
+          tabBarInactiveTintColor: theme.colors.textSecondary,
+          tabBarStyle: {
+            backgroundColor: theme.colors.surface,
+            borderTopColor: theme.colors.outline,
+          },
+        }}>
+        <Tab.Screen
+          name={Routes.pantryTab}
+          component={PantryStack}
+          options={{
+            title: t('navigation.tab.pantry'),
+            tabBarIcon: PantryIcon,
+          }}
+        />
+        <Tab.Screen
+          name={Routes.recipesTab}
+          component={RecipesStack}
+          options={{
+            title: t('navigation.tab.recipes'),
+            tabBarIcon: RecipesIcon,
+          }}
+        />
+        <Tab.Screen
+          name={Routes.calendarTab}
+          component={CalendarStack}
+          options={{
+            title: t('navigation.tab.calendar'),
+            tabBarIcon: CalendarIcon,
+          }}
+        />
+        <Tab.Screen
+          name={Routes.shoppingTab}
+          component={ShoppingStack}
+          options={{
+            title: t('navigation.tab.shopping'),
+            tabBarIcon: ShoppingIcon,
+          }}
+        />
+        <Tab.Screen
+          name={Routes.moreTab}
+          component={MoreStack}
+          options={{
+            title: t('navigation.tab.more'),
+            tabBarIcon: MoreIcon,
+          }}
+        />
+      </Tab.Navigator>
+      <VoiceMicButton />
+    </View>
   );
 }

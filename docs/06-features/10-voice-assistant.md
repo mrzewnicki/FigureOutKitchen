@@ -87,7 +87,9 @@ Frazy polskie → nazwy tras (angielskie):
 ```
 
 Mapa mieszka w jednym miejscu (`src/domain/voice/navigationMap.ts`) i musi być
-aktualizowana razem z dodaniem nowego ekranu.
+aktualizowana razem z dodaniem nowego ekranu. Parser: `parseCommand` w
+`src/domain/voice/`; fallback AI #2: `parseVoiceCommandWithAi`. UI: FAB
+`VoiceMicButton` w `MainTabs` (ukryty gdy `voiceAssistantEnabled = false`).
 
 ## Dialog wieloturowy
 

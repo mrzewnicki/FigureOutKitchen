@@ -4,6 +4,10 @@ import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import {AiRecipeModifyScreen} from '@/features/ai/screens/AiRecipeModifyScreen';
 import {AiRecipeSuggestScreen} from '@/features/ai/screens/AiRecipeSuggestScreen';
 import {AiSubstituteScreen} from '@/features/ai/screens/AiSubstituteScreen';
+import {CookingFinishScreen} from '@/features/cooking/screens/CookingFinishScreen';
+import {CookingServingsScreen} from '@/features/cooking/screens/CookingServingsScreen';
+import {CookingSessionScreen} from '@/features/cooking/screens/CookingSessionScreen';
+import {CookingStepsOverviewScreen} from '@/features/cooking/screens/CookingStepsOverviewScreen';
 import {ProductFormScreen} from '@/features/products/screens/ProductFormScreen';
 import {FindRecipeScreen} from '@/features/recipes/screens/FindRecipeScreen';
 import {RecipeDetailScreen} from '@/features/recipes/screens/RecipeDetailScreen';
@@ -42,6 +46,22 @@ export function RecipesStack() {
         component={AiRecipeModifyScreen}
       />
       <Stack.Screen name={Routes.aiSubstitute} component={AiSubstituteScreen} />
+      <Stack.Screen
+        name={Routes.cookingServings}
+        component={CookingServingsScreen}
+      />
+      <Stack.Screen
+        name={Routes.cookingSession}
+        component={CookingSessionScreen}
+      />
+      <Stack.Screen
+        name={Routes.cookingStepsOverview}
+        component={CookingStepsOverviewScreen}
+      />
+      <Stack.Screen
+        name={Routes.cookingFinish}
+        component={CookingFinishScreen}
+      />
     </Stack.Navigator>
   );
 }

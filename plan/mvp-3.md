@@ -18,7 +18,7 @@ rozstrzygnięta; klucz OpenAI z limitem budżetu skonfigurowany.
 | # | Funkcja | Status | Kryteria akceptacji |
 |---|---|---|---|
 | 1.1 | Klient Open Food Facts | done | Pobranie po kodzie kreskowym, własny `User-Agent`, obsługa braku produktu, timeout |
-| 1.2 | Mapper OFF → Product | done | Mapowanie pól z `docs/05`, `sodium` z g na mg, `confidence` przy niekompletnych danych; testy na realnych odpowiedziach (fixtures) |
+| 1.2 | Mapper OFF → Product | done | Mapowanie pól z `docs/05` (makro, mikro, opakowanie, alergeny, skład), `sodium` z g na mg, `confidence` przy niekompletnych danych; formularz produktu autofill ze skanu; testy na fixtures |
 | 1.3 | Klient USDA | done | Wyszukiwanie i pobranie po `fdcId`, klucz z konfiguracji builda |
 | 1.4 | Mapper USDA → Product | done | Mapowanie po `nutrientNumber`, zachowanie nazwy angielskiej w `aliases` |
 | 1.5 | Resolver źródeł | done | Priorytet: user → katalog → `foodCache` → OFF → USDA (`docs/05`); zapis do cache po pobraniu; testy kolejności |

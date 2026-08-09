@@ -1,6 +1,7 @@
 import {
   addDoc,
   collection,
+  deleteDoc,
   doc,
   getDoc,
   getDocs,
@@ -93,6 +94,10 @@ export async function setProductArchived(
     isArchived,
     updatedAt: new Date(),
   });
+}
+
+export async function deleteProduct(id: Id): Promise<void> {
+  await deleteDoc(doc(getDb(), documentPath(requireUid(), 'products', id)));
 }
 
 export async function getProduct(id: Id): Promise<Product | undefined> {

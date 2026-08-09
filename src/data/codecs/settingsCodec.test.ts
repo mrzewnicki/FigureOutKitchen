@@ -63,6 +63,8 @@ describe('encodeUserSettingsDraft', () => {
       shoppingGrouping: 'by_category',
       voiceAssistantEnabled: false,
       ttsEnabled: false,
+      ttsRate: 1,
+      cookingContinuousListen: false,
     };
 
     const encoded = encodeUserSettingsDraft(draft, new Date());

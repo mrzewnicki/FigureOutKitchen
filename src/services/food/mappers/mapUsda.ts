@@ -58,6 +58,7 @@ export function mapUsdaFood(food: Record<string, unknown>): MapUsdaResult | unde
       confidence,
     },
     tags: [],
+    allergens: [],
     isArchived: false,
   };
 

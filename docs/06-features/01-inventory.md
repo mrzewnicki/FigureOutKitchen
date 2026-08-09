@@ -78,7 +78,9 @@ Resolver: `src/services/food/foodSourceResolver.ts` / `lookupByBarcode.ts`.
    lub ręczne wpisanie EAN‑8/13 (`Pantry.BarcodeManual`)
 2. Odczyt kodu → katalog products.barcodes → foodCache → OFF → USDA (opcjonalnie)
    TRAFIENIE → Pantry.ScanResult → szybkie dodanie ilości (`Pantry.AddItem`)
-   BRAK      → ręczne utworzenie produktu z zapamiętanym kodem (`Products.Form`)
+   BRAK / ręczna edycja → `Products.Form` z automatycznie uzupełnionymi
+   polami z draftu OFF (nazwa, marka, kategoria, opakowanie, makro/mikro,
+   alergeny, skład, kod). Użytkownik może poprawić przed zapisem.
 3. Każdy nowy kod dopisujemy do product.barcodes (także „dopisz do istniejącego”)
 4. Skanowanie seryjne: „Skanuj kolejny” wraca do skanera bez wychodzenia ze stosu
 ```
@@ -108,8 +110,10 @@ Braki w wypowiedzi asystent uzupełnia pytaniami. Szczegóły:
 - `amount > 0`; wartości ujemne odrzucamy.
 - Zmiana jednostki na niekompatybilną wymaga danych konwersji — inaczej
   komunikat „uzupełnij gramaturę / gęstość produktu".
-- Usunięcie produktu z katalogu, gdy istnieją pozycje lub przepisy go
-  używające: blokada + propozycja archiwizacji (`isArchived`).
+- Usunięcie produktu z katalogu, gdy istnieją pozycje spiżarni, przepisy,
+  pozycje listy zakupów lub wpisy kalendarza go używające: **blokada** +
+  propozycja archiwizacji (`isArchived`). Trwałe usunięcie jest dostępne
+  w formularzu produktu dopiero bez takich powiązań (z potwierdzeniem).
 
 ## Stany brzegowe
 
