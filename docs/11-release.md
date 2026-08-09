@@ -44,9 +44,9 @@ poza repozytorium).
 |---|---|---|
 | `OPENAI_API_KEY` | EAS Secret / `.env` lokalnie | Nigdy w repo. Rotacja przy podejrzeniu wycieku. |
 | `USDA_API_KEY` | EAS Secret / `.env` | Darmowy klucz. |
-| `PIN_HASH` | konfiguracja builda | sha256 kodu PIN. |
 | `google-services.json` | pobrane z Firebase | W `.gitignore`, w repo tylko `.example`. |
 | keystore (upload key) | poza repo, kopia zapasowa offline | Utrata = brak możliwości aktualizacji aplikacji. |
+| PIN (4 cyfry) | Keychain na urządzeniu | Ustawiany w ustawieniach aplikacji; nie w buildzie. |
 
 ## Warianty
 

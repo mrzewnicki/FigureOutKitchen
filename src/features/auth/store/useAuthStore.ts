@@ -74,6 +74,10 @@ export const useAuthStore = create<AuthState>(set => ({
       const credential = GoogleAuthProvider.credential(idToken);
       await signInWithCredential(getAuth(getApp()), credential);
     } catch (err) {
+      if (__DEV__) {
+        // Diagnoza logowania Google (np. DEVELOPER_ERROR / brak idToken).
+        console.warn('[auth] Google Sign-In failed', err);
+      }
       const isCancelled =
         isErrorWithCode(err) && err.code === statusCodes.SIGN_IN_CANCELLED;
       set({error: isCancelled ? 'cancelled' : 'generic'});

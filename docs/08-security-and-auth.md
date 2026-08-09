@@ -5,7 +5,7 @@
 ```
 Uruchomienie aplikacji
    ↓
-Bramka PIN (statyczna dla builda)
+Bramka PIN (opcjonalna — włączana w ustawieniach)
    ↓
 Logowanie kontem Google (Firebase Auth)
    ↓
@@ -14,19 +14,20 @@ Dostęp do danych users/{uid}
 
 ## Bramka PIN
 
-- Kod: **8138**, stały dla builda, zgodnie ze specyfikacją.
-- Nie trzymamy go jako czystego stringa w kodzie ekranu. Trzymamy hash
-  (`sha256`) w konfiguracji builda (`react-native-config` / `app.config.ts`)
-  i porównujemy hash wprowadzonego kodu.
-- Po poprawnym PIN zapisujemy znacznik w `expo-secure-store` /
-  `react-native-keychain` z czasem ważności (np. 30 dni), żeby nie pytać przy
-  każdym uruchomieniu. Wylogowanie kasuje znacznik.
+- Kod: **4 cyfry**, ustawiany przez użytkownika w **Ustawieniach** (nie w buildzie).
+- Hash (`sha256`) trzymamy w Keychain/Keystore na urządzeniu — nie w `.env`
+  ani w kodzie źródłowym.
+- Dopóki PIN nie jest ustawiony, bramka jest pomijana (od razu ekran logowania
+  Google / aplikacja).
+- Po poprawnym PIN zapisujemy znacznik sesji w Keychain z czasem ważności
+  (30 dni). Wylogowanie kasuje znacznik.
 - Limit prób: 5, potem blokada z narastającym opóźnieniem (30 s, 2 min, 10 min).
   Licznik w bezpiecznym magazynie, nie w stanie React.
+- Zmiana / wyłączenie PIN w ustawieniach wymaga podania obecnego kodu.
 
-**Uczciwa ocena:** PIN w buildzie to bariera wygody, nie zabezpieczenie
-kryptograficzne. Każdy z dostępem do APK go wydobędzie. Prawdziwą kontrolą
-dostępu do danych są reguły Firestore związane z konkretnym UID.
+**Uczciwa ocena:** PIN na urządzeniu to bariera wygody przed osobą z dostępem
+do odblokowanego telefonu / APK, nie zastępuje Firebase Auth. Prawdziwą
+kontrolą dostępu do danych są reguły Firestore związane z konkretnym UID.
 
 ## Logowanie Google
 

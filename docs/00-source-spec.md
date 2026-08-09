@@ -17,7 +17,11 @@ Aplikacja będzie tylko w **języku polskim** ale będziemy używali kluczy loka
 Zapisywanie informacji powinno być na **firebase**. Formaty danych będą musiały być dość elastyczne. Więcej o ich wymaganiach będzie w sekcji Funkcjonalności.
 
 # Logowanie i rejestracja
-Uzywamy tylko kont google by się zalogować. Zanim można jednak się zalogować użytkownik będzie musiał wprowadzić kod pin, który będzie statyczny dla builda aplikacji. To dodatkowe zabezpieczenie by nikt poza mną nie użył tej aplikacji nawet po uzyskaniu paczki instalacyjnej. Zahardkodujemy kod pin 8138.
+Uzywamy tylko kont google by się zalogować. Zanim można jednak się zalogować
+użytkownik będzie musiał wprowadzić kod pin (gdy go włączy). **Aktualizacja:**
+PIN nie jest statyczny dla builda — 4-cyfrowy kod ustala się w ustawieniach
+aplikacji (hash w Keychain). Spec pierwotnie zakładała hardkod `8138`; to
+podejście zostało świadomie zmienione.
 
 # Sztuczna Inteligencja (AI)
 

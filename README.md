@@ -17,7 +17,8 @@ katalog projektu **bez znaków narodowych w ścieżce**.
 npm install
 
 # Konfiguracja lokalna
-Copy-Item .env.example .env   # i uzupełnij PIN_HASH
+Copy-Item .env.example .env   # uzupełnij klucze API / GOOGLE_WEB_CLIENT_ID
+# PIN ustawiasz w aplikacji: Więcej → Ustawienia → Kod PIN
 
 # Metro + aplikacja na podłączonym urządzeniu
 npm start

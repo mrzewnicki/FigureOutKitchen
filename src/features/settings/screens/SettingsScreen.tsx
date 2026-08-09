@@ -37,6 +37,7 @@ import {
 import {useTheme} from '@/ui/theme';
 
 import {MealSlotsEditor} from '../components/MealSlotsEditor';
+import {PinSettingsSection} from '../components/PinSettingsSection';
 import {useSettingsStore} from '../store/useSettingsStore';
 
 type Navigation = NativeStackNavigationProp<AppStackParamList>;
@@ -412,6 +413,12 @@ export function SettingsScreen() {
             {error}
           </Text>
         ) : null}
+
+        <ExpandableSection
+          title={t('settings.pin.title')}
+          description={t('settings.pin.hint')}>
+          <PinSettingsSection />
+        </ExpandableSection>
 
         <ExpandableSection
           title={t('settings.voice.title')}

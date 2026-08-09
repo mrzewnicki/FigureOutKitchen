@@ -14,6 +14,7 @@ import {
   registerFailedAttempt,
   registerSuccessfulAttempt,
   remainingAttempts,
+  hashPin,
   verifyPin,
 } from './pinPolicy';
 
@@ -46,6 +47,11 @@ describe('isPinFormatValid', () => {
 describe('verifyPin', () => {
   it('przyjmuje poprawny kod', () => {
     expect(verifyPin(VALID_PIN, VALID_HASH)).toBe(true);
+  });
+
+  it('hashPin zwraca sha256 dla poprawnego formatu', () => {
+    expect(hashPin(VALID_PIN)).toBe(VALID_HASH);
+    expect(hashPin('813')).toBeUndefined();
   });
 
   it('odrzuca błędny kod', () => {

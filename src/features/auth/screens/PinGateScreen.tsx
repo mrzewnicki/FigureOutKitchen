@@ -61,6 +61,11 @@ export function PinGateScreen() {
         setNow(Date.now());
         setLockedUntil(Date.now() + result.remainingMs);
         break;
+      case 'notConfigured':
+        setPin('');
+        setError(undefined);
+        setHelper(undefined);
+        break;
     }
   }, [pin, submitPin, t]);
 

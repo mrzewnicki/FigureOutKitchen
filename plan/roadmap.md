@@ -34,7 +34,7 @@ zostawiamy razem, żeby zaprojektować sterowanie głosowe od razu z trybem.
 | D2 | Licencja bazy PZH | **blokada prawna** — trzeba wystąpić o umowę licencyjną i ją przeczytać | przed użyciem danych PZH |
 | D3 | Identyfikator modelu OpenAI | **`gpt-4o-mini`** (nadpisanie przez `OPENAI_MODEL` / `appConfig.openAi.model`) | zamknięte |
 | D5 | Warunki Google Play dla ścieżki Internal Testing na koncie osobistym | do sprawdzenia w konsoli | przed pierwszą publikacją |
-| D7 | Projekt Firebase (`google-services.json`, SHA‑1/SHA‑256, reguły) | **zrobione** — projekt `mypantry-pl-app` (plan Blaze), appka Android, Firestore (`eur3`) + Storage (`europe-west1`) + reguły wdrożone przez CLI/API, logowanie Google włączone w konsoli, reguły przypięte do UID właściciela po pierwszym logowaniu. Zostaje kosmetyka: nazwa aplikacji na ekranie zgody OAuth (Google Cloud Console → OAuth consent screen), bo Google nie udostępnia publicznego API do zmiany tego pola dla projektów spoza organizacji Workspace | — |
+| D7 | Projekt Firebase (`google-services.json`, SHA‑1/SHA‑256, reguły) | **zrobione** — projekt `figureoutkitchen` (GCP + Firebase), appka Android `pl.mypantry.app`, Firestore (`eur3`) + Storage (`europe-west1`) + Google Sign-In przez `firebase deploy --only auth`. Reguły wdrożone; po pierwszym logowaniu na nowym projekcie trzeba podmienić `OWNER_UID` w rules. Stary projekt: `mypantry-pl-app` (legacy w `.firebaserc`) | — |
 
 ## Decyzje podjęte
 

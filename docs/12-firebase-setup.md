@@ -4,28 +4,39 @@
 
 | Element | Wartość / stan |
 |---|---|
-| Project ID | `mypantry-pl-app` |
-| Plan | Blaze (pay-as-you-go), konto rozliczeniowe podłączone |
-| Aplikacja Android | `pl.mypantry.app` |
+| Project ID | `figureoutkitchen` |
+| Poprzedni projekt | `mypantry-pl-app` (legacy w `.firebaserc`) |
+| Aplikacja Android | `pl.mypantry.app` (`1:1069067148207:android:785f216dec4b277e836d5a`) |
 | Firestore | włączony, region `eur3` (multi-region UE) — **nie do zmiany** |
-| Storage | włączony, bucket domyślny, `europe-west1` |
-| Logowanie Google | włączone w Authentication → Sign-in method |
+| Storage | włączony, bucket `figureoutkitchen.firebasestorage.app`, `europe-west1` |
+| Logowanie Google | włączone (`firebase deploy --only auth`, konfiguracja w `firebase.json`) |
 | `google-services.json` | w `android/app/`, poza repozytorium |
-| Reguły i indeksy | wdrożone przez `firebase deploy --only firestore` |
+| Reguły i indeksy | wdrożone na `figureoutkitchen` |
 
 Konfiguracja w repozytorium: `.firebaserc`, `firebase.json`,
 `firebase/firestore.rules`, `firebase/storage.rules`,
 `firebase/firestore.indexes.json`, `android/app/google-services.example.json`.
 
+CLI (konto `ootexh@gmail.com`):
+
+```powershell
+npx firebase use figureoutkitchen
+npx firebase deploy --only firestore,storage,auth
+npx firebase apps:sdkconfig ANDROID 1:1069067148207:android:785f216dec4b277e836d5a --out android/app/google-services.json
+```
+
+Po odświeżeniu `google-services.json` ustaw `GOOGLE_WEB_CLIENT_ID` w `.env`
+na `client_id` typu 3 (Web client) z tego pliku.
+
 ## Odciski certyfikatu podpisywania
 
 ```
 Keystore: android/app/debug.keystore (alias androiddebugkey, hasło android)
-SHA-1:   5E:8F:16:06:2E:A3:CD:2C:4A:0D:54:78:76:BA:A6:F3:8C:AB:F6:25
-SHA-256: FA:C6:17:45:DC:09:03:78:6F:B9:ED:E6:2A:96:2B:39:9F:73:48:F0:BB:6F:89:9B:83:32:66:75:91:03:3B:9C
+SHA-1:   A0:D3:95:E4:3F:CD:C4:82:C7:6F:CA:1F:17:B0:C8:11:5B:2F:3A:B6
+SHA-256: E5:54:98:F0:CB:6C:2B:03:69:61:11:92:93:71:B2:00:E5:8E:9A:E0:A3:83:3E:A9:98:10:49:BC:93:00:BF:92
 ```
 
-Odtworzenie w każdej chwili:
+Zarejestrowane w Firebase (`apps:android:sha:create`). Odtworzenie:
 
 ```powershell
 & "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" `
@@ -33,45 +44,39 @@ Odtworzenie w każdej chwili:
   -alias androiddebugkey -storepass android
 ```
 
-> **Nie podmieniaj `android/app/debug.keystore`.** Ten odcisk SHA‑1 jest
-> zarejestrowany w Firebase i zapisany w `google-services.json`
-> (`oauth_client` typu 1). Nowy keystore = inny odcisk = logowanie Google kończy
-> się błędem `DEVELOPER_ERROR`, dopóki nowy odcisk nie zostanie dodany
-> w konsoli i `google-services.json` pobrany ponownie. Dlatego plik jest
-> w repozytorium świadomie (wyjątek w `.gitignore`).
+> **Nie podmieniaj `android/app/debug.keystore` bez potrzeby.** Odcisk SHA‑1 jest
+> zarejestrowany w Firebase i w `google-services.json` (`oauth_client` typu 1).
+> Nowy keystore = inny odcisk = logowanie Google kończy się `DEVELOPER_ERROR`,
+> dopóki nowy odcisk nie zostanie dodany i `google-services.json` pobrany ponownie.
 >
-> To domyślny keystore debug szablonu React Native, więc jego odcisk jest znany
-> publicznie. Przy aplikacji prywatnej to akceptowalne, bo faktyczną kontrolą
-> dostępu do danych są reguły Firestore przypięte do `OWNER_UID` — obca osoba
-> zaloguje się swoim kontem Google i nie zobaczy niczego. Jeśli kiedyś zechcesz
-> keystore wyłącznie własny, kolejność jest taka: wygeneruj nowy → dodaj jego
-> SHA‑1 i SHA‑256 w konsoli Firebase → pobierz nowy `google-services.json` →
-> dopiero potem podmień plik keystore.
+> Przy migracji z `mypantry-pl-app` wygenerowano **nowy** debug keystore, bo Google
+> nie pozwala na ten sam `(packageName, SHA-1)` w dwóch projektach naraz — stary
+> klient OAuth był zablokowany do wygaśnięcia soft-delete starej appki (~30 dni).
+> Kopia poprzedniego keystore: `%USERPROFILE%\figureoutkitchen-migration\`.
+>
+> To keystore debug (hasło `android`). Przy aplikacji prywatnej akceptowalne —
+> kontrolą dostępu do danych są reguły Firestore przypięte do `OWNER_UID`.
 
 ## Właściciel przypięty w regułach
 
-Reguły wskazują konkretne konto: UID `jbrukhgsopgGlBJQhX1CdU8OFv22`
-(logowanie Google, konto utworzone przy pierwszym udanym logowaniu). Reguły
-i indeksy są wdrożone, więc aplikacja może czytać i pisać.
-
-UID nie jest sekretem — to identyfikator konta, nie poświadczenie. Sam w sobie
-nie daje dostępu, bo Firebase weryfikuje token logowania.
+Reguły wskazują konkretne konto: UID `4vdRX16mNnZI8eovZekfBLdiAWh1`
+(logowanie Google `ootexh@gmail.com` na projekcie `figureoutkitchen`).
 
 Gdybyś zmienił konto Google, procedura jest taka:
 
-1. Zaloguj się w aplikacji nowym kontem.
-2. Firebase Console → Authentication → Users → skopiuj nowy identyfikator.
-3. Podmień UID w `firebase/firestore.rules` i `firebase/storage.rules`.
-4. Wdróż: `npx firebase deploy --only firestore:rules,storage`
-5. Stare konto usuń z Authentication, a jego dane z `users/{stary-uid}`.
+1. Firebase Console → Authentication → Users → skopiuj nowy identyfikator.
+2. Podmień UID w `firebase/firestore.rules` i `firebase/storage.rules`.
+3. Wdróż: `npx firebase deploy --only firestore:rules,storage`
+4. Stare dane zostają pod poprzednim UID (nie są automatycznie przenoszone).
 
-## Pozostałe kroki
+UID nie jest sekretem — to identyfikator konta, nie poświadczenie.
 
-### 1. Nazwa na ekranie zgody OAuth (kosmetyka)
+## Nazwa na ekranie zgody OAuth
 
-Google Cloud Console → APIs & Services → OAuth consent screen → App name.
-Nie ma do tego publicznego API dla projektów spoza organizacji Workspace,
-więc wyłącznie ręcznie w konsoli.
+Ustawiana przez `firebase.json` → `auth.providers.googleSignIn`
+(`oAuthBrandDisplayName`, `supportEmail`) i `firebase deploy --only auth`.
+Ewentualne doprecyzowanie: Google Cloud Console → APIs & Services →
+OAuth consent screen.
 
 ## Testy reguł w emulatorze
 
@@ -104,6 +109,7 @@ zamknięte, a w Storage przechodzą wyłącznie obrazy poniżej 5 MB w
 
 - Build przechodzi: `cd android; .\gradlew.bat assembleDebug`
 - Logowanie Google kończy się wejściem na zakładki
-- Użytkownik widoczny w Authentication
+- Użytkownik widoczny w Authentication projektu `figureoutkitchen`
 - Zapis produktu tworzy dokument w `users/{uid}/products`
 - Testy reguł przechodzą: `npm run test:rules`
+- Po pierwszym logowaniu: UID w regułach zaktualizowany i wdrożony

@@ -1,5 +1,6 @@
 {
   "projects": {
-    "default": "mypantry-pl-app"
+    "default": "figureoutkitchen",
+    "legacy": "mypantry-pl-app"
   }
 }

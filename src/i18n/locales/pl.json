@@ -1079,6 +1079,29 @@
       "birthDate": "Wybierz poprawną datę z kalendarza.",
       "slotName": "Każdy posiłek z własną nazwą musi mieć tę nazwę wypełnioną."
     },
+    "pin": {
+      "title": "Kod PIN",
+      "hint": "Opcjonalna bramka 4-cyfrowa przy starcie aplikacji. Hash jest zapisany tylko na tym urządzeniu.",
+      "statusEnabled": "PIN jest włączony — przy starcie trzeba go podać (sesja do 30 dni).",
+      "statusDisabled": "PIN jest wyłączony — aplikacja otwiera się od razu na logowanie Google.",
+      "current": "Obecny PIN",
+      "new": "Nowy PIN (4 cyfry)",
+      "next": "Nowy PIN (4 cyfry)",
+      "confirm": "Powtórz nowy PIN",
+      "action": {
+        "enable": "Ustaw PIN",
+        "change": "Zmień PIN",
+        "disable": "Wyłącz PIN"
+      },
+      "saved": "Zapisano kod PIN.",
+      "cleared": "Wyłączono kod PIN.",
+      "error": {
+        "format": "PIN musi mieć dokładnie 4 cyfry.",
+        "mismatch": "Powtórzony PIN jest inny.",
+        "wrongCurrent": "Obecny PIN jest nieprawidłowy.",
+        "generic": "Nie udało się zapisać PIN."
+      }
+    },
     "voice": {
       "title": "Asystent głosowy",
       "hint": "Mikrofon i czytanie na głos. Wyłączenie asystenta ukrywa mikrofon w całej aplikacji.",

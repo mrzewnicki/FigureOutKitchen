@@ -35,11 +35,19 @@ export function isPinFormatValid(pin: string): boolean {
  * Porównujemy hash, nie sam kod — kod nie występuje w kodzie źródłowym
  * ani w pamięci dłużej niż to konieczne.
  */
+export function hashPin(pin: string): string | undefined {
+  if (!isPinFormatValid(pin)) {
+    return undefined;
+  }
+  return sha256(pin);
+}
+
 export function verifyPin(pin: string, expectedHash: string): boolean {
-  if (!isPinFormatValid(pin) || expectedHash.length === 0) {
+  const hash = hashPin(pin);
+  if (hash === undefined || expectedHash.length === 0) {
     return false;
   }
-  return sha256(pin) === expectedHash.toLowerCase();
+  return hash === expectedHash.toLowerCase();
 }
 
 export function isLockedOut(state: PinAttemptState, now: number): boolean {

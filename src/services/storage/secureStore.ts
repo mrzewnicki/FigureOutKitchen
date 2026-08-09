@@ -2,13 +2,13 @@ import * as Keychain from 'react-native-keychain';
 
 /**
  * Cienka warstwa nad Keychain/Keystore. Trzymamy tu wyłącznie dane, które nie
- * mogą wylądować w zwykłym magazynie: znacznik odblokowanej sesji i licznik
- * nieudanych prób PIN (żeby restart aplikacji nie kasował blokady).
+ * mogą wylądować w zwykłym magazynie: hash PIN, znacznik odblokowanej sesji
+ * i licznik nieudanych prób (żeby restart aplikacji nie kasował blokady).
  */
 
 const SERVICE_PREFIX = 'pl.mypantry.app';
 
-export type SecureKey = 'pinSession' | 'pinAttempts';
+export type SecureKey = 'pinSession' | 'pinAttempts' | 'pinHash';
 
 function serviceFor(key: SecureKey): string {
   return `${SERVICE_PREFIX}.${key}`;
