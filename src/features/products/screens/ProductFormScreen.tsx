@@ -1,5 +1,5 @@
 import React, {useMemo, useState} from 'react';
-import {ScrollView, View} from 'react-native';
+import {View} from 'react-native';
 import {useNavigation, useRoute} from '@react-navigation/native';
 import type {RouteProp} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
@@ -27,8 +27,11 @@ import {
   AppBar,
   Button,
   Chip,
+  ChipRow,
   ConfirmDialog,
+  OptionPickerSheet,
   Screen,
+  SelectField,
   Text,
   TextField,
 } from '@/ui/components';
@@ -214,10 +217,33 @@ export function ProductFormScreen() {
     return extras;
   });
 
-  const [error, setError] = useState<string | undefined>();
+  const [nameError, setNameError] = useState<string | undefined>();
+  const [densityError, setDensityError] = useState<string | undefined>();
+  const [numericErrorField, setNumericErrorField] = useState<
+    keyof NumericFields | undefined
+  >();
+  const [microErrorKey, setMicroErrorKey] = useState<MicroFormKey | undefined>();
+  const [formError, setFormError] = useState<string | undefined>();
   const [isSaving, setIsSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [categoryPickerOpen, setCategoryPickerOpen] = useState(false);
+
+  const clearFieldErrors = () => {
+    setNameError(undefined);
+    setDensityError(undefined);
+    setNumericErrorField(undefined);
+    setMicroErrorKey(undefined);
+  };
+
+  const numericFieldError = (field: keyof NumericFields): string | undefined => {
+    if (field === 'density') {
+      return densityError;
+    }
+    return numericErrorField === field
+      ? t('products.form.error.number')
+      : undefined;
+  };
 
   const isUsedElsewhere = useMemo(() => {
     if (!productId) {
@@ -238,9 +264,20 @@ export function ProductFormScreen() {
   const setMicroField = (field: MicroFormKey, value: string) =>
     setMicroFields(current => ({...current, [field]: value}));
 
-  const buildDraft = (): ProductDraft | string => {
+  type BuildResult =
+    | {ok: true; draft: ProductDraft}
+    | {
+        ok: false;
+        nameError?: string;
+        densityError?: string;
+        numericErrorField?: keyof NumericFields;
+        microErrorKey?: MicroFormKey;
+        message?: string;
+      };
+
+  const buildDraft = (): BuildResult => {
     if (name.trim().length === 0) {
-      return t('products.form.error.name');
+      return {ok: false, nameError: t('products.form.error.name')};
     }
 
     const numbers = {} as Record<keyof NumericFields, number | undefined>;
@@ -254,13 +291,19 @@ export function ProductFormScreen() {
       }
       const parsed = parseDecimal(raw);
       if (parsed === undefined || parsed < 0) {
-        return t('products.form.error.number');
+        return {
+          ok: false,
+          numericErrorField: field,
+          densityError:
+            field === 'density' ? t('products.form.error.number') : undefined,
+          message: field === 'density' ? undefined : t('products.form.error.number'),
+        };
       }
       numbers[field] = parsed;
     }
 
     if (numbers.density !== undefined && numbers.density <= 0) {
-      return t('products.form.error.density');
+      return {ok: false, densityError: t('products.form.error.density')};
     }
 
     const micro: Record<string, number> = {...extraMicro};
@@ -271,7 +314,11 @@ export function ProductFormScreen() {
       }
       const parsed = parseDecimal(raw);
       if (parsed === undefined || parsed < 0) {
-        return t('products.form.error.number');
+        return {
+          ok: false,
+          microErrorKey: key,
+          message: t('products.form.error.number'),
+        };
       }
       micro[key] = parsed;
     }
@@ -306,57 +353,65 @@ export function ProductFormScreen() {
       ) || nutrition.micro !== undefined;
 
     return {
-      name: name.trim(),
-      brand: brand.trim().length > 0 ? brand.trim() : undefined,
-      aliases: aliases
-        .split(',')
-        .map(alias => alias.trim())
-        .filter(Boolean),
-      category,
-      defaultUnit,
-      measurement,
-      nutrition: hasNutrition ? nutrition : undefined,
-      nutritionBasis,
-      barcodes: Array.from(
-        new Set([
-          ...barcodes,
-          ...(barcodeParam ? [barcodeParam] : []),
-        ]),
-      ),
-      // Ręczna edycja → user; przy zapisie ze skanu zachowujemy źródło OFF/USDA.
-      source: existing?.source ?? scanDraft?.source ?? {provider: 'user'},
-      tags: existing?.tags ?? scanDraft?.tags ?? [],
-      allergens: allergens
-        .split(',')
-        .map(item => item.trim())
-        .filter(Boolean),
-      ingredientsText:
-        ingredientsText.trim().length > 0
-          ? ingredientsText.trim()
-          : undefined,
-      notes: notes.trim().length > 0 ? notes.trim() : undefined,
-      isArchived: existing?.isArchived ?? false,
+      ok: true,
+      draft: {
+        name: name.trim(),
+        brand: brand.trim().length > 0 ? brand.trim() : undefined,
+        aliases: aliases
+          .split(',')
+          .map(alias => alias.trim())
+          .filter(Boolean),
+        category,
+        defaultUnit,
+        measurement,
+        nutrition: hasNutrition ? nutrition : undefined,
+        nutritionBasis,
+        barcodes: Array.from(
+          new Set([
+            ...barcodes,
+            ...(barcodeParam ? [barcodeParam] : []),
+          ]),
+        ),
+        // Ręczna edycja → user; przy zapisie ze skanu zachowujemy źródło OFF/USDA.
+        source: existing?.source ?? scanDraft?.source ?? {provider: 'user'},
+        tags: existing?.tags ?? scanDraft?.tags ?? [],
+        allergens: allergens
+          .split(',')
+          .map(item => item.trim())
+          .filter(Boolean),
+        ingredientsText:
+          ingredientsText.trim().length > 0
+            ? ingredientsText.trim()
+            : undefined,
+        notes: notes.trim().length > 0 ? notes.trim() : undefined,
+        isArchived: existing?.isArchived ?? false,
+      },
     };
   };
 
   const save = async () => {
-    const draft = buildDraft();
-    if (typeof draft === 'string') {
-      setError(draft);
+    clearFieldErrors();
+    setFormError(undefined);
+
+    const result = buildDraft();
+    if (!result.ok) {
+      setNameError(result.nameError);
+      setDensityError(result.densityError);
+      setNumericErrorField(result.numericErrorField);
+      setMicroErrorKey(result.microErrorKey);
       return;
     }
 
-    setError(undefined);
     setIsSaving(true);
 
     const saved = existing
-      ? await updateProduct(existing.id, draft)
-      : (await createProduct(draft)) !== undefined;
+      ? await updateProduct(existing.id, result.draft)
+      : (await createProduct(result.draft)) !== undefined;
 
     setIsSaving(false);
 
     if (!saved) {
-      setError(t('products.form.error.save'));
+      setFormError(t('products.form.error.save'));
       return;
     }
 
@@ -369,7 +424,7 @@ export function ProductFormScreen() {
     }
     const done = await setArchived(existing.id, !existing.isArchived);
     if (!done) {
-      setError(t('products.form.error.save'));
+      setFormError(t('products.form.error.save'));
       return;
     }
     navigation.goBack();
@@ -380,7 +435,7 @@ export function ProductFormScreen() {
       return;
     }
     if (isUsedElsewhere) {
-      setError(t('products.form.error.deleteBlocked'));
+      setFormError(t('products.form.error.deleteBlocked'));
       return;
     }
     setConfirmDelete(true);
@@ -396,11 +451,11 @@ export function ProductFormScreen() {
 
     if (result === 'blocked') {
       setConfirmDelete(false);
-      setError(t('products.form.error.deleteBlocked'));
+      setFormError(t('products.form.error.deleteBlocked'));
       return;
     }
     if (result === 'error') {
-      setError(t('products.form.error.delete'));
+      setFormError(t('products.form.error.delete'));
       return;
     }
 
@@ -424,6 +479,7 @@ export function ProductFormScreen() {
           placeholder={t('products.form.name.placeholder')}
           value={name}
           onChangeText={setName}
+          errorText={nameError}
         />
 
         <TextField
@@ -455,35 +511,18 @@ export function ProductFormScreen() {
           onChangeText={setAliases}
         />
 
-        <View style={{gap: theme.spacing.sm}}>
-          <Text variant="caption" color="textSecondary">
-            {t('products.form.category.label')}
-          </Text>
-          <View
-            style={{
-              flexDirection: 'row',
-              flexWrap: 'wrap',
-              gap: theme.spacing.sm,
-            }}>
-            {PRODUCT_CATEGORIES.map(candidate => (
-              <Chip
-                key={candidate}
-                label={t(CATEGORY_LABEL_KEY[candidate])}
-                selected={category === candidate}
-                onPress={() => setCategory(candidate)}
-              />
-            ))}
-          </View>
-        </View>
+        <SelectField
+          label={t('products.form.category.label')}
+          value={t(CATEGORY_LABEL_KEY[category])}
+          placeholder={t('common.field.select')}
+          onPress={() => setCategoryPickerOpen(true)}
+        />
 
         <View style={{gap: theme.spacing.sm}}>
           <Text variant="caption" color="textSecondary">
             {t('products.form.defaultUnit.label')}
           </Text>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{gap: theme.spacing.sm}}>
+          <ChipRow>
             {ALL_UNITS.map(candidate => (
               <Chip
                 key={candidate}
@@ -492,7 +531,7 @@ export function ProductFormScreen() {
                 onPress={() => setDefaultUnit(candidate)}
               />
             ))}
-          </ScrollView>
+          </ChipRow>
         </View>
 
         <View style={{gap: theme.spacing.md}}>
@@ -507,6 +546,7 @@ export function ProductFormScreen() {
             value={numeric.density}
             onChangeText={value => setField('density', value)}
             keyboardType="decimal-pad"
+            errorText={numericFieldError('density')}
           />
 
           <TextField
@@ -515,6 +555,7 @@ export function ProductFormScreen() {
             value={numeric.pieceGrams}
             onChangeText={value => setField('pieceGrams', value)}
             keyboardType="decimal-pad"
+            errorText={numericFieldError('pieceGrams')}
           />
 
           <TextField
@@ -523,12 +564,10 @@ export function ProductFormScreen() {
             value={numeric.packageAmount}
             onChangeText={value => setField('packageAmount', value)}
             keyboardType="decimal-pad"
+            errorText={numericFieldError('packageAmount')}
           />
 
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{gap: theme.spacing.sm}}>
+          <ChipRow>
             {ALL_UNITS.filter(candidate => candidate !== 'package').map(
               candidate => (
                 <Chip
@@ -539,7 +578,7 @@ export function ProductFormScreen() {
                 />
               ),
             )}
-          </ScrollView>
+          </ChipRow>
         </View>
 
         <View style={{gap: theme.spacing.md}}>
@@ -566,54 +605,63 @@ export function ProductFormScreen() {
             value={numeric.kcal}
             onChangeText={value => setField('kcal', value)}
             keyboardType="decimal-pad"
+            errorText={numericFieldError('kcal')}
           />
           <TextField
             label={t('products.form.nutrition.protein')}
             value={numeric.protein}
             onChangeText={value => setField('protein', value)}
             keyboardType="decimal-pad"
+            errorText={numericFieldError('protein')}
           />
           <TextField
             label={t('products.form.nutrition.fat')}
             value={numeric.fat}
             onChangeText={value => setField('fat', value)}
             keyboardType="decimal-pad"
+            errorText={numericFieldError('fat')}
           />
           <TextField
             label={t('products.form.nutrition.saturatedFat')}
             value={numeric.saturatedFat}
             onChangeText={value => setField('saturatedFat', value)}
             keyboardType="decimal-pad"
+            errorText={numericFieldError('saturatedFat')}
           />
           <TextField
             label={t('products.form.nutrition.carbs')}
             value={numeric.carbs}
             onChangeText={value => setField('carbs', value)}
             keyboardType="decimal-pad"
+            errorText={numericFieldError('carbs')}
           />
           <TextField
             label={t('products.form.nutrition.sugars')}
             value={numeric.sugars}
             onChangeText={value => setField('sugars', value)}
             keyboardType="decimal-pad"
+            errorText={numericFieldError('sugars')}
           />
           <TextField
             label={t('products.form.nutrition.fiber')}
             value={numeric.fiber}
             onChangeText={value => setField('fiber', value)}
             keyboardType="decimal-pad"
+            errorText={numericFieldError('fiber')}
           />
           <TextField
             label={t('products.form.nutrition.salt')}
             value={numeric.salt}
             onChangeText={value => setField('salt', value)}
             keyboardType="decimal-pad"
+            errorText={numericFieldError('salt')}
           />
           <TextField
             label={t('products.form.nutrition.sodium')}
             value={numeric.sodium}
             onChangeText={value => setField('sodium', value)}
             keyboardType="decimal-pad"
+            errorText={numericFieldError('sodium')}
           />
         </View>
 
@@ -629,6 +677,11 @@ export function ProductFormScreen() {
               value={microFields[key]}
               onChangeText={value => setMicroField(key, value)}
               keyboardType="decimal-pad"
+              errorText={
+                microErrorKey === key
+                  ? t('products.form.error.number')
+                  : undefined
+              }
             />
           ))}
         </View>
@@ -655,9 +708,9 @@ export function ProductFormScreen() {
           multiline
         />
 
-        {error ? (
+        {formError ? (
           <Text variant="caption" color="danger">
-            {error}
+            {formError}
           </Text>
         ) : null}
 
@@ -708,6 +761,18 @@ export function ProductFormScreen() {
           void confirmPermanentDelete();
         }}
         onCancel={() => setConfirmDelete(false)}
+      />
+
+      <OptionPickerSheet
+        visible={categoryPickerOpen}
+        title={t('products.form.category.label')}
+        selectedValue={category}
+        options={PRODUCT_CATEGORIES.map(candidate => ({
+          value: candidate,
+          label: t(CATEGORY_LABEL_KEY[candidate]),
+        }))}
+        onSelect={value => setCategory(value as ProductCategory)}
+        onClose={() => setCategoryPickerOpen(false)}
       />
     </Screen>
   );

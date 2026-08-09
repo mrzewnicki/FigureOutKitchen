@@ -5,6 +5,7 @@ import {Unit} from '@/domain/types';
 
 import {useTheme} from '../theme';
 import {Chip} from './Chip';
+import {ChipRow} from './ChipRow';
 import {Text} from './Text';
 import {TextField} from './TextField';
 
@@ -57,12 +58,7 @@ export function QuantityInput({
         {unitsLabel}
       </Text>
 
-      <View
-        style={{
-          flexDirection: 'row',
-          flexWrap: 'wrap',
-          gap: theme.spacing.sm,
-        }}>
+      <ChipRow contentContainerStyle={{paddingVertical: theme.spacing.xs}}>
         {units.map(available => (
           <Chip
             key={available}
@@ -71,7 +67,7 @@ export function QuantityInput({
             onPress={() => onUnitChange(available)}
           />
         ))}
-      </View>
+      </ChipRow>
     </View>
   );
 }

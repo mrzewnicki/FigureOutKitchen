@@ -32,10 +32,11 @@ import {
   Button,
   Card,
   Chip,
+  ChipRow,
+  DateField,
   QuantityInput,
   Screen,
   Text,
-  TextField,
   useToast,
 } from '@/ui/components';
 import {useTheme} from '@/ui/theme';
@@ -77,7 +78,9 @@ export function FinishShoppingScreen() {
   const today = useMemo(() => toIsoDate(new Date()), []);
 
   const [values, setValues] = useState<Record<Id, PurchaseFormValue>>({});
-  const [error, setError] = useState<string | undefined>();
+  const [amountErrors, setAmountErrors] = useState<Record<Id, string>>({});
+  const [expiryErrors, setExpiryErrors] = useState<Record<Id, string>>({});
+  const [formError, setFormError] = useState<string | undefined>();
   const [isSaving, setIsSaving] = useState(false);
 
   // Wartość początkowa to ilość z listy — zwykle kupuje się dokładnie tyle.
@@ -88,11 +91,26 @@ export function FinishShoppingScreen() {
       expiry: '',
     };
 
-  const patch = (item: ShoppingListItem, changes: Partial<PurchaseFormValue>) =>
+  const patch = (item: ShoppingListItem, changes: Partial<PurchaseFormValue>) => {
     setValues(current => ({
       ...current,
       [item.id]: {...valueOf(item), ...changes},
     }));
+    if (changes.amount !== undefined) {
+      setAmountErrors(current => {
+        const next = {...current};
+        delete next[item.id];
+        return next;
+      });
+    }
+    if (changes.expiry !== undefined) {
+      setExpiryErrors(current => {
+        const next = {...current};
+        delete next[item.id];
+        return next;
+      });
+    }
+  };
 
   if (!list) {
     return (
@@ -124,6 +142,9 @@ export function FinishShoppingScreen() {
   const submit = async () => {
     const purchased: PurchasedEntry[] = [];
     const leftover: ShoppingListItem[] = [...remaining];
+    const nextAmountErrors: Record<Id, string> = {};
+    const nextExpiryErrors: Record<Id, string> = {};
+    setFormError(undefined);
 
     for (const item of checked) {
       const product = productOf(item);
@@ -135,22 +156,24 @@ export function FinishShoppingScreen() {
       const value = valueOf(item);
       const amount = parseDecimal(value.amount);
       if (amount === undefined || amount <= 0) {
-        setError(t('shopping.finish.error.amount'));
-        return;
+        nextAmountErrors[item.id] = t('shopping.finish.error.amount');
+        continue;
       }
 
       const expiryDate: IsoDate | undefined =
         value.expiry.trim().length === 0 ? undefined : value.expiry.trim();
       if (expiryDate && !isValidIsoDate(expiryDate)) {
-        setError(t('pantry.addItem.error.expiry'));
-        return;
+        nextExpiryErrors[item.id] = t('pantry.addItem.error.expiry');
+        continue;
       }
 
       const quantity = {amount, unit: value.unit};
       const canonical = toCanonical(quantity, product.measurement);
       if (!canonical.ok) {
-        setError(t(CONVERSION_ERROR_LABEL_KEY[canonical.error]));
-        return;
+        nextAmountErrors[item.id] = t(
+          CONVERSION_ERROR_LABEL_KEY[canonical.error],
+        );
+        continue;
       }
 
       purchased.push({
@@ -163,7 +186,15 @@ export function FinishShoppingScreen() {
       });
     }
 
-    setError(undefined);
+    setAmountErrors(nextAmountErrors);
+    setExpiryErrors(nextExpiryErrors);
+    if (
+      Object.keys(nextAmountErrors).length > 0 ||
+      Object.keys(nextExpiryErrors).length > 0
+    ) {
+      return;
+    }
+
     setIsSaving(true);
     const done = await finish({
       listId: list.id,
@@ -173,7 +204,7 @@ export function FinishShoppingScreen() {
     setIsSaving(false);
 
     if (!done) {
-      setError(t('shopping.finish.error.save'));
+      setFormError(t('shopping.finish.error.save'));
       return;
     }
 
@@ -232,68 +263,56 @@ export function FinishShoppingScreen() {
                       units={ALL_UNITS}
                       unitLabel={unit => t(UNIT_LABEL_KEY[unit])}
                       unitsLabel={t('pantry.addItem.quantity.unit')}
+                      errorText={amountErrors[item.id]}
                     />
 
-                    <TextField
+                    <DateField
                       label={t('pantry.addItem.expiry.label')}
-                      placeholder={t('pantry.addItem.expiry.placeholder')}
-                      helperText={t('pantry.addItem.expiry.helper')}
                       value={value.expiry}
-                      onChangeText={expiry => patch(item, {expiry})}
-                      autoCorrect={false}
+                      helperText={t('pantry.addItem.expiry.helper')}
+                      errorText={expiryErrors[item.id]}
+                      onChange={expiry => patch(item, {expiry: expiry ?? ''})}
+                      shortcuts={[
+                        {
+                          label: t('pantry.addItem.expiry.inThreeDays'),
+                          value: addDaysToIso(today, 3),
+                        },
+                        {
+                          label: t('pantry.addItem.expiry.inWeek'),
+                          value: addDaysToIso(today, 7),
+                        },
+                        {
+                          label: t('pantry.addItem.expiry.inMonth'),
+                          value: addDaysToIso(today, 30),
+                        },
+                        {
+                          label: t('pantry.addItem.expiry.none'),
+                          value: undefined,
+                        },
+                      ]}
                     />
 
-                    <View
-                      style={{
-                        flexDirection: 'row',
-                        flexWrap: 'wrap',
-                        gap: theme.spacing.sm,
-                      }}>
-                      <Chip
-                        label={t('pantry.addItem.expiry.inThreeDays')}
-                        onPress={() =>
-                          patch(item, {expiry: addDaysToIso(today, 3) ?? ''})
-                        }
-                      />
-                      <Chip
-                        label={t('pantry.addItem.expiry.inWeek')}
-                        onPress={() =>
-                          patch(item, {expiry: addDaysToIso(today, 7) ?? ''})
-                        }
-                      />
-                      <Chip
-                        label={t('pantry.addItem.expiry.inMonth')}
-                        onPress={() =>
-                          patch(item, {expiry: addDaysToIso(today, 30) ?? ''})
-                        }
-                      />
-                      <Chip
-                        label={t('pantry.addItem.expiry.none')}
-                        onPress={() => patch(item, {expiry: ''})}
-                      />
-                    </View>
-
-                    <View
-                      style={{
-                        flexDirection: 'row',
-                        flexWrap: 'wrap',
-                        gap: theme.spacing.sm,
-                      }}>
-                      {STORAGE_LOCATIONS.map(location => (
-                        <Chip
-                          key={location}
-                          label={t(STORAGE_LABEL_KEY[location])}
-                          selected={value.storage === location}
-                          onPress={() =>
-                            patch(item, {
-                              storage:
-                                value.storage === location
-                                  ? undefined
-                                  : location,
-                            })
-                          }
-                        />
-                      ))}
+                    <View style={{gap: theme.spacing.sm}}>
+                      <Text variant="caption" color="textSecondary">
+                        {t('pantry.addItem.storage.label')}
+                      </Text>
+                      <ChipRow>
+                        {STORAGE_LOCATIONS.map(location => (
+                          <Chip
+                            key={location}
+                            label={t(STORAGE_LABEL_KEY[location])}
+                            selected={value.storage === location}
+                            onPress={() =>
+                              patch(item, {
+                                storage:
+                                  value.storage === location
+                                    ? undefined
+                                    : location,
+                              })
+                            }
+                          />
+                        ))}
+                      </ChipRow>
                     </View>
                   </>
                 )}
@@ -308,9 +327,9 @@ export function FinishShoppingScreen() {
           </Text>
         ) : null}
 
-        {error ? (
+        {formError ? (
           <Text variant="caption" color="danger">
-            {error}
+            {formError}
           </Text>
         ) : null}
 

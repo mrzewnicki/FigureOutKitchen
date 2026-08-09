@@ -1,5 +1,5 @@
 import React, {useMemo, useState} from 'react';
-import {ActivityIndicator, FlatList, Pressable, View} from 'react-native';
+import {ActivityIndicator, FlatList, View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {useTranslation} from 'react-i18next';
@@ -12,13 +12,15 @@ import {
   AppBar,
   Badge,
   Chip,
+  ChipRow,
   EmptyState,
+  IconButton,
   ListItem,
   Screen,
   Text,
   TextField,
 } from '@/ui/components';
-import {minTouchSize, useTheme} from '@/ui/theme';
+import {useTheme} from '@/ui/theme';
 import {formatQuantity} from '@/features/shared/format/quantity';
 import {
   CATEGORY_LABEL_KEY,
@@ -94,30 +96,16 @@ export function PantryListScreen() {
           title={t('pantry.list.title')}
           trailing={
             <View style={{flexDirection: 'row', alignItems: 'center'}}>
-              <Pressable
+              <IconButton
+                icon={ScanBarcode}
                 onPress={openScanner}
-                accessibilityRole="button"
                 accessibilityLabel={t('pantry.list.action.scan')}
-                style={{
-                  width: minTouchSize,
-                  height: minTouchSize,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}>
-                <ScanBarcode size={24} color={theme.colors.primary} />
-              </Pressable>
-              <Pressable
+              />
+              <IconButton
+                icon={Plus}
                 onPress={openAddItem}
-                accessibilityRole="button"
                 accessibilityLabel={t('pantry.list.action.addItem')}
-                style={{
-                  width: minTouchSize,
-                  height: minTouchSize,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}>
-                <Plus size={24} color={theme.colors.primary} />
-              </Pressable>
+              />
             </View>
           }
         />
@@ -130,12 +118,7 @@ export function PantryListScreen() {
           autoCorrect={false}
         />
 
-        <View
-          style={{
-            flexDirection: 'row',
-            gap: theme.spacing.sm,
-            paddingVertical: theme.spacing.md,
-          }}>
+        <ChipRow>
           <Chip
             label={t('pantry.list.filter.all')}
             selected={filter === 'all'}
@@ -151,7 +134,7 @@ export function PantryListScreen() {
             selected={filter === 'expired'}
             onPress={() => setFilter('expired')}
           />
-        </View>
+        </ChipRow>
 
         {hasError ? (
           <Text variant="caption" color="danger">

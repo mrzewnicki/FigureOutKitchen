@@ -1,5 +1,5 @@
 import React, {useMemo, useState} from 'react';
-import {ActivityIndicator, FlatList, Pressable, ScrollView, View} from 'react-native';
+import {ActivityIndicator, FlatList, View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {useTranslation} from 'react-i18next';
@@ -16,13 +16,15 @@ import {
 import {
   AppBar,
   Chip,
+  ChipRow,
   EmptyState,
+  IconButton,
   ListItem,
   Screen,
   Text,
   TextField,
 } from '@/ui/components';
-import {minTouchSize, useTheme} from '@/ui/theme';
+import {useTheme} from '@/ui/theme';
 
 import {useProductsStore} from '../store/useProductsStore';
 
@@ -93,18 +95,11 @@ export function ProductListScreen() {
           onBack={navigation.goBack}
           backAccessibilityLabel={t('common.action.back')}
           trailing={
-            <Pressable
+            <IconButton
+              icon={Plus}
               onPress={() => openForm()}
-              accessibilityRole="button"
               accessibilityLabel={t('products.list.action.add')}
-              style={{
-                width: minTouchSize,
-                height: minTouchSize,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}>
-              <Plus size={24} color={theme.colors.primary} />
-            </Pressable>
+            />
           }
         />
 
@@ -116,13 +111,7 @@ export function ProductListScreen() {
           autoCorrect={false}
         />
 
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{
-            gap: theme.spacing.sm,
-            paddingVertical: theme.spacing.md,
-          }}>
+        <ChipRow>
           <Chip
             label={t('products.list.filter.all')}
             selected={category === undefined}
@@ -143,7 +132,7 @@ export function ProductListScreen() {
             selected={showArchived}
             onPress={() => setShowArchived(!showArchived)}
           />
-        </ScrollView>
+        </ChipRow>
 
         {hasError ? (
           <Text variant="caption" color="danger">

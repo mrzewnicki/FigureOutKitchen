@@ -30,8 +30,13 @@ export function Chip({label, selected = false, onPress, testID}: ChipProps) {
         backgroundColor: selected
           ? theme.colors.primarySoft
           : theme.colors.surface,
+        maxWidth: 280,
       }}>
-      <Text variant="caption" color={selected ? 'primary' : 'textSecondary'}>
+      <Text
+        variant="caption"
+        color={selected ? 'primary' : 'textSecondary'}
+        numberOfLines={1}
+        maxFontSizeMultiplier={1.3}>
         {label}
       </Text>
     </Pressable>

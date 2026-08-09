@@ -104,6 +104,9 @@ export function CalendarMealEditScreen() {
   const [note, setNote] = useState(existing?.note ?? '');
   const [targetSlot, setTargetSlot] = useState(slotIndex);
   const [error, setError] = useState<string | undefined>();
+  const [servingsError, setServingsError] = useState<string | undefined>();
+  const [amountError, setAmountError] = useState<string | undefined>();
+  const [moveDateError, setMoveDateError] = useState<string | undefined>();
   const [busy, setBusy] = useState(false);
   const [productPicker, setProductPicker] = useState(false);
   const [recipePicker, setRecipePicker] = useState(false);
@@ -173,10 +176,11 @@ export function CalendarMealEditScreen() {
 
   const applyMoveOrCopy = async (mode: 'move' | 'copy') => {
     if (!isValidIsoDate(moveDate)) {
-      setError(t('calendar.meal.error.date'));
+      setMoveDateError(t('calendar.meal.error.date'));
       return;
     }
     setBusy(true);
+    setMoveDateError(undefined);
     setError(undefined);
 
     if (mode === 'copy') {
@@ -283,7 +287,7 @@ export function CalendarMealEditScreen() {
   const addRecipe = (recipeId: string) => {
     const servings = parseDecimal(servingsInput);
     if (servings === undefined || servings <= 0) {
-      setError(t('calendar.meal.error.servings'));
+      setServingsError(t('calendar.meal.error.servings'));
       return;
     }
     setEntries(current => [
@@ -296,7 +300,7 @@ export function CalendarMealEditScreen() {
       },
     ]);
     setRecipePicker(false);
-    setError(undefined);
+    setServingsError(undefined);
   };
 
   const addProduct = () => {
@@ -305,7 +309,7 @@ export function CalendarMealEditScreen() {
     }
     const amount = parseDecimal(amountInput);
     if (amount === undefined || amount <= 0) {
-      setError(t('calendar.meal.error.amount'));
+      setAmountError(t('calendar.meal.error.amount'));
       return;
     }
     setEntries(current => [
@@ -319,7 +323,7 @@ export function CalendarMealEditScreen() {
     ]);
     setPendingProductId(undefined);
     setAmountInput('1');
-    setError(undefined);
+    setAmountError(undefined);
   };
 
   const selectStatus = (next: PlannedMealStatus) => {
@@ -392,12 +396,16 @@ export function CalendarMealEditScreen() {
               <QuantityInput
                 label={t('calendar.meal.amount')}
                 amount={amountInput}
-                onAmountChange={setAmountInput}
+                onAmountChange={value => {
+                  setAmountInput(value);
+                  setAmountError(undefined);
+                }}
                 unit={unit}
                 onUnitChange={setUnit}
                 units={UNITS}
                 unitLabel={candidate => t(UNIT_LABEL_KEY[candidate])}
                 unitsLabel={t('calendar.meal.unitsLabel')}
+                errorText={amountError}
               />
               <Button
                 label={t('calendar.meal.action.confirmAdd')}
@@ -414,8 +422,12 @@ export function CalendarMealEditScreen() {
               <TextField
                 label={t('calendar.meal.servings')}
                 value={servingsInput}
-                onChangeText={setServingsInput}
+                onChangeText={value => {
+                  setServingsInput(value);
+                  setServingsError(undefined);
+                }}
                 keyboardType="decimal-pad"
+                errorText={servingsError}
               />
               <Button
                 label={t('calendar.meal.action.addRecipe')}
@@ -557,11 +569,15 @@ export function CalendarMealEditScreen() {
           <DateStepper
             label={t('calendar.meal.moveDate')}
             value={moveDate}
-            onChange={setMoveDate}
+            onChange={value => {
+              setMoveDate(value);
+              setMoveDateError(undefined);
+            }}
             prevAccessibilityLabel={t('shopping.fromPlan.datePrev')}
             nextAccessibilityLabel={t('shopping.fromPlan.dateNext')}
             todayLabel={t('calendar.week.action.today')}
             helperText={t('calendar.meal.moveDateHelper')}
+            errorText={moveDateError}
           />
           <Button
             label={t('calendar.meal.action.move')}

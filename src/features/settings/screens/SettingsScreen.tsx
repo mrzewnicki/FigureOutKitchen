@@ -27,6 +27,7 @@ import {
   AppBar,
   Button,
   Chip,
+  DateField,
   ExpandableSection,
   Screen,
   Text,
@@ -97,6 +98,11 @@ export function SettingsScreen() {
     settings.cookingContinuousListen,
   );
   const [error, setError] = useState<string | undefined>();
+  const [birthDateError, setBirthDateError] = useState<string | undefined>();
+  const [weightError, setWeightError] = useState<string | undefined>();
+  const [heightError, setHeightError] = useState<string | undefined>();
+  const [macrosError, setMacrosError] = useState<string | undefined>();
+  const [slotError, setSlotError] = useState<string | undefined>();
   const [isSaving, setIsSaving] = useState(false);
 
   /**
@@ -160,20 +166,31 @@ export function SettingsScreen() {
   const warnings = rules ? balanceRulesWarnings(rules) : [];
 
   const submit = async () => {
+    setBirthDateError(undefined);
+    setWeightError(undefined);
+    setHeightError(undefined);
+    setMacrosError(undefined);
+    setSlotError(undefined);
+    setError(undefined);
+
     if (!rules) {
-      setError(t('settings.error.number'));
+      setMacrosError(t('settings.error.number'));
       return;
     }
 
     if (birthDate.trim().length > 0 && !isValidIsoDate(birthDate.trim())) {
-      setError(t('settings.error.birthDate'));
+      setBirthDateError(t('settings.error.birthDate'));
       return;
     }
 
     const weightKg = optionalPositive(weight);
     const heightCm = optionalPositive(height);
-    if (weightKg === 'invalid' || heightCm === 'invalid') {
-      setError(t('settings.error.number'));
+    if (weightKg === 'invalid') {
+      setWeightError(t('settings.error.number'));
+      return;
+    }
+    if (heightCm === 'invalid') {
+      setHeightError(t('settings.error.number'));
       return;
     }
 
@@ -185,7 +202,7 @@ export function SettingsScreen() {
           (slot.customName?.trim().length ?? 0) === 0,
       )
     ) {
-      setError(t('settings.error.slotName'));
+      setSlotError(t('settings.error.slotName'));
       return;
     }
 
@@ -204,7 +221,6 @@ export function SettingsScreen() {
       cookingContinuousListen,
     };
 
-    setError(undefined);
     setIsSaving(true);
     const done = await save(draft);
     setIsSaving(false);
@@ -253,11 +269,15 @@ export function SettingsScreen() {
             </View>
           </View>
 
-          <TextField
+          <DateField
             label={t('settings.field.birthDate')}
             value={birthDate}
-            onChangeText={setBirthDate}
-            autoCorrect={false}
+            onChange={next => {
+              setBirthDate(next ?? '');
+              setBirthDateError(undefined);
+            }}
+            helperText={t('common.date.formatHint')}
+            errorText={birthDateError}
           />
 
           <TextField
@@ -265,6 +285,7 @@ export function SettingsScreen() {
             value={weight}
             onChangeText={setWeight}
             keyboardType="decimal-pad"
+            errorText={weightError}
           />
 
           <TextField
@@ -272,6 +293,7 @@ export function SettingsScreen() {
             value={height}
             onChangeText={setHeight}
             keyboardType="decimal-pad"
+            errorText={heightError}
           />
 
           <View style={{gap: theme.spacing.sm}}>
@@ -333,6 +355,11 @@ export function SettingsScreen() {
             </View>
           ))}
 
+          {macrosError ? (
+            <Text variant="caption" color="danger">
+              {macrosError}
+            </Text>
+          ) : null}
           {warnings.map(warning => (
             <Text key={warning} variant="caption" color="warning">
               {t(WARNING_LABEL_KEY[warning])}
@@ -356,6 +383,11 @@ export function SettingsScreen() {
             onChange={setMealSlots}
             showHeader={false}
           />
+          {slotError ? (
+            <Text variant="caption" color="danger">
+              {slotError}
+            </Text>
+          ) : null}
         </ExpandableSection>
 
         <ExpandableSection

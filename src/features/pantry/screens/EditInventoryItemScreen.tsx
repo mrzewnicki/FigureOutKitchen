@@ -27,6 +27,8 @@ import {
   AppBar,
   Button,
   Chip,
+  ChipRow,
+  DateField,
   QuantityInput,
   Screen,
   Text,
@@ -70,7 +72,9 @@ export function EditInventoryItemScreen() {
     item?.storage,
   );
   const [note, setNote] = useState(item?.note ?? '');
-  const [error, setError] = useState<string | undefined>();
+  const [amountError, setAmountError] = useState<string | undefined>();
+  const [expiryError, setExpiryError] = useState<string | undefined>();
+  const [formError, setFormError] = useState<string | undefined>();
   const [isSaving, setIsSaving] = useState(false);
 
   if (!item) {
@@ -91,16 +95,20 @@ export function EditInventoryItemScreen() {
     : ['g', 'kg', 'ml', 'l', 'piece'];
 
   const save = async () => {
+    setAmountError(undefined);
+    setExpiryError(undefined);
+    setFormError(undefined);
+
     const parsed = parseDecimal(amount);
     if (parsed === undefined || parsed <= 0) {
-      setError(t('pantry.editItem.error.amount'));
+      setAmountError(t('pantry.editItem.error.amount'));
       return;
     }
 
     const expiryDate: IsoDate | undefined =
-      expiry.trim().length === 0 ? undefined : expiry.trim();
+      expiry.trim().length === 0 ? undefined : (expiry.trim() as IsoDate);
     if (expiryDate && !isValidIsoDate(expiryDate)) {
-      setError(t('pantry.addItem.error.expiry'));
+      setExpiryError(t('pantry.addItem.error.expiry'));
       return;
     }
 
@@ -109,7 +117,7 @@ export function EditInventoryItemScreen() {
       product?.measurement,
     );
     if (!canonical.ok) {
-      setError(t(CONVERSION_ERROR_LABEL_KEY[canonical.error]));
+      setAmountError(t(CONVERSION_ERROR_LABEL_KEY[canonical.error]));
       return;
     }
 
@@ -125,7 +133,7 @@ export function EditInventoryItemScreen() {
     setIsSaving(false);
 
     if (!saved) {
-      setError(t('pantry.editItem.error.save'));
+      setFormError(t('pantry.editItem.error.save'));
       return;
     }
 
@@ -138,7 +146,7 @@ export function EditInventoryItemScreen() {
     setIsSaving(false);
 
     if (!removed) {
-      setError(t('pantry.editItem.error.save'));
+      setFormError(t('pantry.editItem.error.save'));
       return;
     }
 
@@ -168,35 +176,41 @@ export function EditInventoryItemScreen() {
         <QuantityInput
           label={t('pantry.editItem.quantity')}
           amount={amount}
-          onAmountChange={setAmount}
+          onAmountChange={value => {
+            setAmount(value);
+            setAmountError(undefined);
+          }}
           unit={unit}
           onUnitChange={setUnit}
           units={availableUnits}
           unitLabel={value => t(UNIT_LABEL_KEY[value])}
           unitsLabel={t('pantry.addItem.quantity.unit')}
           helperText={t('pantry.editItem.quantityHelper')}
+          errorText={amountError}
         />
 
-        <TextField
+        <DateField
           label={t('pantry.addItem.expiry.label')}
-          placeholder={t('pantry.addItem.expiry.placeholder')}
-          helperText={t('pantry.addItem.expiry.helper')}
           value={expiry}
-          onChangeText={setExpiry}
-          autoCorrect={false}
-          keyboardType="numbers-and-punctuation"
+          helperText={t('pantry.addItem.expiry.helper')}
+          errorText={expiryError}
+          onChange={next => {
+            setExpiry(next ?? '');
+            setExpiryError(undefined);
+          }}
+          shortcuts={[
+            {
+              label: t('pantry.addItem.expiry.none'),
+              value: undefined,
+            },
+          ]}
         />
 
         <View style={{gap: theme.spacing.sm}}>
           <Text variant="caption" color="textSecondary">
             {t('pantry.addItem.storage.label')}
           </Text>
-          <View
-            style={{
-              flexDirection: 'row',
-              flexWrap: 'wrap',
-              gap: theme.spacing.sm,
-            }}>
+          <ChipRow>
             {STORAGE_LOCATIONS.map(location => (
               <Chip
                 key={location}
@@ -207,7 +221,7 @@ export function EditInventoryItemScreen() {
                 }
               />
             ))}
-          </View>
+          </ChipRow>
         </View>
 
         <TextField
@@ -217,9 +231,9 @@ export function EditInventoryItemScreen() {
           onChangeText={setNote}
         />
 
-        {error ? (
+        {formError ? (
           <Text variant="caption" color="danger">
-            {error}
+            {formError}
           </Text>
         ) : null}
 

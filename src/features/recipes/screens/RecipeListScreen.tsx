@@ -1,9 +1,9 @@
 import React, {useMemo, useState} from 'react';
-import {FlatList, Pressable, ScrollView, View} from 'react-native';
+import {FlatList, View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {useTranslation} from 'react-i18next';
-import {Plus} from 'lucide-react-native';
+import {Plus, Search, Sparkles} from 'lucide-react-native';
 
 import {Routes} from '@/app/navigation/routes';
 import type {AppStackParamList} from '@/app/navigation/types';
@@ -15,14 +15,16 @@ import {
   Badge,
   Button,
   Chip,
+  ChipRow,
   EmptyState,
+  IconButton,
   ListItem,
   Screen,
   SkeletonList,
   Text,
   TextField,
 } from '@/ui/components';
-import {minTouchSize, useTheme} from '@/ui/theme';
+import {useTheme} from '@/ui/theme';
 
 import {useRecipesStore} from '../store/useRecipesStore';
 
@@ -133,30 +135,25 @@ export function RecipeListScreen() {
         <AppBar
           title={t('recipes.list.title')}
           trailing={
-            <Pressable
+            <IconButton
+              icon={Plus}
               onPress={() => navigation.navigate(Routes.recipeForm)}
-              accessibilityRole="button"
               accessibilityLabel={t('recipes.list.action.add')}
-              style={{
-                width: minTouchSize,
-                height: minTouchSize,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}>
-              <Plus size={24} color={theme.colors.primary} />
-            </Pressable>
+            />
           }
         />
 
         <Button
           label={t('recipes.list.action.find')}
           variant="secondary"
+          icon={Search}
           onPress={() => navigation.navigate(Routes.recipeFind)}
         />
         <View style={{height: theme.spacing.sm}} />
         <Button
           label={t('recipes.list.action.aiSuggest')}
           variant="secondary"
+          icon={Sparkles}
           onPress={() => navigation.navigate(Routes.aiRecipeSuggest)}
         />
 
@@ -170,13 +167,7 @@ export function RecipeListScreen() {
           autoCorrect={false}
         />
 
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{
-            gap: theme.spacing.sm,
-            paddingVertical: theme.spacing.md,
-          }}>
+        <ChipRow>
           <Chip
             label={t('recipes.list.filter.all')}
             selected={filters.length === 0 && tag === undefined}
@@ -208,7 +199,7 @@ export function RecipeListScreen() {
               onPress={() => setTag(tag === candidate ? undefined : candidate)}
             />
           ))}
-        </ScrollView>
+        </ChipRow>
 
         {hasError ? (
           <Text variant="caption" color="danger">

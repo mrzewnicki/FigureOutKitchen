@@ -212,7 +212,6 @@ export function ShoppingFromPlanScreen() {
 
   const onPrimary = () => {
     if (!rangeValid) {
-      setError(t('shopping.fromPlan.error.range'));
       return;
     }
     if (existingList) {
@@ -254,6 +253,9 @@ export function ShoppingFromPlanScreen() {
           onChange={setTo}
           prevAccessibilityLabel={t('shopping.fromPlan.datePrev')}
           nextAccessibilityLabel={t('shopping.fromPlan.dateNext')}
+          errorText={
+            !rangeValid ? t('shopping.fromPlan.error.range') : undefined
+          }
         />
         <Button
           label={t('shopping.fromPlan.action.thisWeek')}

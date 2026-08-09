@@ -18,7 +18,10 @@ import {
   AppBar,
   Button,
   Chip,
+  ChipRow,
+  OptionPickerSheet,
   Screen,
+  SelectField,
   Text,
   TextField,
 } from '@/ui/components';
@@ -52,14 +55,18 @@ export function EquipmentFormScreen() {
   );
   const [note, setNote] = useState(existing?.note ?? '');
   const [isAvailable, setIsAvailable] = useState(existing?.isAvailable ?? true);
-  const [error, setError] = useState<string | undefined>();
+  const [nameError, setNameError] = useState<string | undefined>();
+  const [formError, setFormError] = useState<string | undefined>();
   const [isSaving, setIsSaving] = useState(false);
+  const [categoryPickerOpen, setCategoryPickerOpen] = useState(false);
 
   const save = async () => {
     const trimmed = name.trim();
+    setNameError(undefined);
+    setFormError(undefined);
 
     if (trimmed.length === 0) {
-      setError(t('equipment.form.error.name'));
+      setNameError(t('equipment.form.error.name'));
       return;
     }
 
@@ -69,7 +76,7 @@ export function EquipmentFormScreen() {
         candidate.id !== equipmentId && candidate.nameNormalized === normalized,
     );
     if (duplicate) {
-      setError(t('equipment.form.error.duplicate'));
+      setNameError(t('equipment.form.error.duplicate'));
       return;
     }
 
@@ -80,7 +87,6 @@ export function EquipmentFormScreen() {
       isAvailable,
     };
 
-    setError(undefined);
     setIsSaving(true);
     const saved = existing
       ? await update(existing.id, draft)
@@ -88,7 +94,7 @@ export function EquipmentFormScreen() {
     setIsSaving(false);
 
     if (!saved) {
-      setError(t('equipment.form.error.save'));
+      setFormError(t('equipment.form.error.save'));
       return;
     }
 
@@ -101,7 +107,7 @@ export function EquipmentFormScreen() {
     }
     const done = await remove(existing.id);
     if (!done) {
-      setError(t('equipment.form.error.save'));
+      setFormError(t('equipment.form.error.save'));
       return;
     }
     navigation.goBack();
@@ -123,28 +129,15 @@ export function EquipmentFormScreen() {
           placeholder={t('equipment.form.name.placeholder')}
           value={name}
           onChangeText={setName}
+          errorText={nameError}
         />
 
-        <View style={{gap: theme.spacing.sm}}>
-          <Text variant="caption" color="textSecondary">
-            {t('equipment.form.category.label')}
-          </Text>
-          <View
-            style={{
-              flexDirection: 'row',
-              flexWrap: 'wrap',
-              gap: theme.spacing.sm,
-            }}>
-            {EQUIPMENT_CATEGORIES.map(candidate => (
-              <Chip
-                key={candidate}
-                label={t(EQUIPMENT_CATEGORY_LABEL_KEY[candidate])}
-                selected={category === candidate}
-                onPress={() => setCategory(candidate)}
-              />
-            ))}
-          </View>
-        </View>
+        <SelectField
+          label={t('equipment.form.category.label')}
+          value={t(EQUIPMENT_CATEGORY_LABEL_KEY[category])}
+          placeholder={t('common.field.select')}
+          onPress={() => setCategoryPickerOpen(true)}
+        />
 
         <TextField
           label={t('equipment.form.note.label')}
@@ -157,7 +150,7 @@ export function EquipmentFormScreen() {
           <Text variant="caption" color="textSecondary">
             {t('equipment.form.available.label')}
           </Text>
-          <View style={{flexDirection: 'row', gap: theme.spacing.sm}}>
+          <ChipRow contentContainerStyle={{paddingVertical: theme.spacing.xs}}>
             <Chip
               label={t('equipment.availability.available')}
               selected={isAvailable}
@@ -168,15 +161,15 @@ export function EquipmentFormScreen() {
               selected={!isAvailable}
               onPress={() => setIsAvailable(false)}
             />
-          </View>
+          </ChipRow>
           <Text variant="caption" color="textSecondary">
             {t('equipment.form.available.helper')}
           </Text>
         </View>
 
-        {error ? (
+        {formError ? (
           <Text variant="caption" color="danger">
-            {error}
+            {formError}
           </Text>
         ) : null}
 
@@ -190,7 +183,7 @@ export function EquipmentFormScreen() {
           <View style={{gap: theme.spacing.sm}}>
             <Button
               label={t('equipment.form.action.delete')}
-              variant="secondary"
+              variant="danger"
               onPress={() => void deleteEquipment()}
             />
             <Text variant="caption" color="textSecondary">
@@ -199,6 +192,18 @@ export function EquipmentFormScreen() {
           </View>
         ) : null}
       </View>
+
+      <OptionPickerSheet
+        visible={categoryPickerOpen}
+        title={t('equipment.form.category.label')}
+        selectedValue={category}
+        options={EQUIPMENT_CATEGORIES.map(candidate => ({
+          value: candidate,
+          label: t(EQUIPMENT_CATEGORY_LABEL_KEY[candidate]),
+        }))}
+        onSelect={value => setCategory(value as EquipmentCategory)}
+        onClose={() => setCategoryPickerOpen(false)}
+      />
     </Screen>
   );
 }

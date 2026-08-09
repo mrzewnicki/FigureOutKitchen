@@ -6,6 +6,7 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
+import type {LucideIcon} from 'lucide-react-native';
 
 import {minTouchSize, useTheme} from '../theme';
 import {Text} from './Text';
@@ -19,6 +20,7 @@ export interface ButtonProps {
   disabled?: boolean;
   loading?: boolean;
   fullWidth?: boolean;
+  icon?: LucideIcon;
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
   testID?: string;
@@ -31,6 +33,7 @@ export function Button({
   disabled = false,
   loading = false,
   fullWidth = true,
+  icon: Icon,
   accessibilityLabel,
   style,
   testID,
@@ -65,6 +68,8 @@ export function Button({
     },
   }[variant];
 
+  const textColor = theme.colors[palette.text];
+
   return (
     <Pressable
       testID={testID}
@@ -79,6 +84,7 @@ export function Button({
           alignItems: 'center',
           justifyContent: 'center',
           paddingHorizontal: theme.spacing.lg,
+          paddingVertical: theme.spacing.sm,
           borderRadius: theme.radius.md,
           borderWidth: palette.border === 'transparent' ? 0 : 1,
           borderColor: palette.border,
@@ -89,10 +95,24 @@ export function Button({
         style,
       ]}>
       {loading ? (
-        <ActivityIndicator color={theme.colors[palette.text]} />
+        <ActivityIndicator color={textColor} />
       ) : (
-        <View>
-          <Text variant="bodyStrong" color={palette.text}>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: theme.spacing.sm,
+            maxWidth: '100%',
+          }}>
+          {Icon ? <Icon size={20} color={textColor} /> : null}
+          <Text
+            variant="bodyStrong"
+            color={palette.text}
+            align="center"
+            numberOfLines={2}
+            maxFontSizeMultiplier={1.3}
+            style={{flexShrink: 1}}>
             {label}
           </Text>
         </View>

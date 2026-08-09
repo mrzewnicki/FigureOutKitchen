@@ -1,5 +1,5 @@
 import React, {useMemo, useState} from 'react';
-import {ScrollView, View} from 'react-native';
+import {View} from 'react-native';
 import {useNavigation, useRoute} from '@react-navigation/native';
 import type {RouteProp} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
@@ -34,7 +34,10 @@ import {
   Button,
   Card,
   Chip,
+  ChipRow,
+  OptionPickerSheet,
   Screen,
+  SelectField,
   Text,
   TextField,
   useToast,
@@ -101,6 +104,7 @@ export function CalculatorsScreen() {
 
   const [picker, setPicker] = useState<'product' | 'meal' | 'units' | undefined>();
   const [unitsProduct, setUnitsProduct] = useState<Product | undefined>();
+  const [recipePickerOpen, setRecipePickerOpen] = useState(false);
 
   const productFacts = useMemo<NutritionFacts | undefined>(() => {
     if (!product) {
@@ -236,10 +240,7 @@ export function CalculatorsScreen() {
       />
 
       <View style={{gap: theme.spacing.lg}}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{gap: theme.spacing.sm}}>
+        <ChipRow>
           {TABS.map(candidate => (
             <Chip
               key={candidate}
@@ -248,7 +249,7 @@ export function CalculatorsScreen() {
               onPress={() => setTab(candidate)}
             />
           ))}
-        </ScrollView>
+        </ChipRow>
 
         {tab === 'product' ? (
           <View style={{gap: theme.spacing.md}}>
@@ -272,12 +273,7 @@ export function CalculatorsScreen() {
               keyboardType="decimal-pad"
             />
 
-            <View
-              style={{
-                flexDirection: 'row',
-                flexWrap: 'wrap',
-                gap: theme.spacing.sm,
-              }}>
+            <ChipRow>
               {ALL_UNITS.map(unit => (
                 <Chip
                   key={unit}
@@ -286,7 +282,7 @@ export function CalculatorsScreen() {
                   onPress={() => setProductUnit(unit)}
                 />
               ))}
-            </View>
+            </ChipRow>
 
             {product && !productFacts ? (
               <Text variant="caption" color="info">
@@ -310,21 +306,12 @@ export function CalculatorsScreen() {
                 {t('calculators.recipe.none')}
               </Text>
             ) : (
-              <View
-                style={{
-                  flexDirection: 'row',
-                  flexWrap: 'wrap',
-                  gap: theme.spacing.sm,
-                }}>
-                {context.recipes.map(candidate => (
-                  <Chip
-                    key={candidate.id}
-                    label={candidate.name}
-                    selected={recipeId === candidate.id}
-                    onPress={() => setRecipeId(candidate.id)}
-                  />
-                ))}
-              </View>
+              <SelectField
+                label={t('calculators.recipe.select')}
+                value={recipe?.name ?? ''}
+                placeholder={t('common.field.select')}
+                onPress={() => setRecipePickerOpen(true)}
+              />
             )}
 
             {recipe ? (
@@ -408,12 +395,7 @@ export function CalculatorsScreen() {
                     keyboardType="decimal-pad"
                   />
 
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      flexWrap: 'wrap',
-                      gap: theme.spacing.sm,
-                    }}>
+                  <ChipRow>
                     {ALL_UNITS.map(unit => (
                       <Chip
                         key={unit}
@@ -430,7 +412,7 @@ export function CalculatorsScreen() {
                         }
                       />
                     ))}
-                  </View>
+                  </ChipRow>
 
                   <Button
                     label={t('recipes.form.action.remove')}
@@ -489,12 +471,7 @@ export function CalculatorsScreen() {
             <Text variant="caption" color="textSecondary">
               {t('calculators.units.from')}
             </Text>
-            <View
-              style={{
-                flexDirection: 'row',
-                flexWrap: 'wrap',
-                gap: theme.spacing.sm,
-              }}>
+            <ChipRow>
               {ALL_UNITS.map(unit => (
                 <Chip
                   key={unit}
@@ -503,17 +480,12 @@ export function CalculatorsScreen() {
                   onPress={() => setUnitsFrom(unit)}
                 />
               ))}
-            </View>
+            </ChipRow>
 
             <Text variant="caption" color="textSecondary">
               {t('calculators.units.to')}
             </Text>
-            <View
-              style={{
-                flexDirection: 'row',
-                flexWrap: 'wrap',
-                gap: theme.spacing.sm,
-              }}>
+            <ChipRow>
               {ALL_UNITS.map(unit => (
                 <Chip
                   key={unit}
@@ -522,7 +494,7 @@ export function CalculatorsScreen() {
                   onPress={() => setUnitsTo(unit)}
                 />
               ))}
-            </View>
+            </ChipRow>
 
             {unitsResult.quantity ? (
               <Text variant="bodyStrong">
@@ -627,6 +599,18 @@ export function CalculatorsScreen() {
             ]);
           }
         }}
+      />
+
+      <OptionPickerSheet
+        visible={recipePickerOpen}
+        title={t('calculators.recipe.select')}
+        selectedValue={recipeId}
+        options={context.recipes.map(candidate => ({
+          value: candidate.id,
+          label: candidate.name,
+        }))}
+        onSelect={setRecipeId}
+        onClose={() => setRecipePickerOpen(false)}
       />
     </Screen>
   );

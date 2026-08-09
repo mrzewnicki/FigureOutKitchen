@@ -85,14 +85,13 @@ export function CookingServingsScreen() {
         <TextField
           label={t('cooking.servings.label')}
           value={servingsInput}
-          onChangeText={setServingsInput}
+          onChangeText={value => {
+            setServingsInput(value);
+            setError(undefined);
+          }}
           keyboardType="decimal-pad"
+          errorText={error}
         />
-        {error ? (
-          <Text variant="caption" color="danger">
-            {error}
-          </Text>
-        ) : null}
         <Button
           label={t('cooking.servings.action.start')}
           onPress={() => {

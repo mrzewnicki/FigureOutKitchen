@@ -20,6 +20,19 @@
       "l": "l",
       "piece": "szt.",
       "package": "opak."
+    },
+    "field": {
+      "select": "Wybierz…"
+    },
+    "date": {
+      "placeholder": "DD.MM.RRRR",
+      "formatHint": "Format: DD.MM.RRRR — wybierz datę z kalendarza."
+    },
+    "picker": {
+      "search": "Szukaj",
+      "searchPlaceholder": "Nazwa",
+      "noResults": "Nic nie pasuje.",
+      "selected": "Wybrane"
     }
   },
 
@@ -146,7 +159,7 @@
       },
       "expiry": {
         "label": "Termin ważności",
-        "placeholder": "RRRR-MM-DD",
+        "placeholder": "DD.MM.RRRR",
         "helper": "Możesz pominąć, jeśli produkt nie ma terminu.",
         "inThreeDays": "3 dni",
         "inWeek": "Tydzień",
@@ -163,7 +176,7 @@
       "error": {
         "noProduct": "Najpierw wybierz produkt.",
         "amount": "Podaj ilość większą od zera.",
-        "expiry": "Termin musi mieć format RRRR-MM-DD.",
+        "expiry": "Wybierz poprawną datę z kalendarza.",
         "save": "Nie udało się zapisać. Spróbuj ponownie."
       }
     },
@@ -948,7 +961,8 @@
         "new": "Nowa lista"
       },
       "action": {
-        "add": "Dopisz braki do listy"
+        "add": "Dopisz braki do listy",
+        "addRecipe": "Dodaj przepis"
       },
       "error": {
         "noSelection": "Wybierz co najmniej jeden przepis.",
@@ -1042,7 +1056,7 @@
       "very_active": "Bardzo wysoka"
     },
     "field": {
-      "birthDate": "Data urodzenia (RRRR-MM-DD)",
+      "birthDate": "Data urodzenia",
       "weight": "Waga (kg)",
       "height": "Wzrost (cm)",
       "dailyKcal": "Cel kalorii na dzień",
@@ -1062,7 +1076,7 @@
     },
     "error": {
       "number": "Wartości liczbowe muszą być poprawne i nieujemne.",
-      "birthDate": "Data musi mieć format RRRR-MM-DD.",
+      "birthDate": "Wybierz poprawną datę z kalendarza.",
       "slotName": "Każdy posiłek z własną nazwą musi mieć tę nazwę wypełnioną."
     },
     "voice": {

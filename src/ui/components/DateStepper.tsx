@@ -1,13 +1,22 @@
-import React from 'react';
-import {Pressable, View} from 'react-native';
+import React, {useState} from 'react';
+import {Platform, Pressable, View} from 'react-native';
 import {ChevronLeft, ChevronRight} from 'lucide-react-native';
 
-import {addDaysToIso, isValidIsoDate, toIsoDate} from '@/domain/date/isoDate';
+import {
+  addDaysToIso,
+  isValidIsoDate,
+  isoDateToLocalDate,
+  toIsoDate,
+} from '@/domain/date/isoDate';
 import {IsoDate} from '@/domain/types';
 import {formatIsoDate} from '@/features/shared/format/date';
 
 import {minTouchSize, useTheme} from '../theme';
 import {Button} from './Button';
+import {
+  type DateTimePickerEvent,
+  NativeDatePicker,
+} from './nativeDatePicker';
 import {Text} from './Text';
 
 export interface DateStepperProps {
@@ -18,11 +27,12 @@ export interface DateStepperProps {
   nextAccessibilityLabel: string;
   todayLabel?: string;
   helperText?: string;
+  errorText?: string;
   testID?: string;
 }
 
 /**
- * Wybór dnia bez ręcznego wpisywania ISO — strzałki ±1 dzień i opcjonalnie „Dziś".
+ * Wybór dnia: strzałki ±1, tap na dacie otwiera kalendarz, opcjonalnie „Dziś".
  */
 export function DateStepper({
   label,
@@ -32,16 +42,31 @@ export function DateStepper({
   nextAccessibilityLabel,
   todayLabel,
   helperText,
+  errorText,
   testID,
 }: DateStepperProps) {
   const theme = useTheme();
-  const safeValue = isValidIsoDate(value) ? (value as IsoDate) : toIsoDate(new Date());
+  const [open, setOpen] = useState(false);
+  const safeValue = isValidIsoDate(value)
+    ? (value as IsoDate)
+    : toIsoDate(new Date());
+  const pickerDate = isoDateToLocalDate(safeValue) ?? new Date();
 
   const shift = (days: number) => {
     const next = addDaysToIso(safeValue, days);
     if (next) {
       onChange(next);
     }
+  };
+
+  const onPickerChange = (event: DateTimePickerEvent, selected?: Date) => {
+    if (Platform.OS === 'android') {
+      setOpen(false);
+    }
+    if (event.type === 'dismissed' || !selected) {
+      return;
+    }
+    onChange(toIsoDate(selected));
   };
 
   return (
@@ -68,9 +93,20 @@ export function DateStepper({
           <ChevronLeft size={24} color={theme.colors.textPrimary} />
         </Pressable>
 
-        <Text variant="bodyStrong" align="center" style={{flex: 1}}>
-          {formatIsoDate(safeValue)}
-        </Text>
+        <Pressable
+          onPress={() => setOpen(true)}
+          accessibilityRole="button"
+          accessibilityLabel={formatIsoDate(safeValue)}
+          style={{
+            flex: 1,
+            minHeight: minTouchSize,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}>
+          <Text variant="bodyStrong" align="center">
+            {formatIsoDate(safeValue)}
+          </Text>
+        </Pressable>
 
         <Pressable
           onPress={() => shift(1)}
@@ -95,10 +131,23 @@ export function DateStepper({
         />
       ) : null}
 
-      {helperText ? (
+      {errorText ? (
+        <Text variant="caption" color="danger">
+          {errorText}
+        </Text>
+      ) : helperText ? (
         <Text variant="caption" color="textSecondary">
           {helperText}
         </Text>
+      ) : null}
+
+      {open ? (
+        <NativeDatePicker
+          value={pickerDate}
+          mode="date"
+          display="default"
+          onChange={onPickerChange}
+        />
       ) : null}
     </View>
   );

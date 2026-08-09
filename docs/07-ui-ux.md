@@ -48,13 +48,19 @@ Nigdy nie używamy tych kolorów dekoracyjnie.
 
 ## Prymitywy (`src/ui/components/`)
 
-`Screen`, `AppBar`, `Card`, `ListItem`, `Button` (primary/secondary/ghost),
-`IconButton`, `TextField`, `QuantityInput` (liczba + wybór jednostki),
-`Chip`, `Tag`, `SegmentedControl`, `Sheet`, `ConfirmDialog`, `EmptyState`,
-`Skeleton`, `Toast`, `NutritionBar` (pasek udziału makro), `StatusDot`.
+`Screen`, `AppBar`, `Card`, `ListItem`, `Button` (primary/secondary/ghost/danger,
+opcjonalna ikona Lucide), `IconButton`, `TextField`, `SelectField` (otwiera Sheet),
+`DateField` (kalendarz + format DD.MM.RRRR; wartość kanoniczna `IsoDate`),
+`DateStepper` (dzień ±1 + tap otwiera kalendarz), `QuantityInput` (liczba + wybór
+jednostki w `ChipRow`), `Chip`, `ChipRow` (poziomy scroll filtrów — nigdy `flexWrap`
+dla długich list), `OptionPickerSheet` (generyczny wybór z listy), `Sheet`,
+`ConfirmDialog`, `EmptyState`, `Skeleton`, `Toast`, `NutritionBar` (pasek udziału makro).
 
-`QuantityInput` i `NutritionBar` są kluczowe — pojawiają się w większości
-funkcji i muszą być spójne.
+Błędy walidacji formularzy pokazujemy bezpośrednio pod polem (`errorText`),
+nie zbiorczo na końcu ekranu. Błędy zapisu / akcji globalnej mogą zostać przy przycisku.
+
+Długie wybory (kategoria produktu, sprzęt, przepis) → `SelectField` + Sheet.
+Krótkie filtry (2–8 opcji) → `ChipRow`. Nie budujemy „ścian” chipów z `flexWrap`.
 
 ## Wzorce ekranów
 

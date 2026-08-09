@@ -72,17 +72,15 @@ export function BarcodeManualScreen() {
         <TextField
           label={t('scanner.manual.field')}
           value={code}
-          onChangeText={setCode}
+          onChangeText={value => {
+            setCode(value);
+            setError(undefined);
+          }}
           keyboardType="number-pad"
           autoCorrect={false}
           placeholder={t('scanner.manual.placeholder')}
+          errorText={error}
         />
-
-        {error ? (
-          <Text variant="caption" color="danger">
-            {error}
-          </Text>
-        ) : null}
 
         <Button
           label={t('scanner.manual.action.lookup')}

@@ -31,6 +31,8 @@ import {
   AppBar,
   Button,
   Chip,
+  ChipRow,
+  DateField,
   ListItem,
   QuantityInput,
   Screen,
@@ -86,7 +88,10 @@ export function AddInventoryItemScreen() {
   const [expiry, setExpiry] = useState('');
   const [storage, setStorage] = useState<StorageLocation | undefined>();
   const [note, setNote] = useState('');
-  const [error, setError] = useState<string | undefined>();
+  const [productError, setProductError] = useState<string | undefined>();
+  const [amountError, setAmountError] = useState<string | undefined>();
+  const [expiryError, setExpiryError] = useState<string | undefined>();
+  const [formError, setFormError] = useState<string | undefined>();
   const [isSaving, setIsSaving] = useState(false);
 
   const today = useMemo(() => toIsoDate(new Date()), []);
@@ -100,7 +105,7 @@ export function AddInventoryItemScreen() {
     (product: Product) => {
       setProductId(product.id);
       setUnit(product.defaultUnit === 'package' ? 'g' : product.defaultUnit);
-      setError(undefined);
+      setProductError(undefined);
     },
     [],
   );
@@ -139,21 +144,26 @@ export function AddInventoryItemScreen() {
   }, [activeProducts, search]);
 
   const save = async () => {
+    setProductError(undefined);
+    setAmountError(undefined);
+    setExpiryError(undefined);
+    setFormError(undefined);
+
     if (!product) {
-      setError(t('pantry.addItem.error.noProduct'));
+      setProductError(t('pantry.addItem.error.noProduct'));
       return;
     }
 
     const parsedAmount = parseDecimal(amount);
     if (parsedAmount === undefined || parsedAmount <= 0) {
-      setError(t('pantry.addItem.error.amount'));
+      setAmountError(t('pantry.addItem.error.amount'));
       return;
     }
 
     const expiryDate: IsoDate | undefined =
-      expiry.trim().length === 0 ? undefined : expiry.trim();
+      expiry.trim().length === 0 ? undefined : (expiry.trim() as IsoDate);
     if (expiryDate && !isValidIsoDate(expiryDate)) {
-      setError(t('pantry.addItem.error.expiry'));
+      setExpiryError(t('pantry.addItem.error.expiry'));
       return;
     }
 
@@ -162,7 +172,7 @@ export function AddInventoryItemScreen() {
       product.measurement,
     );
     if (!canonical.ok) {
-      setError(t(CONVERSION_ERROR_LABEL_KEY[canonical.error]));
+      setAmountError(t(CONVERSION_ERROR_LABEL_KEY[canonical.error]));
       return;
     }
 
@@ -180,7 +190,7 @@ export function AddInventoryItemScreen() {
     setIsSaving(false);
 
     if (!saved) {
-      setError(t('pantry.addItem.error.save'));
+      setFormError(t('pantry.addItem.error.save'));
       return;
     }
 
@@ -217,6 +227,7 @@ export function AddInventoryItemScreen() {
               value={search}
               onChangeText={setSearch}
               autoCorrect={false}
+              errorText={productError}
             />
 
             {activeProducts.length === 0 ? (
@@ -248,60 +259,52 @@ export function AddInventoryItemScreen() {
               label={t('pantry.addItem.quantity.label')}
               placeholder={t('pantry.addItem.quantity.placeholder')}
               amount={amount}
-              onAmountChange={setAmount}
+              onAmountChange={value => {
+                setAmount(value);
+                setAmountError(undefined);
+              }}
               unit={unit}
               onUnitChange={setUnit}
               units={availableUnits(product)}
               unitLabel={value => t(UNIT_LABEL_KEY[value])}
               unitsLabel={t('pantry.addItem.quantity.unit')}
+              errorText={amountError}
             />
 
-            <View style={{gap: theme.spacing.sm}}>
-              <TextField
-                label={t('pantry.addItem.expiry.label')}
-                placeholder={t('pantry.addItem.expiry.placeholder')}
-                helperText={t('pantry.addItem.expiry.helper')}
-                value={expiry}
-                onChangeText={setExpiry}
-                autoCorrect={false}
-                keyboardType="numbers-and-punctuation"
-              />
-
-              <View
-                style={{
-                  flexDirection: 'row',
-                  flexWrap: 'wrap',
-                  gap: theme.spacing.sm,
-                }}>
-                <Chip
-                  label={t('pantry.addItem.expiry.inThreeDays')}
-                  onPress={() => setExpiry(addDaysToIso(today, 3) ?? '')}
-                />
-                <Chip
-                  label={t('pantry.addItem.expiry.inWeek')}
-                  onPress={() => setExpiry(addDaysToIso(today, 7) ?? '')}
-                />
-                <Chip
-                  label={t('pantry.addItem.expiry.inMonth')}
-                  onPress={() => setExpiry(addDaysToIso(today, 30) ?? '')}
-                />
-                <Chip
-                  label={t('pantry.addItem.expiry.none')}
-                  onPress={() => setExpiry('')}
-                />
-              </View>
-            </View>
+            <DateField
+              label={t('pantry.addItem.expiry.label')}
+              value={expiry}
+              helperText={t('pantry.addItem.expiry.helper')}
+              errorText={expiryError}
+              onChange={next => {
+                setExpiry(next ?? '');
+                setExpiryError(undefined);
+              }}
+              shortcuts={[
+                {
+                  label: t('pantry.addItem.expiry.inThreeDays'),
+                  value: addDaysToIso(today, 3),
+                },
+                {
+                  label: t('pantry.addItem.expiry.inWeek'),
+                  value: addDaysToIso(today, 7),
+                },
+                {
+                  label: t('pantry.addItem.expiry.inMonth'),
+                  value: addDaysToIso(today, 30),
+                },
+                {
+                  label: t('pantry.addItem.expiry.none'),
+                  value: undefined,
+                },
+              ]}
+            />
 
             <View style={{gap: theme.spacing.sm}}>
               <Text variant="caption" color="textSecondary">
                 {t('pantry.addItem.storage.label')}
               </Text>
-              <View
-                style={{
-                  flexDirection: 'row',
-                  flexWrap: 'wrap',
-                  gap: theme.spacing.sm,
-                }}>
+              <ChipRow>
                 {STORAGE_LOCATIONS.map(location => (
                   <Chip
                     key={location}
@@ -312,7 +315,7 @@ export function AddInventoryItemScreen() {
                     }
                   />
                 ))}
-              </View>
+              </ChipRow>
             </View>
 
             <TextField
@@ -322,9 +325,9 @@ export function AddInventoryItemScreen() {
               onChangeText={setNote}
             />
 
-            {error ? (
+            {formError ? (
               <Text variant="caption" color="danger">
-                {error}
+                {formError}
               </Text>
             ) : null}
 

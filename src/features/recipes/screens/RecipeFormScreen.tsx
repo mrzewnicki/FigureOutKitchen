@@ -20,7 +20,11 @@ import {
   AppBar,
   Button,
   Chip,
+  ChipRow,
+  ListItem,
   Screen,
+  SelectField,
+  Sheet,
   Text,
   TextField,
   useToast,
@@ -81,9 +85,16 @@ export function RecipeFormScreen() {
     existing ? formFromRecipe(existing) : emptyRecipeForm(),
   );
   const [stepIndex, setStepIndex] = useState(0);
-  const [errors, setErrors] = useState<readonly string[]>([]);
+  const [nameError, setNameError] = useState<string | undefined>();
+  const [servingsError, setServingsError] = useState<string | undefined>();
+  const [ingredientsError, setIngredientsError] = useState<string | undefined>();
+  const [stepsError, setStepsError] = useState<string | undefined>();
+  const [basesError, setBasesError] = useState<string | undefined>();
+  const [formError, setFormError] = useState<string | undefined>();
   const [isSaving, setIsSaving] = useState(false);
   const [pickerFor, setPickerFor] = useState<Id | undefined>();
+  const [basesPickerOpen, setBasesPickerOpen] = useState(false);
+  const [equipmentPickerOpen, setEquipmentPickerOpen] = useState(false);
 
   // Szkic wczytujemy raz — po wpisaniu czegokolwiek nadpisanie stanu byłoby
   // cofnięciem pracy użytkownika.
@@ -171,12 +182,57 @@ export function RecipeFormScreen() {
       existingRecipes: recipes,
     });
 
+    setNameError(undefined);
+    setServingsError(undefined);
+    setIngredientsError(undefined);
+    setStepsError(undefined);
+    setBasesError(undefined);
+    setFormError(undefined);
+
     if (codes.length > 0) {
-      setErrors(codes.map(code => t(RECIPE_VALIDATION_LABEL_KEY[code])));
+      let targetStep: number | undefined;
+      const preferStep = (step: number) => {
+        targetStep =
+          targetStep === undefined ? step : Math.min(targetStep, step);
+      };
+
+      for (const code of codes) {
+        const message = t(RECIPE_VALIDATION_LABEL_KEY[code]);
+        switch (code) {
+          case 'name_required':
+          case 'name_duplicate':
+            setNameError(message);
+            preferStep(0);
+            break;
+          case 'servings_too_low':
+            setServingsError(message);
+            preferStep(0);
+            break;
+          case 'ingredient_amount_invalid':
+            setIngredientsError(message);
+            preferStep(1);
+            break;
+          case 'step_description_required':
+            setStepsError(message);
+            preferStep(2);
+            break;
+          case 'composition_cycle':
+          case 'composition_too_deep':
+          case 'base_kind_invalid':
+            setBasesError(message);
+            preferStep(0);
+            break;
+          default:
+            setFormError(message);
+            break;
+        }
+      }
+      if (targetStep !== undefined) {
+        setStepIndex(targetStep);
+      }
       return;
     }
 
-    setErrors([]);
     setIsSaving(true);
     const saved = existing
       ? await updateRecipe(existing.id, draft)
@@ -184,7 +240,7 @@ export function RecipeFormScreen() {
     setIsSaving(false);
 
     if (!saved) {
-      setErrors([t('recipes.form.error.save')]);
+      setFormError(t('recipes.form.error.save'));
       return;
     }
 
@@ -210,6 +266,22 @@ export function RecipeFormScreen() {
 
   const currentStep = WIZARD_STEPS[stepIndex] ?? 'basics';
 
+  const selectedBaseNames = useMemo(
+    () =>
+      baseCandidates
+        .filter(candidate => state.baseRecipeIds.includes(candidate.id))
+        .map(candidate => candidate.name),
+    [baseCandidates, state.baseRecipeIds],
+  );
+
+  const selectedEquipmentNames = useMemo(
+    () =>
+      equipment
+        .filter(item => state.equipmentIds.includes(item.id))
+        .map(item => item.name),
+    [equipment, state.equipmentIds],
+  );
+
   return (
     <Screen scrollable>
       <AppBar
@@ -226,12 +298,7 @@ export function RecipeFormScreen() {
               total: WIZARD_STEPS.length,
             })}
           </Text>
-          <View
-            style={{
-              flexDirection: 'row',
-              flexWrap: 'wrap',
-              gap: theme.spacing.sm,
-            }}>
+          <ChipRow contentContainerStyle={{paddingVertical: theme.spacing.xs}}>
             {WIZARD_STEPS.map((candidate, index) => (
               <Chip
                 key={candidate}
@@ -240,7 +307,7 @@ export function RecipeFormScreen() {
                 onPress={() => setStepIndex(index)}
               />
             ))}
-          </View>
+          </ChipRow>
         </View>
 
         {currentStep === 'basics' ? (
@@ -250,6 +317,7 @@ export function RecipeFormScreen() {
               placeholder={t('recipes.form.name.placeholder')}
               value={state.name}
               onChangeText={name => patch({name})}
+              errorText={nameError}
             />
 
             <TextField
@@ -291,6 +359,7 @@ export function RecipeFormScreen() {
               value={state.servings}
               onChangeText={servings => patch({servings})}
               keyboardType="number-pad"
+              errorText={servingsError}
             />
 
             <TextField
@@ -300,35 +369,33 @@ export function RecipeFormScreen() {
               keyboardType="number-pad"
             />
 
-            <View style={{gap: theme.spacing.sm}}>
-              <Text variant="caption" color="textSecondary">
-                {t('recipes.form.bases.label')}
-              </Text>
-              {baseCandidates.length === 0 ? (
+            {baseCandidates.length === 0 ? (
+              <View style={{gap: theme.spacing.sm}}>
+                <Text variant="caption" color="textSecondary">
+                  {t('recipes.form.bases.label')}
+                </Text>
                 <Text variant="caption" color="textSecondary">
                   {t('recipes.form.bases.none')}
                 </Text>
-              ) : (
-                <View
-                  style={{
-                    flexDirection: 'row',
-                    flexWrap: 'wrap',
-                    gap: theme.spacing.sm,
-                  }}>
-                  {baseCandidates.map(candidate => (
-                    <Chip
-                      key={candidate.id}
-                      label={candidate.name}
-                      selected={state.baseRecipeIds.includes(candidate.id)}
-                      onPress={() => toggleBase(candidate.id)}
-                    />
-                  ))}
-                </View>
-              )}
-              <Text variant="caption" color="textSecondary">
-                {t('recipes.form.bases.helper')}
-              </Text>
-            </View>
+                <Text variant="caption" color="textSecondary">
+                  {t('recipes.form.bases.helper')}
+                </Text>
+                {basesError ? (
+                  <Text variant="caption" color="danger">
+                    {basesError}
+                  </Text>
+                ) : null}
+              </View>
+            ) : (
+              <SelectField
+                label={t('recipes.form.bases.label')}
+                value={selectedBaseNames.join(', ')}
+                placeholder={t('common.field.select')}
+                helperText={t('recipes.form.bases.helper')}
+                errorText={basesError}
+                onPress={() => setBasesPickerOpen(true)}
+              />
+            )}
           </View>
         ) : null}
 
@@ -346,6 +413,11 @@ export function RecipeFormScreen() {
               </Text>
             )}
 
+            {ingredientsError ? (
+              <Text variant="caption" color="danger">
+                {ingredientsError}
+              </Text>
+            ) : null}
             {state.ingredients.map(ingredient => (
               <IngredientEditor
                 key={ingredient.id}
@@ -388,6 +460,11 @@ export function RecipeFormScreen() {
               </Text>
             ) : null}
 
+            {stepsError ? (
+              <Text variant="caption" color="danger">
+                {stepsError}
+              </Text>
+            ) : null}
             {state.steps.map((step, index) => (
               <StepEditor
                 key={step.id}
@@ -419,32 +496,23 @@ export function RecipeFormScreen() {
 
         {currentStep === 'extras' ? (
           <View style={{gap: theme.spacing.lg}}>
-            <View style={{gap: theme.spacing.sm}}>
-              <Text variant="caption" color="textSecondary">
-                {t('recipes.form.equipment.label')}
-              </Text>
-              {equipment.length === 0 ? (
+            {equipment.length === 0 ? (
+              <View style={{gap: theme.spacing.sm}}>
+                <Text variant="caption" color="textSecondary">
+                  {t('recipes.form.equipment.label')}
+                </Text>
                 <Text variant="caption" color="textSecondary">
                   {t('recipes.form.equipment.none')}
                 </Text>
-              ) : (
-                <View
-                  style={{
-                    flexDirection: 'row',
-                    flexWrap: 'wrap',
-                    gap: theme.spacing.sm,
-                  }}>
-                  {equipment.map(item => (
-                    <Chip
-                      key={item.id}
-                      label={item.name}
-                      selected={state.equipmentIds.includes(item.id)}
-                      onPress={() => toggleEquipment(item.id)}
-                    />
-                  ))}
-                </View>
-              )}
-            </View>
+              </View>
+            ) : (
+              <SelectField
+                label={t('recipes.form.equipment.label')}
+                value={selectedEquipmentNames.join(', ')}
+                placeholder={t('common.field.select')}
+                onPress={() => setEquipmentPickerOpen(true)}
+              />
+            )}
 
             <View style={{gap: theme.spacing.sm}}>
               <Text variant="caption" color="textSecondary">
@@ -474,14 +542,10 @@ export function RecipeFormScreen() {
           </View>
         ) : null}
 
-        {errors.length > 0 ? (
-          <View style={{gap: theme.spacing.xs}}>
-            {errors.map(message => (
-              <Text key={message} variant="caption" color="danger">
-                {message}
-              </Text>
-            ))}
-          </View>
+        {formError ? (
+          <Text variant="caption" color="danger">
+            {formError}
+          </Text>
         ) : null}
 
         <View style={{flexDirection: 'row', gap: theme.spacing.sm}}>
@@ -531,6 +595,48 @@ export function RecipeFormScreen() {
           }
         }}
       />
+
+      <Sheet
+        visible={basesPickerOpen}
+        title={t('recipes.form.bases.label')}
+        onClose={() => setBasesPickerOpen(false)}
+        closeAccessibilityLabel={t('common.action.cancel')}>
+        <View>
+          {baseCandidates.map(candidate => (
+            <ListItem
+              key={candidate.id}
+              title={candidate.name}
+              trailingText={
+                state.baseRecipeIds.includes(candidate.id)
+                  ? t('common.picker.selected')
+                  : undefined
+              }
+              onPress={() => toggleBase(candidate.id)}
+            />
+          ))}
+        </View>
+      </Sheet>
+
+      <Sheet
+        visible={equipmentPickerOpen}
+        title={t('recipes.form.equipment.label')}
+        onClose={() => setEquipmentPickerOpen(false)}
+        closeAccessibilityLabel={t('common.action.cancel')}>
+        <View>
+          {equipment.map(item => (
+            <ListItem
+              key={item.id}
+              title={item.name}
+              trailingText={
+                state.equipmentIds.includes(item.id)
+                  ? t('common.picker.selected')
+                  : undefined
+              }
+              onPress={() => toggleEquipment(item.id)}
+            />
+          ))}
+        </View>
+      </Sheet>
     </Screen>
   );
 }

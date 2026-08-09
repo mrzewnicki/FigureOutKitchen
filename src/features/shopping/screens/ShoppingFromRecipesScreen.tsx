@@ -26,7 +26,10 @@ import {
   Button,
   Card,
   Chip,
+  ChipRow,
+  ListItem,
   Screen,
+  Sheet,
   Text,
   TextField,
   useToast,
@@ -59,6 +62,7 @@ export function ShoppingFromRecipesScreen() {
   const [targetListId, setTargetListId] = useState<Id | undefined>();
   const [error, setError] = useState<string | undefined>();
   const [isSaving, setIsSaving] = useState(false);
+  const [recipePickerOpen, setRecipePickerOpen] = useState(false);
 
   const candidates = useMemo(
     () => context.recipes.filter(recipe => recipe.kind !== 'base'),
@@ -112,6 +116,14 @@ export function ShoppingFromRecipesScreen() {
         ? current.filter(candidate => candidate !== id)
         : [...current, id],
     );
+
+  const selectedRecipes = useMemo(
+    () =>
+      selected
+        .map(id => context.recipeById(id))
+        .filter(recipe => recipe !== undefined),
+    [context, selected],
+  );
 
   const labelOf = (item: ShoppingListItem): string =>
     item.productId
@@ -180,21 +192,25 @@ export function ShoppingFromRecipesScreen() {
               {t('shopping.fromRecipes.noRecipes')}
             </Text>
           ) : (
-            <View
-              style={{
-                flexDirection: 'row',
-                flexWrap: 'wrap',
-                gap: theme.spacing.sm,
-              }}>
-              {candidates.map(recipe => (
-                <Chip
-                  key={recipe.id}
-                  label={recipe.name}
-                  selected={selected.includes(recipe.id)}
-                  onPress={() => toggleRecipe(recipe.id)}
-                />
-              ))}
-            </View>
+            <>
+              {selectedRecipes.length > 0 ? (
+                <ChipRow contentContainerStyle={{paddingVertical: theme.spacing.xs}}>
+                  {selectedRecipes.map(recipe => (
+                    <Chip
+                      key={recipe.id}
+                      label={recipe.name}
+                      selected
+                      onPress={() => toggleRecipe(recipe.id)}
+                    />
+                  ))}
+                </ChipRow>
+              ) : null}
+              <Button
+                label={t('shopping.fromRecipes.action.addRecipe')}
+                variant="secondary"
+                onPress={() => setRecipePickerOpen(true)}
+              />
+            </>
           )}
         </View>
 
@@ -282,12 +298,7 @@ export function ShoppingFromRecipesScreen() {
           <Text variant="caption" color="textSecondary">
             {t('shopping.fromRecipes.target.label')}
           </Text>
-          <View
-            style={{
-              flexDirection: 'row',
-              flexWrap: 'wrap',
-              gap: theme.spacing.sm,
-            }}>
+          <ChipRow>
             <Chip
               label={t('shopping.fromRecipes.target.new')}
               selected={targetListId === undefined}
@@ -301,7 +312,7 @@ export function ShoppingFromRecipesScreen() {
                 onPress={() => setTargetListId(list.id)}
               />
             ))}
-          </View>
+          </ChipRow>
         </View>
 
         {error ? (
@@ -317,6 +328,27 @@ export function ShoppingFromRecipesScreen() {
           disabled={generatedItems.length === 0}
         />
       </View>
+
+      <Sheet
+        visible={recipePickerOpen}
+        title={t('shopping.fromRecipes.action.addRecipe')}
+        onClose={() => setRecipePickerOpen(false)}
+        closeAccessibilityLabel={t('common.action.cancel')}>
+        <View>
+          {candidates.map(recipe => (
+            <ListItem
+              key={recipe.id}
+              title={recipe.name}
+              trailingText={
+                selected.includes(recipe.id)
+                  ? t('common.picker.selected')
+                  : undefined
+              }
+              onPress={() => toggleRecipe(recipe.id)}
+            />
+          ))}
+        </View>
+      </Sheet>
     </Screen>
   );
 }
