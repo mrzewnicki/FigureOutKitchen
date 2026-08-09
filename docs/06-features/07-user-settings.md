@@ -6,12 +6,15 @@
 
 ## Sekcje ekranu
 
+Ekran ustawień ma rozwijane sekcje (domyślnie zwinięte), żeby skrócić scroll:
+
 | Sekcja | Zawartość |
 |---|---|
-| Profil | Płeć, data urodzenia (lub wiek), waga, wzrost, poziom aktywności |
-| Cele żywieniowe | Reguły zbilansowanego posiłku, opcjonalny dzienny cel kcal |
-| Plan dnia | Liczba i nazwy slotów posiłków |
-| Asystent głosowy | Włącz/wyłącz asystenta, włącz/wyłącz TTS |
+| Profil | Płeć, data urodzenia, waga, wzrost, poziom aktywności |
+| Posiłki | Reguły zbilansowanego posiłku, opcjonalny dzienny cel kcal |
+| Plan dnia | Liczba posiłków dziennie, nazwy slotów, opcjonalna godzina spożycia |
+| Lista zakupów | Domyślne grupowanie list |
+| Asystent głosowy | Włącz/wyłącz asystenta, włącz/wyłącz TTS (kolejne MVP) |
 | Źródła danych | Atrybucje i informacja o pochodzeniu danych |
 | Dane i konto | Konto Google, eksport danych, wylogowanie |
 | O aplikacji | Wersja, licencje bibliotek |
@@ -41,9 +44,13 @@ porcji), kalkulatory.
 
 ## Sloty posiłków
 
-Domyślnie 4: śniadanie, obiad, podwieczorek, kolacja. Użytkownik może dodać,
-usunąć i przemianować sloty oraz zmienić ich kolejność. Nazwy domyślne przez
-i18n (`meals.slot.*`), nazwy własne zapisywane jako `customName`.
+Liczba posiłków dziennie (1–8) definiuje plan dnia w kalendarzu. Domyślnie 4:
+śniadanie, obiad, podwieczorek, kolacja. Użytkownik ustawia liczbę, nazwy
+i kolejność. Nazwy domyślne przez i18n (`meals.slot.*`), nazwy własne jako
+`customName`.
+
+Każdy slot może mieć opcjonalną godzinę spożycia (`timeOfDay`, format `HH:mm`).
+Godzina jest podpowiedzią w kalendarzu; brak godziny jest dozwolony.
 
 Zmiana liczby slotów nie kasuje istniejących posiłków (`05-calendar.md`).
 

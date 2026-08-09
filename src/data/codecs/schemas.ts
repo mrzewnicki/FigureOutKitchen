@@ -245,6 +245,27 @@ export const shoppingListSchema = z.object({
   schemaVersion: z.number().int().positive(),
 });
 
+export const plannedMealEntrySchema = z.object({
+  id: z.string().min(1),
+  type: z.enum(['recipe', 'product']),
+  refId: z.string().min(1),
+  servings: z.number().positive().optional(),
+  quantity: quantitySchema.optional(),
+  fromLeftoverOfMealId: z.string().optional(),
+});
+
+export const plannedMealSchema = z.object({
+  id: z.string().min(1),
+  date: isoDateSchema,
+  slotIndex: z.number().int().min(0),
+  entries: z.array(plannedMealEntrySchema).default([]),
+  status: z.enum(['planned', 'cooked', 'skipped']).default('planned'),
+  note: z.string().optional(),
+  createdAt: z.date(),
+  updatedAt: z.date(),
+  schemaVersion: z.number().int().positive(),
+});
+
 const macroRangeSchema = z.object({
   minPct: z.number().min(0).max(100),
   maxPct: z.number().min(0).max(100),
@@ -272,6 +293,10 @@ export const userSettingsSchema = z.object({
         index: z.number().int().min(0),
         nameKey: z.string().min(1),
         customName: z.string().optional(),
+        timeOfDay: z
+          .string()
+          .regex(/^([01]\d|2[0-3]):([0-5]\d)$/)
+          .optional(),
       }),
     )
     .default([]),

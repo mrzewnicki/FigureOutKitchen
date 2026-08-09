@@ -34,6 +34,7 @@ export type AppStackParamList = {
   [Routes.shoppingLists]: undefined;
   [Routes.shoppingListDetail]: {listId: string};
   [Routes.shoppingFromRecipes]: {recipeId?: string} | undefined;
+  [Routes.shoppingFromPlan]: {from?: string; to?: string; listId?: string} | undefined;
   [Routes.shoppingFinish]: {listId: string};
 
   [Routes.settings]: undefined;
@@ -41,6 +42,12 @@ export type AppStackParamList = {
 
   [Routes.moreHome]: undefined;
   [Routes.calendarWeek]: undefined;
+  [Routes.calendarDay]: {date: string};
+  [Routes.calendarMealEdit]: {
+    date: string;
+    slotIndex: number;
+    mealId?: string;
+  };
 };
 
 export type RootStackParamList = {

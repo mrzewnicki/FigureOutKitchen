@@ -3,6 +3,7 @@ import {createNativeStackNavigator} from '@react-navigation/native-stack';
 
 import {RecipeDetailScreen} from '@/features/recipes/screens/RecipeDetailScreen';
 import {FinishShoppingScreen} from '@/features/shopping/screens/FinishShoppingScreen';
+import {ShoppingFromPlanScreen} from '@/features/shopping/screens/ShoppingFromPlanScreen';
 import {ShoppingFromRecipesScreen} from '@/features/shopping/screens/ShoppingFromRecipesScreen';
 import {ShoppingListDetailScreen} from '@/features/shopping/screens/ShoppingListDetailScreen';
 import {ShoppingListsScreen} from '@/features/shopping/screens/ShoppingListsScreen';
@@ -23,6 +24,10 @@ export function ShoppingStack() {
       <Stack.Screen
         name={Routes.shoppingFromRecipes}
         component={ShoppingFromRecipesScreen}
+      />
+      <Stack.Screen
+        name={Routes.shoppingFromPlan}
+        component={ShoppingFromPlanScreen}
       />
       <Stack.Screen
         name={Routes.shoppingFinish}

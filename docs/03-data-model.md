@@ -247,6 +247,7 @@ interface MealSlotDefinition {
   index: number;        // 0..n-1
   nameKey: string;      // klucz i18n, np. 'meals.slot.breakfast'
   customName?: string;
+  timeOfDay?: string;   // opcjonalna godzina spożycia 'HH:mm' (czas lokalny)
 }
 
 interface PlannedMealEntry {

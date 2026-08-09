@@ -8,10 +8,12 @@ import type {AppStackParamList} from '@/app/navigation/types';
 import {isValidIsoDate} from '@/domain/date/isoDate';
 import {balanceRulesWarnings, MACRO_KEYS} from '@/domain/nutrition/balance';
 import {formatDecimalInput, parseDecimal} from '@/domain/text/parseNumber';
+import {CUSTOM_MEAL_SLOT_KEY, reindexMealSlots} from '@/domain/settings/mealSlots';
 import {
   ACTIVITY_LEVELS,
   ActivityLevel,
   BalanceRules,
+  MealSlotDefinition,
   Sex,
   ShoppingGrouping,
   UserSettingsDraft,
@@ -24,6 +26,7 @@ import {
   AppBar,
   Button,
   Chip,
+  ExpandableSection,
   Screen,
   Text,
   TextField,
@@ -31,6 +34,7 @@ import {
 } from '@/ui/components';
 import {useTheme} from '@/ui/theme';
 
+import {MealSlotsEditor} from '../components/MealSlotsEditor';
 import {useSettingsStore} from '../store/useSettingsStore';
 
 type Navigation = NativeStackNavigationProp<AppStackParamList>;
@@ -75,6 +79,9 @@ export function SettingsScreen() {
   const [grouping, setGrouping] = useState<ShoppingGrouping>(
     settings.shoppingGrouping,
   );
+  const [mealSlots, setMealSlots] = useState<MealSlotDefinition[]>(() =>
+    reindexMealSlots(settings.mealSlots),
+  );
   const [macros, setMacros] = useState<MacroInputs>(() => ({
     protein: rangeToInput(settings.balanceRules.protein),
     carbs: rangeToInput(settings.balanceRules.carbs),
@@ -102,6 +109,7 @@ export function SettingsScreen() {
     setActivity(settings.activityLevel);
     setDailyKcal(numberToInput(settings.balanceRules.dailyKcalTarget));
     setGrouping(settings.shoppingGrouping);
+    setMealSlots(reindexMealSlots(settings.mealSlots));
     setMacros({
       protein: rangeToInput(settings.balanceRules.protein),
       carbs: rangeToInput(settings.balanceRules.carbs),
@@ -156,6 +164,18 @@ export function SettingsScreen() {
       return;
     }
 
+    const slots = reindexMealSlots(mealSlots);
+    if (
+      slots.some(
+        slot =>
+          slot.nameKey === CUSTOM_MEAL_SLOT_KEY &&
+          (slot.customName?.trim().length ?? 0) === 0,
+      )
+    ) {
+      setError(t('settings.error.slotName'));
+      return;
+    }
+
     const draft: UserSettingsDraft = {
       sex,
       birthDate: birthDate.trim().length > 0 ? birthDate.trim() : undefined,
@@ -163,7 +183,7 @@ export function SettingsScreen() {
       heightCm,
       activityLevel: activity,
       balanceRules: rules,
-      mealSlots: settings.mealSlots,
+      mealSlots: slots,
       shoppingGrouping: grouping,
       voiceAssistantEnabled: settings.voiceAssistantEnabled,
       ttsEnabled: settings.ttsEnabled,
@@ -190,19 +210,16 @@ export function SettingsScreen() {
         backAccessibilityLabel={t('common.action.back')}
       />
 
-      <View style={{gap: theme.spacing.lg}}>
+      <View style={{gap: theme.spacing.md}}>
         {hasError ? (
           <Text variant="caption" color="danger">
             {t('settings.home.error')}
           </Text>
         ) : null}
 
-        <View style={{gap: theme.spacing.md}}>
-          <Text variant="subtitle">{t('settings.home.profileTitle')}</Text>
-          <Text variant="caption" color="textSecondary">
-            {t('settings.home.profileHint')}
-          </Text>
-
+        <ExpandableSection
+          title={t('settings.home.profileTitle')}
+          description={t('settings.home.profileHint')}>
           <View style={{gap: theme.spacing.sm}}>
             <Text variant="caption" color="textSecondary">
               {t('settings.sex.label')}
@@ -264,14 +281,11 @@ export function SettingsScreen() {
               ))}
             </View>
           </View>
-        </View>
+        </ExpandableSection>
 
-        <View style={{gap: theme.spacing.md}}>
-          <Text variant="subtitle">{t('settings.home.rulesTitle')}</Text>
-          <Text variant="caption" color="textSecondary">
-            {t('settings.home.rulesHint')}
-          </Text>
-
+        <ExpandableSection
+          title={t('settings.home.mealsTitle')}
+          description={t('settings.home.mealsHint')}>
           {MACRO_KEYS.map(macro => (
             <View key={macro} style={{gap: theme.spacing.sm}}>
               <Text variant="bodyStrong">{t(MACRO_LABEL_KEY[macro])}</Text>
@@ -317,10 +331,21 @@ export function SettingsScreen() {
             onChangeText={setDailyKcal}
             keyboardType="number-pad"
           />
-        </View>
+        </ExpandableSection>
 
-        <View style={{gap: theme.spacing.sm}}>
-          <Text variant="subtitle">{t('settings.home.listsTitle')}</Text>
+        <ExpandableSection
+          title={t('settings.home.dayPlanTitle')}
+          description={t('settings.home.dayPlanHint')}>
+          <MealSlotsEditor
+            slots={mealSlots}
+            onChange={setMealSlots}
+            showHeader={false}
+          />
+        </ExpandableSection>
+
+        <ExpandableSection
+          title={t('settings.home.shoppingTitle')}
+          description={t('settings.home.shoppingHint')}>
           <View style={{flexDirection: 'row', gap: theme.spacing.sm}}>
             <Chip
               label={t('shopping.grouping.by_category')}
@@ -333,7 +358,7 @@ export function SettingsScreen() {
               onPress={() => setGrouping('by_meal')}
             />
           </View>
-        </View>
+        </ExpandableSection>
 
         {error ? (
           <Text variant="caption" color="danger">

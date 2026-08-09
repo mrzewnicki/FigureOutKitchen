@@ -631,11 +631,151 @@
   },
 
   "calendar": {
+    "weekday": {
+      "mon": "Poniedziałek",
+      "tue": "Wtorek",
+      "wed": "Środa",
+      "thu": "Czwartek",
+      "fri": "Piątek",
+      "sat": "Sobota",
+      "sun": "Niedziela"
+    },
+    "status": {
+      "planned": "Zaplanowany",
+      "cooked": "Ugotowany",
+      "skipped": "Pominięty"
+    },
+    "slot": {
+      "outOfPlan": "Poza planem ({{index}})",
+      "outOfPlanTitle": "Poza planem",
+      "outOfPlanHint": "Te posiłki mają slot spoza aktualnych ustawień. Przenieś je albo przywróć slot."
+    },
     "week": {
       "title": "Kalendarz",
+      "range": "{{from}} – {{to}}",
+      "todayMarker": "dziś",
+      "noMeals": "Brak zaplanowanych posiłków",
+      "dropHint": "Upuść tutaj",
+      "dragHint": "Przytrzymaj kartę, żeby przenieść na inny dzień.",
+      "actionsTitle": "Więcej",
       "empty": {
         "title": "Plan jest pusty",
-        "description": "Zaplanuj posiłki, a aplikacja policzy, czego zabraknie."
+        "description": "Zaplanuj posiłki, a aplikacja policzy, czego zabraknie.",
+        "action": "Zaplanuj dziś"
+      },
+      "action": {
+        "prev": "Poprzedni tydzień",
+        "next": "Następny tydzień",
+        "today": "Dziś",
+        "openDay": "Otwórz dzień",
+        "addMeal": "Dodaj",
+        "more": "Więcej opcji",
+        "repeatLastWeek": "Powtórz ubiegły tydzień",
+        "toShopping": "Lista zakupów z planu",
+        "copyWeek": "Kopiuj tydzień"
+      },
+      "confirmRepeat": {
+        "title": "Powtórzyć ubiegły tydzień?",
+        "message": "Dodamy {{count}} posiłków z poprzedniego tygodnia do tego widoku. Istniejące posiłki zostaną."
+      },
+      "copiedWeek": "Skopiowano poprzedni tydzień.",
+      "error": {
+        "copyWeek": "Nie udało się skopiować tygodnia.",
+        "emptySource": "Poprzedni tydzień jest pusty."
+      }
+    },
+    "day": {
+      "nutritionTitle": "Podsumowanie dnia",
+      "kcalTarget": "{{value}} kcal z celu {{target}} kcal",
+      "missingMeals_one": "{{count}} posiłek bez pełnego zapasu",
+      "missingMeals_few": "{{count}} posiłki bez pełnego zapasu",
+      "missingMeals_many": "{{count}} posiłków bez pełnego zapasu",
+      "shortagesTitle": "Braki produktów",
+      "shortageLine": "{{name}}: {{quantity}}",
+      "clipboardHint": "W schowku: {{date}}",
+      "action": {
+        "addMeal": "Dodaj posiłek",
+        "toShopping": "Zrób listę zakupów",
+        "copyDay": "Kopiuj dzień",
+        "pasteDay": "Wklej dzień",
+        "more": "Więcej"
+      },
+      "confirmPaste": {
+        "title": "Wkleić dzień?",
+        "message": "Dodamy posiłki z {{source}} na {{target}}. Istniejące posiłki zostaną."
+      },
+      "copiedDay": "Dzień skopiowany — otwórz inny dzień i wklej.",
+      "pastedDay": "Skopiowano posiłki na ten dzień.",
+      "error": {
+        "paste": "Nie udało się wkleić dnia.",
+        "emptyClipboard": "Najpierw skopiuj dzień."
+      }
+    },
+    "meal": {
+      "emptyEntries": "Brak wpisów",
+      "missingRecipe": "Usunięty przepis",
+      "missingProduct": "Usunięty produkt",
+      "recipeEntry": "{{name}} · {{count}} porcji",
+      "slotLabel": "Pora dnia",
+      "statusLabel": "Status",
+      "entriesTitle": "Co jemy",
+      "entriesHint": "Dodaj przepis albo produkt z katalogu.",
+      "detailsTitle": "Szczegóły",
+      "servings": "Porcje przepisu",
+      "unitsLabel": "Jednostka",
+      "amount": "Ilość",
+      "note": "Notatka (opcjonalnie)",
+      "selectedProduct": "Wybrany produkt: {{name}}",
+      "leftoverBadge": "Resztka z innego posiłku",
+      "moveDate": "Data docelowa",
+      "moveDateHelper": "Przesuwaj strzałkami.",
+      "noRecipes": "Nie masz jeszcze przepisów.",
+      "consumeEmpty": "Brak składników do odjęcia.",
+      "consumeDone": "Składniki odjęte ze spiżarni.",
+      "consumePartial_one": "Nie udało się odjąć {{count}} składnika.",
+      "consumePartial_few": "Nie udało się odjąć {{count}} składników.",
+      "consumePartial_many": "Nie udało się odjąć {{count}} składników.",
+      "saved": "Posiłek zapisany.",
+      "copied": "Posiłek skopiowany.",
+      "moved": "Posiłek przeniesiony.",
+      "dragMoved": "Przeniesiono posiłek.",
+      "shortagesTitle": "Braki na ten posiłek",
+      "availability": {
+        "covered": "Zapas wystarczy",
+        "missing": "Brakuje produktów",
+        "unknown": "Niepełne dane składników"
+      },
+      "confirmDelete": {
+        "title": "Usunąć posiłek?",
+        "message": "Tej operacji nie da się cofnąć."
+      },
+      "confirmConsume": {
+        "title": "Odejmować ze spiżarni?",
+        "message": "Oznaczyłeś posiłek jako ugotowany. Czy odjąć składniki ze spiżarni teraz?"
+      },
+      "action": {
+        "addRecipe": "Dodaj przepis",
+        "addProduct": "Dodaj produkt",
+        "confirmAdd": "Dodaj do posiłku",
+        "cancelAdd": "Anuluj dodawanie",
+        "moveCopy": "Przenieś lub kopiuj",
+        "move": "Przenieś",
+        "copy": "Kopiuj",
+        "consume": "Odejmij ze spiżarni",
+        "consumeSkip": "Nie teraz",
+        "delete": "Usuń posiłek",
+        "toShopping": "Dodaj braki do listy",
+        "removeEntry": "Usuń wpis"
+      },
+      "error": {
+        "save": "Nie udało się zapisać posiłku.",
+        "saveFirst": "Najpierw zapisz posiłek.",
+        "date": "Wybierz poprawną datę.",
+        "servings": "Podaj liczbę porcji większą od zera.",
+        "amount": "Podaj ilość większą od zera.",
+        "hasLeftovers_one": "Ten posiłek ma {{count}} powiązaną resztkę — usuń ją najpierw.",
+        "hasLeftovers_few": "Ten posiłek ma {{count}} powiązane resztki — usuń je najpierw.",
+        "hasLeftovers_many": "Ten posiłek ma {{count}} powiązanych resztek — usuń je najpierw."
       }
     }
   },
@@ -663,7 +803,8 @@
       "defaultName": "Zakupy {{date}}",
       "action": {
         "add": "Nowa lista",
-        "fromRecipes": "Braki dla przepisów"
+        "fromRecipes": "Braki dla przepisów",
+        "fromPlan": "Lista z planu posiłków"
       },
       "itemCount_one": "{{count}} pozycja",
       "itemCount_few": "{{count}} pozycje",
@@ -682,12 +823,14 @@
       },
       "checkedCount": "Odznaczone: {{checked}} z {{total}}",
       "freeTextHint": "Pozycja tekstowa nie wejdzie do spiżarni — przy zamykaniu listy trzeba wskazać produkt.",
+      "staleBanner": "Plan posiłków zmienił się po wygenerowaniu tej listy.",
       "action": {
         "addItem": "Dodaj pozycję",
         "finish": "Zakończ zakupy",
         "delete": "Usuń listę",
         "uncheckAll": "Odznacz wszystko",
-        "removeItem": "Usuń pozycję"
+        "removeItem": "Usuń pozycję",
+        "regenerate": "Odśwież z planu"
       },
       "addItem": {
         "title": "Dodaj pozycję",
@@ -703,6 +846,40 @@
       "error": {
         "amount": "Podaj ilość większą od zera.",
         "item": "Wybierz produkt albo wpisz nazwę pozycji.",
+        "save": "Nie udało się zapisać listy."
+      }
+    },
+    "fromPlan": {
+      "title": "Lista z planu",
+      "regenerateTitle": "Odśwież listę z planu",
+      "description": "Policzymy braki z prognozy dla wybranego zakresu i doliczymy rezerwę „Zawsze gotowy”.",
+      "from": "Od",
+      "to": "Do",
+      "datePrev": "Wcześniejszy dzień",
+      "dateNext": "Późniejszy dzień",
+      "summaryTitle": "Podsumowanie",
+      "summary": "Pokryte: {{covered}} · braki: {{missing}} · do kupienia: {{items}}",
+      "previewTitle": "Do kupienia",
+      "previewEmpty": "W tym zakresie nic nie brakuje.",
+      "defaultName": "Plan {{from}} – {{to}}",
+      "unknownItem": "Pozycja",
+      "moreItems_one": "…i {{count}} pozycja więcej",
+      "moreItems_few": "…i {{count}} pozycje więcej",
+      "moreItems_many": "…i {{count}} pozycji więcej",
+      "regeneratePreview": "Dodane: {{added}}, usunięte: {{removed}}, ręczne zachowane: {{manual}}",
+      "confirmRegenerate": {
+        "title": "Odświeżyć listę?",
+        "message": "Dodane: {{added}}. Usunięte z planu: {{removed}}. Ręczne pozycje zostaną ({{manual}})."
+      },
+      "created": "Lista z planu utworzona.",
+      "regenerated": "Lista odświeżona z planu.",
+      "action": {
+        "thisWeek": "Ten tydzień",
+        "create": "Utwórz listę",
+        "regenerate": "Odśwież listę"
+      },
+      "error": {
+        "range": "Data „od” nie może być później niż „do”.",
         "save": "Nie udało się zapisać listy."
       }
     },
@@ -753,17 +930,58 @@
     }
   },
 
+  "meals": {
+    "slot": {
+      "breakfast": "Śniadanie",
+      "secondBreakfast": "Drugie śniadanie",
+      "lunch": "Obiad",
+      "snack": "Podwieczorek",
+      "dinner": "Kolacja",
+      "custom": "Własna nazwa"
+    }
+  },
+
   "settings": {
     "home": {
       "title": "Ustawienia",
       "profileTitle": "Profil",
       "profileHint": "Dane profilu służą tylko kalkulatorom zapotrzebowania. Nic nie wysyłamy dalej.",
-      "rulesTitle": "Zbilansowany posiłek",
+      "mealsTitle": "Posiłki",
+      "mealsHint": "Udział makroskładników w kaloriach posiłku i opcjonalny cel kaloryczny. Domyślnie 20–30% białka, 40–50% węglowodanów, 20–30% tłuszczu.",
+      "dayPlanTitle": "Plan dnia",
+      "dayPlanHint": "Ustal, ile posiłków jesz dziennie — kalendarz ułoży dzień według tej listy. Zmiana nie usuwa już zaplanowanych posiłków.",
+      "shoppingTitle": "Lista zakupów",
+      "shoppingHint": "Domyślne grupowanie nowych list.",
+      "rulesTitle": "Posiłki",
       "rulesHint": "Udział makroskładników w kaloriach posiłku. Domyślnie 20–30% białka, 40–50% węglowodanów, 20–30% tłuszczu.",
-      "listsTitle": "Listy zakupów",
+      "listsTitle": "Lista zakupów",
       "error": "Nie udało się odczytać ustawień.",
       "saved": "Ustawienia zapisane.",
       "saveError": "Nie udało się zapisać ustawień."
+    },
+    "slots": {
+      "title": "Plan dnia",
+      "hint": "Ustal, ile posiłków jesz dziennie — kalendarz ułoży dzień według tej listy. Zmiana nie usuwa już zaplanowanych posiłków (trafią do „poza planem”).",
+      "countLabel": "Posiłków dziennie",
+      "countValue": "{{count}}",
+      "countHint": "Od 1 do {{max}}. Każdy posiłek możesz nazwać i opcjonalnie ustawić godzinę.",
+      "itemLabel": "Posiłek {{number}}",
+      "customName": "Nazwa własna",
+      "customNamePlaceholder": "np. brunch",
+      "timeLabel": "Godzina spożycia",
+      "timeHint": "Opcjonalnie. Pomaga uporządkować dzień w kalendarzu.",
+      "action": {
+        "add": "Dodaj posiłek",
+        "remove": "Usuń",
+        "moveUp": "Wyżej",
+        "moveDown": "Niżej",
+        "increase": "+",
+        "decrease": "−",
+        "setTime": "Ustaw godzinę",
+        "clearTime": "Bez godziny",
+        "timeMinus": "−15 min",
+        "timePlus": "+15 min"
+      }
     },
     "sex": {
       "label": "Płeć",
@@ -799,7 +1017,8 @@
     },
     "error": {
       "number": "Wartości liczbowe muszą być poprawne i nieujemne.",
-      "birthDate": "Data musi mieć format RRRR-MM-DD."
+      "birthDate": "Data musi mieć format RRRR-MM-DD.",
+      "slotName": "Każdy posiłek z własną nazwą musi mieć tę nazwę wypełnioną."
     }
   },
 

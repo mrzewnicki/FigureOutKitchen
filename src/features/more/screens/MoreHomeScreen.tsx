@@ -3,6 +3,13 @@ import {View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {useTranslation} from 'react-i18next';
+import {
+  Calculator,
+  ChevronRight,
+  CookingPot,
+  Package,
+  Settings,
+} from 'lucide-react-native';
 
 import {Routes} from '@/app/navigation/routes';
 import type {AppStackParamList} from '@/app/navigation/types';
@@ -20,6 +27,9 @@ export function MoreHomeScreen() {
   const signOut = useAuthStore(state => state.signOut);
   const lock = usePinGateStore(state => state.lock);
 
+  const iconColor = theme.colors.primary;
+  const chevronColor = theme.colors.textSecondary;
+
   return (
     <Screen padded={false}>
       <View
@@ -34,24 +44,32 @@ export function MoreHomeScreen() {
         <ListItem
           title={t('more.home.section.products')}
           subtitle={t('more.home.section.productsDescription')}
+          leading={<Package size={24} color={iconColor} />}
+          trailing={<ChevronRight size={20} color={chevronColor} />}
           onPress={() => navigation.navigate(Routes.productList)}
         />
 
         <ListItem
           title={t('more.home.section.equipment')}
           subtitle={t('more.home.section.equipmentDescription')}
+          leading={<CookingPot size={24} color={iconColor} />}
+          trailing={<ChevronRight size={20} color={chevronColor} />}
           onPress={() => navigation.navigate(Routes.equipmentList)}
         />
 
         <ListItem
           title={t('more.home.section.calculators')}
           subtitle={t('more.home.section.calculatorsDescription')}
+          leading={<Calculator size={24} color={iconColor} />}
+          trailing={<ChevronRight size={20} color={chevronColor} />}
           onPress={() => navigation.navigate(Routes.calculators)}
         />
 
         <ListItem
           title={t('more.home.section.settings')}
           subtitle={t('more.home.section.settingsDescription')}
+          leading={<Settings size={24} color={iconColor} />}
+          trailing={<ChevronRight size={20} color={chevronColor} />}
           onPress={() => navigation.navigate(Routes.settings)}
         />
 

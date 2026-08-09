@@ -9,16 +9,16 @@ dla prognozy zużycia i automatycznej listy zakupów.
 ## Model
 
 `PlannedMeal`, `PlannedMealEntry`, `MealSlotDefinition` — `docs/03-data-model.md`.
-Liczba i nazwy slotów pochodzą z `UserSettings.mealSlots` (np. śniadanie,
-drugie śniadanie, obiad, podwieczorek, kolacja).
+Liczba, nazwy i opcjonalne godziny slotów pochodzą z `UserSettings.mealSlots`
+(ustawienie „Plan dnia”). Widok dnia pokazuje te sloty w kolejności planu.
 
 ## Ekrany
 
 | Ekran | Trasa | Zawartość |
 |---|---|---|
-| Widok tygodnia | `Calendar.Week` | 7 kolumn/wierszy, karty posiłków ze statusem dostępności produktów |
-| Widok dnia | `Calendar.Day` | Sloty posiłków, sumy kcal i makro dnia, ocena zbilansowania |
-| Edycja posiłku | `Calendar.MealEdit` | Dodanie przepisu (z liczbą porcji) lub produktu (z ilością) |
+| Widok tygodnia | `Calendar.Week` | Pionowa lista 7 dni (telefon), karty ze statusem dostępności, drag po long-press, powtórz ubiegły tydzień, CTA do listy z planu |
+| Widok dnia | `Calendar.Day` | Sloty z ustawień, sumy kcal/makro, bilans, cel kaloryczny, braki z ilościami, kopiuj/wklej dzień |
+| Edycja posiłku | `Calendar.MealEdit` | Przepis (+ porcje) / produkt (+ ilość), statusy, przenieś/kopiuj, zużycie przy `cooked` |
 
 ## Oznaczenia dostępności
 

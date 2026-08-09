@@ -1,5 +1,6 @@
 import {useEffect} from 'react';
 
+import {usePlannedMealsStore} from '@/features/calendar/store/usePlannedMealsStore';
 import {useEquipmentStore} from '@/features/equipment/store/useEquipmentStore';
 import {useInventoryStore} from '@/features/pantry/store/useInventoryStore';
 import {useProductsStore} from '@/features/products/store/useProductsStore';
@@ -19,6 +20,7 @@ export function useDataSubscriptions(): void {
   const subscribeEquipment = useEquipmentStore(state => state.subscribe);
   const subscribeShopping = useShoppingStore(state => state.subscribe);
   const subscribeSettings = useSettingsStore(state => state.subscribe);
+  const subscribePlannedMeals = usePlannedMealsStore(state => state.subscribe);
 
   useEffect(() => {
     const unsubscribes = [
@@ -28,6 +30,7 @@ export function useDataSubscriptions(): void {
       subscribeEquipment(),
       subscribeShopping(),
       subscribeSettings(),
+      subscribePlannedMeals(),
     ];
 
     return () => {
@@ -42,5 +45,6 @@ export function useDataSubscriptions(): void {
     subscribeEquipment,
     subscribeShopping,
     subscribeSettings,
+    subscribePlannedMeals,
   ]);
 }

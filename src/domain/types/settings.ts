@@ -44,6 +44,8 @@ export interface MealSlotDefinition {
   /** Klucz i18n, np. 'meals.slot.breakfast'. */
   nameKey: string;
   customName?: string;
+  /** Opcjonalna godzina spożycia w dniu lokalnym, format `HH:mm`. */
+  timeOfDay?: string;
 }
 
 export const DEFAULT_MEAL_SLOTS: readonly MealSlotDefinition[] = [

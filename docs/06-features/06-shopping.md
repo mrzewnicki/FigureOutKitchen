@@ -15,20 +15,26 @@ Status listy: `draft` → `shopping` → `done`.
 ### Generowanie
 
 Wejście: zakres dat z kalendarza, stan spiżarni, przepisy „zawsze gotowe".
-Algorytm: `04-domain-algorithms.md` §9.
+Algorytm: `04-domain-algorithms.md` §9. UI: trasa `Shopping.FromPlan`
+(`ShoppingFromPlanScreen`) — także z kalendarza i listy zakupów.
 
 ```
 1. forecast(range) → braki z podziałem na posiłki
 2. alwaysReadyRequirements() → braki dla przepisów „Zawsze gotowy” (1 porcja)
 3. agregacja po productId, zaokrąglenie w górę do jednostki zakupowej
-4. zapis ShoppingList ze statusem 'draft'
+4. zapis ShoppingList ze statusem 'draft', polem `range` i `generatedAt`
 ```
+
+Domain: `generateShoppingItemsFromPlan` / `mergeRegeneratedItems`.
 
 Każda pozycja zapamiętuje **źródła** (`sources`) — z jakich posiłków/przepisów
 wynika. To jest podstawa grupowania „po daniach".
 
 Zaokrąglanie zawsze w górę: pełne opakowania tam, gdzie zdefiniowano rozmiar
 opakowania; sztuki do pełnych sztuk; masa/objętość do 10 g / 10 ml.
+
+Podsumowanie przed zapisem: liczba posiłków `covered` / `missing` oraz liczba
+pozycji do kupienia.
 
 ### Prognoza w czasie
 
@@ -115,6 +121,7 @@ Szczegóły: `10-voice-assistant.md`.
 
 - Pozycja `freeText` (składnik bez produktu) — trafia na listę, ale po zakupach
   wymaga wskazania lub utworzenia produktu, żeby wejść do spiżarni.
-- Zmiana planu w kalendarzu po wygenerowaniu listy → baner „plan się zmienił,
-  odśwież listę" z podglądem różnic.
+- Zmiana planu w kalendarzu po wygenerowaniu listy → baner na szczegółach listy
+  (`isShoppingListStale`) i regeneracja z podglądem różnic
+  (dodane / usunięte / ręczne zachowane).
 - Dwie listy jednocześnie w statusie `shopping` — niedozwolone.

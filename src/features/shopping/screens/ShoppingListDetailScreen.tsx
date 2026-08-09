@@ -9,6 +9,7 @@ import {Check, Pencil, Square} from 'lucide-react-native';
 import {Routes} from '@/app/navigation/routes';
 import type {AppStackParamList} from '@/app/navigation/types';
 import {sortByCategory} from '@/domain/shopping/buildList';
+import {isShoppingListStale} from '@/domain/shopping/generateFromPlan';
 import {parseDecimal} from '@/domain/text/parseNumber';
 import {
   Id,
@@ -21,6 +22,7 @@ import {
 } from '@/domain/types';
 import {ALL_UNITS} from '@/domain/units/constants';
 import {toCanonical} from '@/domain/units/convert';
+import {usePlannedMealsStore} from '@/features/calendar/store/usePlannedMealsStore';
 import {ProductPickerSheet} from '@/features/products/components/ProductPickerSheet';
 import {useProductsStore} from '@/features/products/store/useProductsStore';
 import {formatQuantity} from '@/features/shared/format/quantity';
@@ -70,11 +72,31 @@ export function ShoppingListDetailScreen() {
   const updateList = useShoppingStore(state => state.update);
   const removeList = useShoppingStore(state => state.remove);
   const products = useProductsStore(state => state.products);
+  const meals = usePlannedMealsStore(state => state.meals);
 
   const list = useMemo(
     () => lists.find(candidate => candidate.id === listId),
     [listId, lists],
   );
+
+  const planUpdatedAt = useMemo(() => {
+    if (!list?.range) {
+      return undefined;
+    }
+    const {from, to} = list.range;
+    let latest: Date | undefined;
+    for (const meal of meals) {
+      if (meal.date < from || meal.date > to) {
+        continue;
+      }
+      if (!latest || meal.updatedAt.getTime() > latest.getTime()) {
+        latest = meal.updatedAt;
+      }
+    }
+    return latest;
+  }, [list?.range, meals]);
+
+  const isStale = isShoppingListStale(list?.generatedAt, planUpdatedAt);
 
   const productsById = useMemo(
     () => new Map<Id, Product>(products.map(product => [product.id, product])),
@@ -442,6 +464,41 @@ export function ShoppingListDetailScreen() {
           <Text variant="caption" color="info">
             {t('shopping.detail.freeTextHint')}
           </Text>
+        ) : null}
+
+        {isStale ? (
+          <View style={{gap: theme.spacing.sm}}>
+            <Text variant="caption" color="warning">
+              {t('shopping.detail.staleBanner')}
+            </Text>
+            {list.range ? (
+              <Button
+                label={t('shopping.detail.action.regenerate')}
+                variant="secondary"
+                onPress={() =>
+                  navigation.navigate(Routes.shoppingFromPlan, {
+                    from: list.range?.from,
+                    to: list.range?.to,
+                    listId: list.id,
+                  })
+                }
+              />
+            ) : null}
+          </View>
+        ) : null}
+
+        {list.range && list.generatedAt && !isStale ? (
+          <Button
+            label={t('shopping.detail.action.regenerate')}
+            variant="ghost"
+            onPress={() =>
+              navigation.navigate(Routes.shoppingFromPlan, {
+                from: list.range?.from,
+                to: list.range?.to,
+                listId: list.id,
+              })
+            }
+          />
         ) : null}
       </View>
 

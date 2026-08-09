@@ -9,10 +9,10 @@ import {
   ShoppingCart,
 } from 'lucide-react-native';
 
-import {CalendarWeekScreen} from '@/features/calendar/screens/CalendarWeekScreen';
 import {useDataSubscriptions} from '@/features/shared/hooks/useDataSubscriptions';
 import {useTheme} from '@/ui/theme';
 
+import {CalendarStack} from './CalendarStack';
 import {MoreStack} from './MoreStack';
 import {PantryStack} from './PantryStack';
 import {RecipesStack} from './RecipesStack';
@@ -78,7 +78,7 @@ export function MainTabs() {
       />
       <Tab.Screen
         name={Routes.calendarTab}
-        component={CalendarWeekScreen}
+        component={CalendarStack}
         options={{
           title: t('navigation.tab.calendar'),
           tabBarIcon: CalendarIcon,

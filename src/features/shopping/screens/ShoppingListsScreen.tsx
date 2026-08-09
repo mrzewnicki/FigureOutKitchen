@@ -121,6 +121,11 @@ export function ShoppingListsScreen() {
           variant="secondary"
           onPress={() => navigation.navigate(Routes.shoppingFromRecipes)}
         />
+        <Button
+          label={t('shopping.lists.action.fromPlan')}
+          variant="secondary"
+          onPress={() => navigation.navigate(Routes.shoppingFromPlan)}
+        />
 
         {hasError ? (
           <Text variant="caption" color="danger">

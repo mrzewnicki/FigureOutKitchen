@@ -18,11 +18,14 @@ export const Routes = {
 
   calendarTab: 'CalendarTab',
   calendarWeek: 'Calendar.Week',
+  calendarDay: 'Calendar.Day',
+  calendarMealEdit: 'Calendar.MealEdit',
 
   shoppingTab: 'ShoppingTab',
   shoppingLists: 'Shopping.Lists',
   shoppingListDetail: 'Shopping.ListDetail',
   shoppingFromRecipes: 'Shopping.FromRecipes',
+  shoppingFromPlan: 'Shopping.FromPlan',
   shoppingFinish: 'Shopping.Finish',
 
   moreTab: 'MoreTab',
