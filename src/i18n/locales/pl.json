@@ -256,6 +256,10 @@
         "filteredDescription": "Zmień wyszukiwanie albo wyłącz filtr kategorii."
       }
     },
+    "picker": {
+      "title": "Wybierz produkt",
+      "noResults": "Nic nie pasuje. Dodaj produkt w katalogu, żeby go tu zobaczyć."
+    },
     "form": {
       "addTitle": "Nowy produkt",
       "editTitle": "Edytuj produkt",
@@ -316,14 +320,314 @@
     }
   },
 
-  "recipes": {
+  "equipment": {
+    "category": {
+      "heat": "Grzanie",
+      "cooling": "Chłodzenie",
+      "mixing": "Miksowanie",
+      "cutting": "Krojenie",
+      "baking": "Wypieki",
+      "measuring": "Pomiar",
+      "other": "Inne"
+    },
+    "default": {
+      "stove": "Kuchenka",
+      "oven": "Piekarnik",
+      "microwave": "Mikrofalówka",
+      "kettle": "Czajnik",
+      "blender": "Blender",
+      "mixer": "Mikser",
+      "pots": "Garnki",
+      "pan": "Patelnia",
+      "bakingTray": "Blacha do pieczenia",
+      "scale": "Waga kuchenna",
+      "fridge": "Lodówka",
+      "freezer": "Zamrażalnik"
+    },
     "list": {
-      "title": "Przepisy",
+      "title": "Sprzęt kuchenny",
+      "action": {
+        "add": "Dodaj sprzęt",
+        "starterSet": "Dodaj zestaw startowy"
+      },
+      "starterSetHint": "Zestaw startowy dopisze typowe wyposażenie kuchni. Czego nie masz, odznaczysz jednym dotknięciem.",
+      "availabilityHint": "Dotknij znacznika, żeby oznaczyć sprzęt jako niedostępny — przepisy, które go wymagają, trafią do „Brakuje sprzętu”.",
+      "error": "Nie udało się odczytać listy sprzętu.",
       "empty": {
-        "title": "Brak przepisów",
-        "description": "Zapisz swój pierwszy przepis, żeby móc planować posiłki."
+        "title": "Nie masz jeszcze listy sprzętu",
+        "description": "Sprzęt decyduje o tym, które przepisy aplikacja uzna za wykonalne."
+      }
+    },
+    "availability": {
+      "available": "Mam",
+      "unavailable": "Nie mam"
+    },
+    "form": {
+      "addTitle": "Nowy sprzęt",
+      "editTitle": "Edytuj sprzęt",
+      "name": {
+        "label": "Nazwa",
+        "placeholder": "np. Frytkownica"
+      },
+      "category": {
+        "label": "Kategoria"
+      },
+      "note": {
+        "label": "Notatka",
+        "placeholder": "np. mała, tylko na 2 porcje"
+      },
+      "available": {
+        "label": "Dostępność",
+        "helper": "Niedostępny sprzęt zostaje na liście — wystarczy go z powrotem włączyć."
+      },
+      "action": {
+        "delete": "Usuń sprzęt"
+      },
+      "deleteHint": "Usunięcie nie zmienia przepisów, które ten sprzęt wymieniają.",
+      "error": {
+        "name": "Nazwa jest wymagana.",
+        "duplicate": "Taki sprzęt już masz na liście.",
+        "save": "Nie udało się zapisać. Spróbuj ponownie."
       }
     }
+  },
+
+  "recipes": {
+    "kind": {
+      "complete": "Danie",
+      "base": "Baza",
+      "addon": "Dodatek"
+    },
+    "noteKind": {
+      "tip": "Porada",
+      "suggestion": "Podpowiedź",
+      "warning": "Ostrzeżenie"
+    },
+    "flag": {
+      "favorite": "Ulubiony",
+      "alwaysReady": "Zawsze gotowy"
+    },
+    "list": {
+      "title": "Przepisy",
+      "action": {
+        "add": "Dodaj przepis",
+        "find": "Znajdź przepis"
+      },
+      "search": {
+        "label": "Szukaj",
+        "placeholder": "Nazwa przepisu lub tag"
+      },
+      "filter": {
+        "all": "Wszystkie",
+        "favorite": "Ulubione",
+        "alwaysReady": "Zawsze gotowe",
+        "quick": "Do 30 minut"
+      },
+      "servings_one": "{{count}} porcja",
+      "servings_few": "{{count}} porcje",
+      "servings_many": "{{count}} porcji",
+      "minutes": "{{count}} min",
+      "error": "Nie udało się odczytać przepisów.",
+      "empty": {
+        "title": "Brak przepisów",
+        "description": "Zapisz swój pierwszy przepis, żeby móc planować posiłki.",
+        "filteredTitle": "Nic nie pasuje",
+        "filteredDescription": "Zmień wyszukiwanie albo wyłącz filtry."
+      }
+    },
+    "detail": {
+      "title": "Przepis",
+      "missing": "Tego przepisu już nie ma.",
+      "servingsLabel": "Liczba porcji",
+      "ingredientsTitle": "Składniki",
+      "ingredientsScaled": "Ilości przeliczone na {{count}} porcji.",
+      "optional": "opcjonalny",
+      "freeText": "bez produktu z katalogu",
+      "stockHave": "Masz: {{amount}}",
+      "stockMissing": "Brakuje: {{amount}}",
+      "stockUnknown": "Nie wiadomo — brak danych do przeliczenia",
+      "basesTitle": "Przepisy bazowe",
+      "stepsTitle": "Kroki",
+      "stepDuration": "{{count}} min",
+      "equipmentTitle": "Potrzebny sprzęt",
+      "equipmentMissing": "Nie masz: {{names}}",
+      "notesTitle": "Notatki",
+      "photosTitle": "Zdjęcia",
+      "action": {
+        "edit": "Edytuj",
+        "delete": "Usuń przepis",
+        "addToShopping": "Dopisz braki do listy zakupów"
+      },
+      "deleteHint": "Usunięcie jest nieodwracalne. Przepisy, które używają tego jako bazy, przestaną się rozwijać.",
+      "error": {
+        "save": "Nie udało się zapisać zmiany."
+      }
+    },
+    "photos": {
+      "empty": "Brak zdjęć. Dodaj je z galerii albo zrób nowe.",
+      "imageLabel": "Zdjęcie {{number}}",
+      "action": {
+        "fromLibrary": "Z galerii",
+        "fromCamera": "Zrób zdjęcie",
+        "remove": "Usuń zdjęcie {{number}}"
+      },
+      "error": {
+        "pick": "Nie udało się wybrać zdjęcia.",
+        "denied": "Bez zgody na aparat nie zrobisz zdjęcia. Możesz dodać je z galerii.",
+        "tooLarge": "Zdjęcie jest za duże. Maksymalny rozmiar to 5 MB.",
+        "upload": "Nie udało się wysłać zdjęcia.",
+        "delete": "Nie udało się usunąć zdjęcia."
+      }
+    },
+    "form": {
+      "addTitle": "Nowy przepis",
+      "editTitle": "Edytuj przepis",
+      "step": {
+        "basics": "Podstawy",
+        "ingredients": "Składniki",
+        "steps": "Kroki",
+        "extras": "Sprzęt i notatki"
+      },
+      "progress": "Krok {{current}} z {{total}}",
+      "action": {
+        "next": "Dalej",
+        "previous": "Wstecz",
+        "finish": "Zapisz przepis",
+        "addIngredient": "Dodaj składnik",
+        "addStep": "Dodaj krok",
+        "addNote": "Dodaj notatkę",
+        "moveUp": "Przenieś wyżej",
+        "moveDown": "Przenieś niżej",
+        "remove": "Usuń",
+        "discardDraft": "Porzuć szkic"
+      },
+      "draftRestored": "Wróciliśmy do niezapisanego szkicu.",
+      "name": {
+        "label": "Nazwa",
+        "placeholder": "np. Naleśniki z serem"
+      },
+      "description": {
+        "label": "Opis",
+        "placeholder": "Krótko, o co chodzi w tym daniu"
+      },
+      "kind": {
+        "label": "Rodzaj",
+        "helper": "Baza to element wielokrotnego użytku — ciasto, sos, zasmażka."
+      },
+      "tags": {
+        "label": "Tagi",
+        "helper": "Rozdziel przecinkami, np. obiad, wegetariańskie."
+      },
+      "servings": {
+        "label": "Liczba porcji"
+      },
+      "prepTime": {
+        "label": "Czas przygotowania (min)"
+      },
+      "bases": {
+        "label": "Przepisy bazowe",
+        "helper": "Składniki i sprzęt bazy dołączają się do tego przepisu.",
+        "none": "Nie masz jeszcze przepisów oznaczonych jako baza."
+      },
+      "ingredient": {
+        "product": "Produkt",
+        "search": "Szukaj w katalogu",
+        "freeText": "Składnik opisowy",
+        "freeTextPlaceholder": "np. szczypta gałki muszkatołowej",
+        "freeTextHelper": "Składnik bez produktu nie wchodzi do kalkulacji ani do listy braków.",
+        "optional": "Opcjonalny",
+        "note": "Notatka do składnika",
+        "empty": "Nie dodałeś jeszcze żadnego składnika.",
+        "count_one": "{{count}} składnik",
+        "count_few": "{{count}} składniki",
+        "count_many": "{{count}} składników"
+      },
+      "stepItem": {
+        "number": "Krok {{number}}",
+        "description": "Co zrobić",
+        "descriptionPlaceholder": "np. Wymieszaj mąkę z mlekiem",
+        "duration": "Czas (min)",
+        "equipment": "Sprzęt w tym kroku",
+        "empty": "Nie dodałeś jeszcze żadnego kroku."
+      },
+      "note": {
+        "text": "Treść notatki",
+        "textPlaceholder": "np. Nie mieszaj po dodaniu proszku",
+        "kind": "Rodzaj notatki",
+        "empty": "Brak notatek."
+      },
+      "equipment": {
+        "label": "Sprzęt do całego przepisu",
+        "none": "Najpierw dodaj sprzęt w sekcji „Kuchnia”."
+      },
+      "flags": {
+        "label": "Oznaczenia",
+        "alwaysReadyHelper": "„Zawsze gotowy” pilnuje, żeby składniki na jedną porcję były w spiżarni."
+      },
+      "error": {
+        "name_required": "Nazwa jest wymagana.",
+        "name_duplicate": "Przepis o tej nazwie już istnieje.",
+        "servings_too_low": "Liczba porcji musi być co najmniej 1.",
+        "ingredient_amount_invalid": "Ilości składników muszą być poprawne i nieujemne.",
+        "step_description_required": "Każdy krok musi mieć opis.",
+        "composition_cycle": "Przepisy bazowe tworzą pętlę.",
+        "composition_too_deep": "Zagnieżdżenie przepisów bazowych jest za głębokie.",
+        "base_kind_invalid": "Jako bazę można wskazać tylko przepis oznaczony jako baza.",
+        "save": "Nie udało się zapisać przepisu."
+      }
+    },
+    "find": {
+      "title": "Znajdź przepis",
+      "servingsLabel": "Na ile porcji",
+      "bucket": {
+        "ready": "Możesz zrobić teraz",
+        "almost": "Mało brakuje",
+        "notAvailable": "Brakuje za dużo"
+      },
+      "action": {
+        "showAlmost": "Mało brakuje do tych dań"
+      },
+      "missing_one": "Brakuje {{count}} składnika",
+      "missing_few": "Brakuje {{count}} składników",
+      "missing_many": "Brakuje {{count}} składników",
+      "missingEquipment": "Brakuje sprzętu",
+      "unknown_one": "{{count}} składnik bez danych",
+      "unknown_few": "{{count}} składniki bez danych",
+      "unknown_many": "{{count}} składników bez danych",
+      "compositionError": "Przepis ma błędną kompozycję — popraw przepisy bazowe.",
+      "empty": {
+        "title": "Nie ma czego dopasować",
+        "description": "Dodaj przepisy i produkty do spiżarni, a aplikacja sprawdzi, co możesz ugotować."
+      }
+    }
+  },
+
+  "nutrition": {
+    "title": "Wartości odżywcze",
+    "perServing": "Na porcję",
+    "perRecipe": "Cały przepis",
+    "kcal": "{{value}} kcal",
+    "protein": "Białko {{value}} g",
+    "fat": "Tłuszcz {{value}} g",
+    "carbs": "Węglowodany {{value}} g",
+    "fiber": "Błonnik {{value}} g",
+    "salt": "Sól {{value}} g",
+    "macro": {
+      "protein": "B {{value}}%",
+      "carbs": "W {{value}}%",
+      "fat": "T {{value}}%"
+    },
+    "status": {
+      "balanced": "Zbilansowane wg Twoich reguł",
+      "near": "Blisko zakresu",
+      "unbalanced": "Poza zakresem Twoich reguł",
+      "unknown": "Za mało danych, żeby ocenić bilans"
+    },
+    "coverage": "Dane odżywcze dla {{counted}} z {{total}} składników.",
+    "coverageComplete": "Dane odżywcze dla wszystkich składników.",
+    "noData": "Brak danych odżywczych. Uzupełnij etykiety produktów.",
+    "kcalMismatch": "Kalorie z etykiety różnią się od sumy makroskładników — warto sprawdzić dane produktu.",
+    "disclaimer": "Wyniki są wyliczone z Twoich danych i mają charakter informacyjny. To nie jest porada medyczna."
   },
 
   "calendar": {
@@ -337,12 +641,211 @@
   },
 
   "shopping": {
+    "status": {
+      "draft": "Szkic",
+      "shopping": "W trakcie zakupów",
+      "done": "Zakończona"
+    },
+    "source": {
+      "meal": "Do dania: {{name}}",
+      "always_ready": "Zawsze gotowy: {{name}}",
+      "manual": "Dopisane ręcznie",
+      "voice": "Dodane głosem"
+    },
+    "grouping": {
+      "label": "Grupowanie",
+      "by_category": "Po kategoriach",
+      "by_meal": "Po daniach",
+      "otherGroup": "Bez dania"
+    },
     "lists": {
       "title": "Zakupy",
+      "defaultName": "Zakupy {{date}}",
+      "action": {
+        "add": "Nowa lista",
+        "fromRecipes": "Braki dla przepisów"
+      },
+      "itemCount_one": "{{count}} pozycja",
+      "itemCount_few": "{{count}} pozycje",
+      "itemCount_many": "{{count}} pozycji",
+      "error": "Nie udało się odczytać list zakupów.",
       "empty": {
         "title": "Brak list zakupów",
-        "description": "Lista powstanie na podstawie planu posiłków i stanu spiżarni."
+        "description": "Zrób listę ręcznie albo policz braki dla wybranych przepisów."
       }
+    },
+    "detail": {
+      "title": "Lista zakupów",
+      "missing": "Tej listy już nie ma.",
+      "name": {
+        "label": "Nazwa listy"
+      },
+      "checkedCount": "Odznaczone: {{checked}} z {{total}}",
+      "freeTextHint": "Pozycja tekstowa nie wejdzie do spiżarni — przy zamykaniu listy trzeba wskazać produkt.",
+      "action": {
+        "addItem": "Dodaj pozycję",
+        "finish": "Zakończ zakupy",
+        "delete": "Usuń listę",
+        "uncheckAll": "Odznacz wszystko",
+        "removeItem": "Usuń pozycję"
+      },
+      "addItem": {
+        "title": "Dodaj pozycję",
+        "fromCatalog": "Wybierz z katalogu",
+        "freeText": "Albo wpisz tekstem",
+        "freeTextPlaceholder": "np. drożdże świeże",
+        "selected": "Wybrany produkt"
+      },
+      "empty": {
+        "title": "Lista jest pusta",
+        "description": "Dodaj pozycję ręcznie albo policz braki dla przepisów."
+      },
+      "error": {
+        "amount": "Podaj ilość większą od zera.",
+        "item": "Wybierz produkt albo wpisz nazwę pozycji.",
+        "save": "Nie udało się zapisać listy."
+      }
+    },
+    "fromRecipes": {
+      "title": "Braki dla przepisów",
+      "selectRecipes": "Wybierz przepisy",
+      "noRecipes": "Nie masz jeszcze przepisów.",
+      "servings": "Porcje: {{name}}",
+      "alwaysReady": "Dolicz przepisy „Zawsze gotowy”",
+      "alwaysReadyHint": "Sprawdzimy dodatkowo składniki na jedną porcję każdego przepisu oznaczonego jako „Zawsze gotowy”.",
+      "resultTitle": "Czego zabraknie",
+      "nothingMissing": "Masz w spiżarni wszystko, czego trzeba.",
+      "rounded": "Ilości zaokrąglone do wielkości zakupowych.",
+      "added": "Braki dopisane do listy.",
+      "unresolvedTitle": "Do sprawdzenia",
+      "broken_one": "{{count}} przepis ma błędną kompozycję i został pominięty.",
+      "broken_few": "{{count}} przepisy mają błędną kompozycję i zostały pominięte.",
+      "broken_many": "{{count}} przepisów ma błędną kompozycję i zostało pominiętych.",
+      "target": {
+        "label": "Gdzie dopisać",
+        "new": "Nowa lista"
+      },
+      "action": {
+        "add": "Dopisz braki do listy"
+      },
+      "error": {
+        "noSelection": "Wybierz co najmniej jeden przepis.",
+        "save": "Nie udało się zapisać listy."
+      }
+    },
+    "finish": {
+      "title": "Zakończ zakupy",
+      "description": "Odznaczone pozycje wejdą do spiżarni jako nowe partie. Popraw ilości, jeśli w sklepie było inne opakowanie.",
+      "noChecked": "Nie odznaczyłeś żadnej pozycji. Odznacz to, co kupiłeś.",
+      "unresolved": "Ta pozycja nie ma produktu z katalogu, więc nie wejdzie do spiżarni. Zostanie na liście.",
+      "remaining_one": "{{count}} nieodznaczona pozycja zostanie na liście.",
+      "remaining_few": "{{count}} nieodznaczone pozycje zostaną na liście.",
+      "remaining_many": "{{count}} nieodznaczonych pozycji zostanie na liście.",
+      "done": "Zakupy dopisane do spiżarni.",
+      "action": {
+        "finish": "Dodaj do spiżarni i zamknij listę"
+      },
+      "error": {
+        "amount": "Ilości muszą być większe od zera.",
+        "conversion": "Nie da się przeliczyć jednej z pozycji — sprawdź dane produktu.",
+        "save": "Nie udało się zakończyć zakupów."
+      }
+    }
+  },
+
+  "settings": {
+    "home": {
+      "title": "Ustawienia",
+      "profileTitle": "Profil",
+      "profileHint": "Dane profilu służą tylko kalkulatorom zapotrzebowania. Nic nie wysyłamy dalej.",
+      "rulesTitle": "Zbilansowany posiłek",
+      "rulesHint": "Udział makroskładników w kaloriach posiłku. Domyślnie 20–30% białka, 40–50% węglowodanów, 20–30% tłuszczu.",
+      "listsTitle": "Listy zakupów",
+      "error": "Nie udało się odczytać ustawień.",
+      "saved": "Ustawienia zapisane.",
+      "saveError": "Nie udało się zapisać ustawień."
+    },
+    "sex": {
+      "label": "Płeć",
+      "male": "Mężczyzna",
+      "female": "Kobieta"
+    },
+    "activity": {
+      "label": "Aktywność",
+      "sedentary": "Siedząca",
+      "light": "Lekka",
+      "moderate": "Umiarkowana",
+      "active": "Wysoka",
+      "very_active": "Bardzo wysoka"
+    },
+    "field": {
+      "birthDate": "Data urodzenia (RRRR-MM-DD)",
+      "weight": "Waga (kg)",
+      "height": "Wzrost (cm)",
+      "dailyKcal": "Cel kalorii na dzień",
+      "dailyKcalHelper": "Zostaw puste, jeśli nie chcesz celu. Kalkulator podpowie wartość, ale jej nie narzuci."
+    },
+    "macro": {
+      "protein": "Białko",
+      "carbs": "Węglowodany",
+      "fat": "Tłuszcz",
+      "min": "Min %",
+      "max": "Maks %"
+    },
+    "warning": {
+      "range_inverted": "W którymś makroskładniku minimum jest większe od maksimum.",
+      "min_sum_over_100": "Suma minimów przekracza 100% — żaden posiłek nie będzie zbilansowany.",
+      "max_sum_under_100": "Suma maksimów jest mniejsza od 100% — żaden posiłek nie będzie zbilansowany."
+    },
+    "error": {
+      "number": "Wartości liczbowe muszą być poprawne i nieujemne.",
+      "birthDate": "Data musi mieć format RRRR-MM-DD."
+    }
+  },
+
+  "calculators": {
+    "title": "Kalkulatory",
+    "tab": {
+      "product": "Produkt",
+      "recipe": "Przepis",
+      "meal": "Posiłek",
+      "units": "Jednostki",
+      "needs": "Zapotrzebowanie"
+    },
+    "product": {
+      "select": "Wybierz produkt",
+      "selected": "Produkt",
+      "noData": "Ten produkt nie ma wartości odżywczych. Uzupełnij je w katalogu."
+    },
+    "recipe": {
+      "select": "Wybierz przepis",
+      "servings": "Liczba porcji",
+      "includeOptional": "Licz też składniki opcjonalne",
+      "perServing": "Na porcję",
+      "perRecipe": "Cały przepis",
+      "none": "Nie masz jeszcze przepisów."
+    },
+    "meal": {
+      "description": "Złóż posiłek z kilku produktów i sprawdź jego bilans.",
+      "addComponent": "Dodaj składnik",
+      "empty": "Posiłek jest pusty.",
+      "total": "Razem"
+    },
+    "units": {
+      "description": "Przeliczanie działa tylko wtedy, gdy produkt ma potrzebne dane — gęstość albo wagę sztuki.",
+      "from": "Z",
+      "to": "Na",
+      "result": "Wynik: {{value}}",
+      "error": "Nie da się przeliczyć tych jednostek dla wybranego produktu."
+    },
+    "needs": {
+      "bmi": "BMI: {{value}}",
+      "bmr": "BMR: {{value}} kcal",
+      "tdee": "Zapotrzebowanie: {{value}} kcal",
+      "missing": "Uzupełnij płeć, datę urodzenia, wagę, wzrost i aktywność w ustawieniach.",
+      "openSettings": "Przejdź do ustawień",
+      "disclaimer": "BMI, BMR i TDEE to wyliczenia orientacyjne, nie zalecenie medyczne. Nie ustawiamy z nich celu bez Twojej zgody.",
+      "useAsTarget": "Ustaw jako cel kalorii"
     }
   },
 
@@ -352,11 +855,13 @@
       "section": {
         "products": "Katalog produktów",
         "productsDescription": "Definicje produktów: jednostki, przeliczniki, wartości odżywcze",
-        "equipment": "Kuchnia",
+        "equipment": "Sprzęt kuchenny",
+        "equipmentDescription": "Decyduje, które przepisy uznajemy za wykonalne",
         "calculators": "Kalkulatory",
-        "settings": "Ustawienia"
-      },
-      "plannedHint": "Oznaczone pozycje powstaną w kolejnych etapach — przepisy, kalkulatory i ustawienia profilu."
+        "calculatorsDescription": "Kalorie i makro produktu, przepisu i posiłku",
+        "settings": "Ustawienia",
+        "settingsDescription": "Profil i reguły zbilansowanego posiłku"
+      }
     }
   },
 

@@ -1,5 +1,10 @@
 import {
+  ActivityLevel,
+  EquipmentCategory,
+  NoteKind,
   ProductCategory,
+  RecipeKind,
+  Sex,
   StorageLocation,
   TransactionType,
   Unit,
@@ -58,6 +63,71 @@ export const TRANSACTION_LABEL_KEY = {
   DISCARD: 'pantry.transaction.discard',
   ADJUST: 'pantry.transaction.adjust',
 } as const satisfies Record<TransactionType, string>;
+
+export const EQUIPMENT_CATEGORY_LABEL_KEY = {
+  heat: 'equipment.category.heat',
+  cooling: 'equipment.category.cooling',
+  mixing: 'equipment.category.mixing',
+  cutting: 'equipment.category.cutting',
+  baking: 'equipment.category.baking',
+  measuring: 'equipment.category.measuring',
+  other: 'equipment.category.other',
+} as const satisfies Record<EquipmentCategory, string>;
+
+/**
+ * Domena zna sprzęt startowy przez klucz techniczny (`DEFAULT_EQUIPMENT`),
+ * a tłumaczenie dokładamy tutaj — `src/domain` nie zna języka interfejsu.
+ */
+export const DEFAULT_EQUIPMENT_LABEL_KEY = {
+  stove: 'equipment.default.stove',
+  oven: 'equipment.default.oven',
+  microwave: 'equipment.default.microwave',
+  kettle: 'equipment.default.kettle',
+  blender: 'equipment.default.blender',
+  mixer: 'equipment.default.mixer',
+  pots: 'equipment.default.pots',
+  pan: 'equipment.default.pan',
+  bakingTray: 'equipment.default.bakingTray',
+  scale: 'equipment.default.scale',
+  fridge: 'equipment.default.fridge',
+  freezer: 'equipment.default.freezer',
+} as const;
+
+export const RECIPE_KIND_LABEL_KEY = {
+  complete: 'recipes.kind.complete',
+  base: 'recipes.kind.base',
+  addon: 'recipes.kind.addon',
+} as const satisfies Record<RecipeKind, string>;
+
+export const NOTE_KIND_LABEL_KEY = {
+  tip: 'recipes.noteKind.tip',
+  suggestion: 'recipes.noteKind.suggestion',
+  warning: 'recipes.noteKind.warning',
+} as const satisfies Record<NoteKind, string>;
+
+export const SEX_LABEL_KEY = {
+  male: 'settings.sex.male',
+  female: 'settings.sex.female',
+} as const satisfies Record<Sex, string>;
+
+export const ACTIVITY_LABEL_KEY = {
+  sedentary: 'settings.activity.sedentary',
+  light: 'settings.activity.light',
+  moderate: 'settings.activity.moderate',
+  active: 'settings.activity.active',
+  very_active: 'settings.activity.very_active',
+} as const satisfies Record<ActivityLevel, string>;
+
+export const RECIPE_VALIDATION_LABEL_KEY = {
+  name_required: 'recipes.form.error.name_required',
+  name_duplicate: 'recipes.form.error.name_duplicate',
+  servings_too_low: 'recipes.form.error.servings_too_low',
+  ingredient_amount_invalid: 'recipes.form.error.ingredient_amount_invalid',
+  step_description_required: 'recipes.form.error.step_description_required',
+  composition_cycle: 'recipes.form.error.composition_cycle',
+  composition_too_deep: 'recipes.form.error.composition_too_deep',
+  base_kind_invalid: 'recipes.form.error.base_kind_invalid',
+} as const;
 
 export const CONVERSION_ERROR_LABEL_KEY = {
   negative_amount: 'pantry.conversionError.negativeAmount',

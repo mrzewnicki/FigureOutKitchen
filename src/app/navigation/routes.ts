@@ -12,18 +12,30 @@ export const Routes = {
 
   recipesTab: 'RecipesTab',
   recipeList: 'Recipes.List',
+  recipeForm: 'Recipes.Form',
+  recipeDetail: 'Recipes.Detail',
+  recipeFind: 'Recipes.Find',
 
   calendarTab: 'CalendarTab',
   calendarWeek: 'Calendar.Week',
 
   shoppingTab: 'ShoppingTab',
   shoppingLists: 'Shopping.Lists',
+  shoppingListDetail: 'Shopping.ListDetail',
+  shoppingFromRecipes: 'Shopping.FromRecipes',
+  shoppingFinish: 'Shopping.Finish',
 
   moreTab: 'MoreTab',
   moreHome: 'More.Home',
 
   productList: 'Products.List',
   productForm: 'Products.Form',
+
+  equipmentList: 'Equipment.List',
+  equipmentForm: 'Equipment.Form',
+
+  settings: 'Settings.Home',
+  calculators: 'Calculators.Home',
 } as const;
 
 export type RouteName = (typeof Routes)[keyof typeof Routes];

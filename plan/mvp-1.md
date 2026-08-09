@@ -17,16 +17,16 @@ Legenda statusu: `todo` / `in progress` / `done`.
 | # | Funkcja | Status | Zakres |
 |---|---|---|---|
 | 0.1 | Inicjalizacja projektu | **done** | RN 0.86.2 + TypeScript strict, ESLint (czystość `src/domain`, kontrola literałów i18n), Prettier, Jest z aliasem `@/`, struktura `src/` z `docs/02-architecture.md`, `minSdkVersion 28`, `applicationId pl.mypantry.app`, build debug potwierdzony |
-| 0.2 | Projekt Firebase | **done** | Przez Firebase CLI + API: projekt `mypantry-pl-app` (plan **Blaze**), appka Android `pl.mypantry.app` + SHA-1/SHA-256 (debug), `google-services.json` poza repo (`google-services.example.json` w repo), Firestore (`eur3`) i Storage (`europe-west1`) włączone, `firebase/firestore.rules`, `firebase/storage.rules`, `firebase/firestore.indexes.json` wdrożone, reguły przypięte do realnego UID właściciela (zapis i odczyt działają), testy reguł w emulatorze (`npm run test:rules`, 15 testów Firestore i Storage) |
+| 0.2 | Projekt Firebase | **done** | Przez Firebase CLI + API: projekt `mypantry-pl-app` (plan **Blaze**), appka Android `pl.mypantry.app` + SHA-1/SHA-256 (debug), `google-services.json` poza repo (`google-services.example.json` w repo), Firestore (`eur3`) i Storage (`europe-west1`) włączone, `firebase/firestore.rules`, `firebase/storage.rules`, `firebase/firestore.indexes.json` wdrożone, reguły przypięte do realnego UID właściciela (zapis i odczyt działają), testy reguł w emulatorze (`npm run test:rules`, 17 testów Firestore i Storage) |
 | 0.3 | Bramka PIN | **done** | `src/domain/auth/pinPolicy.ts` (hash sha256, limit 5 prób, blokady 30 s / 2 min / 10 min, sesja 30 dni) + 22 testy, ekran PIN, stan w Keychain |
 | 0.4 | Logowanie Google | **done** | `useAuthStore` z realnym `GoogleSignin.signIn()` → `signInWithCredential()`, nasłuch `onAuthStateChanged`, ekran logowania z obsługą błędu/anulowania, wylogowanie (Firebase + Google), zweryfikowane na emulatorze (ekran logowania Google się otwiera). Nazwa aplikacji na ekranie zgody OAuth pozostaje osobnym manualnym krokiem w konsoli — patrz `docs/08-security-and-auth.md` |
-| 0.5 | i18n | **done** | i18next + `pl.json`, konwencja kluczy, pluralizacja PL, typowanie kluczy, reguła lintera na literały w JSX |
-| 0.6 | Design system | **in progress** | Zrobione: tokeny, motyw jasny/ciemny, `Screen`, `AppBar`, `Text`, `Button`, `Card`, `ListItem`, `EmptyState`, `Chip`, `TextField`, `Badge`, `QuantityInput`. Zostaje: `Sheet`, `NutritionBar`, `Skeleton`, `Toast` |
-| 0.7 | Nawigacja | **done** | Root (PIN → logowanie → zakładki), 5 zakładek z ikonami, stabilne nazwy tras w `src/app/navigation/routes.ts` |
+| 0.5 | i18n | **done** | i18next + `pl.json`, konwencja kluczy, pluralizacja PL (polyfill `@formatjs/intl-pluralrules` — Hermes nie ma `Intl.PluralRules`, bez niego formy `_one/_few/_many` w ogóle się nie rozwiązywały), typowanie kluczy, reguła lintera na literały w JSX |
+| 0.6 | Design system | **done** | Tokeny, motyw jasny/ciemny, `Screen`, `AppBar`, `Text`, `Button`, `Card`, `ListItem`, `EmptyState`, `Chip`, `TextField`, `Badge`, `QuantityInput`, `Sheet`, `NutritionBar`, `Skeleton`, `Toast` (`ToastProvider` w `App.tsx`) |
+| 0.7 | Nawigacja | **done** | Root (PIN → logowanie → zakładki), 5 zakładek z ikonami, stosy `RecipesStack`, `ShoppingStack`, `MoreStack`, stabilne nazwy tras w `src/app/navigation/routes.ts` |
 
-Uwaga do 0.6: `Sheet` nie powstał, bo dodawanie pozycji do spiżarni zrobiliśmy
-jako pełny ekran w stosie nawigacji — formularz ma kilka sekcji i w arkuszu
-byłby ciasny. `Sheet` doczeka funkcji, która faktycznie go potrzebuje.
+Uwaga do 0.6: `Sheet` powstał dopiero przy wyborze produktu z katalogu
+(`ProductPickerSheet`) — formularze wieloczęściowe zostają pełnym ekranem
+w stosie nawigacji, bo w arkuszu byłyby ciasne.
 
 **Commity:** po każdej pozycji, np.
 `chore(build): inicjalizacja projektu React Native z TypeScript [MVP1]`
@@ -63,15 +63,15 @@ byłby ciasny. `Sheet` doczeka funkcji, która faktycznie go potrzebuje.
 
 | # | Funkcja | Status | Kryteria akceptacji |
 |---|---|---|---|
-| 3.1 | Model i repozytorium przepisów | todo | `Recipe` ze składnikami i krokami osadzonymi, walidacja |
-| 3.2 | Kreator przepisu | todo | 4 kroki (podstawy → składniki → kroki → sprzęt/notatki), szkic zapisywany lokalnie |
-| 3.3 | Kroki przepisu | todo | Dodawanie, edycja, zmiana kolejności, przenumerowanie, notatki typu porada/ostrzeżenie |
-| 3.4 | Przepisy bazowe i kompozycja | todo | `baseRecipeIds`, `expandRecipe`, wykrywanie cykli, limit głębokości 3; testy |
-| 3.5 | Oznaczenia | todo | `Ulubiony`, `Zawsze gotowy`, filtry na liście |
-| 3.6 | Zdjęcia przepisu | todo | Upload do Storage, kompresja, miniatury, usuwanie |
-| 3.7 | Sprzęt kuchenny | todo | CRUD `Equipment`, zestaw startowy do zaznaczenia, powiązanie z przepisem |
-| 3.8 | Lista i szczegół przepisu | todo | Wyszukiwarka, filtry (tagi, czas, ulubione), szczegół ze składnikami i stanem posiadania |
-| 3.9 | Znajdź przepis | todo | Algorytm `docs/04 §6`, kubełki READY / ALMOST / NOT_AVAILABLE, przycisk „Mało brakuje do tych dań", ranking; testy dla każdego kubełka |
+| 3.1 | Model i repozytorium przepisów | **done** | `Recipe` ze składnikami i krokami osadzonymi, kodek `zod` (8 testów), `validateRecipeDraft` (14 testów), repozytorium na modularnym API z `onSnapshot` |
+| 3.2 | Kreator przepisu | **done** | `RecipeFormScreen`: 4 kroki (podstawy → składniki → kroki → sprzęt/notatki), szkic nowego przepisu w `AsyncStorage` (`useRecipeDraftStorage`), przywracanie po przerwaniu |
+| 3.3 | Kroki przepisu | **done** | `StepEditor`: dodawanie, edycja, przenoszenie w górę/dół z przenumerowaniem, czas, sprzęt kroku, notatki (porada / sugestia / ostrzeżenie) |
+| 3.4 | Przepisy bazowe i kompozycja | **done** | `expandRecipe` z wykrywaniem cykli i limitem głębokości 3, skalowanie porcji; 11 testów |
+| 3.5 | Oznaczenia | **done** | `Ulubiony` i `Zawsze gotowy` na liście i w szczególe (`setRecipeFlags`), filtry na liście: ulubione, zawsze gotowe, szybkie |
+| 3.6 | Zdjęcia przepisu | **done** | `react-native-image-picker` (galeria lub aparat ze zgodą `CAMERA`, skalowanie do 1600 px i jakość 0.8 przed uploadem), upload do `users/{uid}/recipes/{recipeId}/{photoId}.jpg`, miniatury z cache adresów w pamięci, usuwanie pojedynczego zdjęcia i sprzątanie plików po skasowaniu przepisu; reguły Storage rozszerzone o `allow delete` (17 testów w emulatorze); zweryfikowane na emulatorze: galeria, aparat, usunięcie |
+| 3.7 | Sprzęt kuchenny | **done** | CRUD `Equipment`, zestaw startowy do dodania jednym przyciskiem, lista grupowana po kategorii, powiązanie z przepisem i krokiem |
+| 3.8 | Lista i szczegół przepisu | **done** | `RecipeListScreen` z wyszukiwarką i filtrami, `RecipeDetailScreen` ze składnikami, stanem posiadania, przepisami bazowymi, krokami, sprzętem i notatkami |
+| 3.9 | Znajdź przepis | **done** | `matchRecipe`/`matchRecipes` wg `docs/04 §6`, kubełki READY / ALMOST / NOT_AVAILABLE, przycisk „Mało brakuje do tych dań", ranking; 15 testów |
 
 ---
 
@@ -79,11 +79,11 @@ byłby ciasny. `Sheet` doczeka funkcji, która faktycznie go potrzebuje.
 
 | # | Funkcja | Status | Kryteria akceptacji |
 |---|---|---|---|
-| 4.1 | Ustawienia użytkownika | todo | Profil, reguły zbilansowanego posiłku (domyślnie 20–30/40–50/20–30), walidacja zakresów |
-| 4.2 | Kalkulacje odżywcze (domain) | todo | `productNutrition`, `recipeNutrition`, `servingNutrition` wg `docs/04 §2–3`; testy z brakami danych i `coverage` |
-| 4.3 | Bilans makro | todo | `macroBalance` wg `§4`, statusy balanced/near/unbalanced, obsługa rozbieżności kcal z etykiety |
-| 4.4 | Wartości odżywcze w przepisie | todo | Prezentacja na porcję i całość, `NutritionBar`, informacja o pokryciu danych, cache z `inputsHash` |
-| 4.5 | Ekran kalkulatorów | todo | Zakładki: produkt, przepis, posiłek złożony, jednostki, zapotrzebowanie (BMI/BMR/TDEE) z zastrzeżeniem |
+| 4.1 | Ustawienia użytkownika | **done** | `SettingsScreen`: profil (płeć, data urodzenia, waga, wzrost, aktywność), reguły zbilansowanego posiłku (domyślnie 20–30/40–50/20–30) z walidacją zakresów, grupowanie listy zakupów; kodek ustawień (5 testów) |
+| 4.2 | Kalkulacje odżywcze (domain) | **done** | `productNutrition` (8 testów) i `recipeNutrition` z `coverage` (7 testów) wg `docs/04 §2–3`, braki danych zgłaszane jawnie |
+| 4.3 | Bilans makro | **done** | `macroBalance` wg `§4`, statusy balanced / near / unbalanced, rozbieżność kcal z etykiety; 11 testów |
+| 4.4 | Wartości odżywcze w przepisie | **done** | `NutritionSummary` na porcję z `NutritionBar` i pokryciem danych, cache w dokumencie przepisu z `inputsHash` (`useRecipeNutrition`) |
+| 4.5 | Ekran kalkulatorów | **done** | `CalculatorsScreen`: produkt, przepis, posiłek złożony, jednostki, zapotrzebowanie (BMI/BMR/TDEE, 9 testów) z zastrzeżeniem i przeniesieniem TDEE do celu dziennego |
 
 ---
 
@@ -91,13 +91,13 @@ byłby ciasny. `Sheet` doczeka funkcji, która faktycznie go potrzebuje.
 
 | # | Funkcja | Status | Kryteria akceptacji |
 |---|---|---|---|
-| 5.1 | Model listy zakupów | todo | `ShoppingList` z osadzonymi pozycjami, statusy |
-| 5.2 | Lista ręczna | todo | Dodawanie pozycji z katalogu lub jako tekst, edycja ilości, usuwanie |
-| 5.3 | Braki dla wybranych przepisów | todo | Wybór przepisów + liczby porcji → wyliczenie braków wobec stanu spiżarni → pozycje listy |
-| 5.4 | Zaokrąglanie do jednostek zakupowych | todo | `roundUpToPurchasable` wg `docs/04 §9`; testy: opakowania, sztuki, masa |
-| 5.5 | Grupowanie | todo | Przełącznik: po kategoriach / po daniach; kolejność kategorii jak w sklepie |
-| 5.6 | Odznaczanie i zakończenie | todo | Odznaczanie pozycji, „Zakończ zakupy" → nowe partie w spiżarni + transakcje `PURCHASE`, korekta ilości przed zapisem |
-| 5.7 | „Zawsze gotowy" | todo | Sprawdzenie składników na 1 porcję (`docs/04 §8`), pozycje ze źródłem `always_ready` odróżnione wizualnie |
+| 5.1 | Model listy zakupów | **done** | `ShoppingList` z osadzonymi pozycjami i statusami (szkic / zakupy / zrobione), repozytorium z `onSnapshot` |
+| 5.2 | Lista ręczna | **done** | `ShoppingListDetailScreen`: dodawanie z katalogu (`ProductPickerSheet`) lub jako tekst, edycja ilości i jednostki, usuwanie |
+| 5.3 | Braki dla wybranych przepisów | **done** | `ShoppingFromRecipesScreen`: wybór przepisów i liczby porcji → `computeRequirements` wobec stanu spiżarni → pozycje listy (13 testów) |
+| 5.4 | Zaokrąglanie do jednostek zakupowych | **done** | `roundUpToPurchasable` wg `docs/04 §9`; 10 testów (opakowania, sztuki, masa) |
+| 5.5 | Grupowanie | **done** | Przełącznik po kategoriach / po daniach, kolejność kategorii jak w sklepie, ustawienie domyślne w profilu |
+| 5.6 | Odznaczanie i zakończenie | **done** | Odznaczanie pozycji, `FinishShoppingScreen` → korekta ilości, terminu i miejsca przed zapisem, nowe partie w spiżarni z transakcjami `PURCHASE` |
+| 5.7 | „Zawsze gotowy" | **done** | Sprawdzenie składników na 1 porcję (`docs/04 §8`), pozycje ze źródłem `always_ready` odróżnione znacznikiem na liście |
 
 ---
 

@@ -87,8 +87,27 @@ z trzema zakresami.
 ## Zdjęcia
 
 Firebase Storage, ścieżka `users/{uid}/recipes/{recipeId}/{photoId}.jpg`.
-Kompresja przed uploadem (maks. 1600 px dłuższy bok, jakość 0.8). Miniatury
-generowane lokalnie i cache’owane.
+Kompresja przed uploadem (maks. 1600 px dłuższy bok, jakość 0.8) — robi ją
+systemowy selektor obrazów (`react-native-image-picker`), zdjęcie można wybrać
+z galerii albo zrobić aparatem. Aparat wymaga zgody `CAMERA` w czasie działania:
+uprawnienie jest w manifeście (potrzebne też skanowaniu kodów w MVP 3), a wtedy
+selektor odmawia startu, dopóki użytkownik nie wyrazi zgody. Odmowa nie blokuje
+dodania zdjęcia z galerii.
+
+W dokumencie przepisu trzymamy **ścieżki**, nie adresy URL: adres pobrania ma
+token i nie da się go odtworzyć po reinstalacji. Adresy pobierane są raz na
+sesję i trzymane w cache’u w pamięci — każde `getDownloadURL` to osobne
+zapytanie do Storage.
+
+Usunięcie zdjęcia najpierw aktualizuje dokument, a dopiero potem kasuje plik;
+odwrotna kolejność zostawiałaby przepis wskazujący na nieistniejący obraz.
+Skasowanie przepisu sprząta jego pliki, ale nie blokuje się na nich —
+nieusunięty plik to tylko koszt miejsca.
+
+Reguły Storage odrzucają pliki od 5 MB i nie-obrazy (`firebase/storage.rules`),
+więc rozmiar sprawdzamy też przed wysyłką, żeby pokazać zrozumiały komunikat.
+Kasowanie ma w regułach osobny warunek — przy `delete` nie ma `request.resource`,
+więc warunek na rozmiar i typ nigdy by nie przeszedł.
 
 ## Reguły walidacji
 

@@ -13,12 +13,13 @@
 | Dane zdalne | `@react-native-firebase/firestore` z `persistence: true` | Natywny SDK, offline-first out of the box, listenery realtime. |
 | Auth | `@react-native-firebase/auth` + `@react-native-google-signin/google-signin` | Wymóg: logowanie tylko kontem Google. |
 | Animacje | `react-native-reanimated` 4 + `react-native-worklets` + `react-native-gesture-handler` | Płynne animacje na wątku UI. Reanimated 4 wymaga osobnej paczki worklets i wtyczki Babel na końcu listy. |
-| i18n | `i18next` + `react-i18next` | Klucze od początku, jeden namespace na feature. |
+| i18n | `i18next` + `react-i18next` + `@formatjs/intl-pluralrules` | Klucze od początku, jeden namespace na feature. Hermes na Androidzie nie ma `Intl.PluralRules`, więc bez polyfillu i18next nie wybiera form `_one/_few/_many` i pokazuje surowy klucz. Polyfill używa statycznych bloków klasy — wymaga wtyczki `@babel/plugin-transform-class-static-block`. |
 | Ikony | `lucide-react-native` + `react-native-svg` | Jeden spójny zestaw, waga „regular”. |
 | Konfiguracja builda | `react-native-dotenv` (moduł `@env`) | Wartości z `.env` wstrzykiwane przez Babel; brak zmian natywnych. |
 | Magazyn bezpieczny | `react-native-keychain` | Sesja PIN i licznik nieudanych prób. |
 | Walidacja | `zod` 4 | Dane z sieci i z Firestore wchodzą jako `unknown` i są walidowane. Wymaga wtyczki `@babel/plugin-transform-export-namespace-from` — zod 4 publikuje `export * as ns from`, czego preset React Native sam nie transformuje i bundling kończy się błędem składni. |
 | Daty | `date-fns` z locale `pl` | — |
+| Pliki użytkownika | `@react-native-firebase/storage` + `react-native-image-picker` | Zdjęcia przepisów. Selektor systemowy skaluje i kompresuje obraz przed uploadem, więc nie dokładamy osobnej biblioteki do obróbki grafiki. |
 | Kamera / kody kreskowe | `react-native-vision-camera` + ML Kit barcode | Skanowanie EAN-8/13 offline. |
 | STT | `@react-native-voice/voice` | Rozpoznawanie mowy przez silnik systemowy Androida (offline dla pl-PL zależnie od urządzenia). |
 | TTS | `react-native-tts` | Czytanie kroków i opisów. |

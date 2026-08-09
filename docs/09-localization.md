@@ -64,6 +64,12 @@ Polski ma trzy formy mnogie. i18next obsługuje je przez sufiksy:
 
 Testujemy zawsze na 1, 2, 5, 22, 25.
 
+Wybór formy robi `Intl.PluralRules`, którego Hermes na Androidzie nie ma —
+bez polyfillu (`@formatjs/intl-pluralrules`, ładowany w `src/i18n/index.ts`
+przed `init`) i18next nie dopasowuje żadnego sufiksu i wyświetla surowy klucz.
+Polyfill trzeba sprawdzać na urządzeniu, bo w Node (testy) `Intl.PluralRules`
+jest dostępny i problem się nie ujawnia.
+
 ## Formatowanie
 
 - Liczby i jednostki: `Intl.NumberFormat('pl-PL')`, separator dziesiętny

@@ -13,6 +13,11 @@ service firebase.storage {
 
     match /users/{uid}/recipes/{allPaths=**} {
       allow read: if isOwner() && uid == request.auth.uid;
+
+      // Kasowanie musi mieć osobną regułę: przy `delete` nie ma
+      // `request.resource`, więc warunek na rozmiar i typ nigdy by nie przeszedł.
+      allow delete: if isOwner() && uid == request.auth.uid;
+
       allow write: if isOwner()
         && uid == request.auth.uid
         && request.resource.size < 5 * 1024 * 1024

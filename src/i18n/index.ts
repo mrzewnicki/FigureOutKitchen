@@ -1,3 +1,9 @@
+// Hermes na Androidzie nie ma `Intl.PluralRules`, a bez niego i18next nie
+// wybiera formy „porcja / porcje / porcji” i pokazuje surowy klucz. Polyfill
+// musi się wykonać przed `init`, więc importy idą pierwsze.
+import '@formatjs/intl-pluralrules/polyfill';
+import '@formatjs/intl-pluralrules/locale-data/pl';
+
 import i18n from 'i18next';
 import {initReactI18next} from 'react-i18next';
 

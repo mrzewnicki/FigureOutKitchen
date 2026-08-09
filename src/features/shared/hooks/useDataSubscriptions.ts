@@ -1,7 +1,11 @@
 import {useEffect} from 'react';
 
+import {useEquipmentStore} from '@/features/equipment/store/useEquipmentStore';
 import {useInventoryStore} from '@/features/pantry/store/useInventoryStore';
 import {useProductsStore} from '@/features/products/store/useProductsStore';
+import {useRecipesStore} from '@/features/recipes/store/useRecipesStore';
+import {useSettingsStore} from '@/features/settings/store/useSettingsStore';
+import {useShoppingStore} from '@/features/shopping/store/useShoppingStore';
 
 /**
  * Jeden punkt wejścia dla nasłuchów Firestore. Montowany w nawigatorze zakładek,
@@ -11,14 +15,32 @@ import {useProductsStore} from '@/features/products/store/useProductsStore';
 export function useDataSubscriptions(): void {
   const subscribeProducts = useProductsStore(state => state.subscribe);
   const subscribeInventory = useInventoryStore(state => state.subscribe);
+  const subscribeRecipes = useRecipesStore(state => state.subscribe);
+  const subscribeEquipment = useEquipmentStore(state => state.subscribe);
+  const subscribeShopping = useShoppingStore(state => state.subscribe);
+  const subscribeSettings = useSettingsStore(state => state.subscribe);
 
   useEffect(() => {
-    const unsubscribeProducts = subscribeProducts();
-    const unsubscribeInventory = subscribeInventory();
+    const unsubscribes = [
+      subscribeProducts(),
+      subscribeInventory(),
+      subscribeRecipes(),
+      subscribeEquipment(),
+      subscribeShopping(),
+      subscribeSettings(),
+    ];
 
     return () => {
-      unsubscribeProducts();
-      unsubscribeInventory();
+      for (const unsubscribe of unsubscribes) {
+        unsubscribe();
+      }
     };
-  }, [subscribeProducts, subscribeInventory]);
+  }, [
+    subscribeProducts,
+    subscribeInventory,
+    subscribeRecipes,
+    subscribeEquipment,
+    subscribeShopping,
+    subscribeSettings,
+  ]);
 }

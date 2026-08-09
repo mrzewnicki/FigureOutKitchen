@@ -10,21 +10,37 @@ export type MainTabsParamList = {
 
 /**
  * Jedna lista parametrów dla wszystkich stosów w zakładkach. Katalog produktów
- * jest dostępny i ze spiżarni (przy dodawaniu partii), i z „Więcej", więc te
- * same ekrany rejestrujemy w dwóch stosach — wspólny typ trzyma parametry
- * w jednym miejscu.
+ * jest dostępny i ze spiżarni (przy dodawaniu partii), i z „Więcej", a przepisy
+ * z zakupów — te same ekrany rejestrujemy w kilku stosach, więc wspólny typ
+ * trzyma parametry w jednym miejscu.
  */
 export type AppStackParamList = {
   [Routes.pantryList]: undefined;
   [Routes.pantryAddItem]: {productId?: string} | undefined;
   [Routes.pantryProduct]: {productId: string};
   [Routes.pantryEditItem]: {itemId: string};
+
   [Routes.productList]: undefined;
   [Routes.productForm]: {productId?: string} | undefined;
-  [Routes.moreHome]: undefined;
+
+  [Routes.equipmentList]: undefined;
+  [Routes.equipmentForm]: {equipmentId?: string} | undefined;
+
   [Routes.recipeList]: undefined;
-  [Routes.calendarWeek]: undefined;
+  [Routes.recipeForm]: {recipeId?: string} | undefined;
+  [Routes.recipeDetail]: {recipeId: string};
+  [Routes.recipeFind]: undefined;
+
   [Routes.shoppingLists]: undefined;
+  [Routes.shoppingListDetail]: {listId: string};
+  [Routes.shoppingFromRecipes]: {recipeId?: string} | undefined;
+  [Routes.shoppingFinish]: {listId: string};
+
+  [Routes.settings]: undefined;
+  [Routes.calculators]: {recipeId?: string} | undefined;
+
+  [Routes.moreHome]: undefined;
+  [Routes.calendarWeek]: undefined;
 };
 
 export type RootStackParamList = {

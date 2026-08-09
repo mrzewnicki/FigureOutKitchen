@@ -131,6 +131,157 @@ export const transactionReasonSchema = z.object({
   refId: z.string().optional(),
 });
 
+export const equipmentSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  nameNormalized: z.string(),
+  category: z.enum([
+    'heat',
+    'cooling',
+    'mixing',
+    'cutting',
+    'baking',
+    'measuring',
+    'other',
+  ]),
+  note: z.string().optional(),
+  isAvailable: z.boolean().default(true),
+  createdAt: z.date(),
+  updatedAt: z.date(),
+  schemaVersion: z.number().int().positive(),
+});
+
+export const recipeNoteSchema = z.object({
+  kind: z.enum(['tip', 'suggestion', 'warning']),
+  text: z.string().min(1),
+});
+
+export const recipeIngredientSchema = z.object({
+  id: z.string().min(1),
+  productId: z.string().optional(),
+  freeText: z.string().optional(),
+  quantity: quantitySchema,
+  optional: z.boolean().default(false),
+  note: z.string().optional(),
+});
+
+export const recipeStepSchema = z.object({
+  id: z.string().min(1),
+  order: z.number().int().positive(),
+  description: z.string(),
+  notes: z.array(recipeNoteSchema).default([]),
+  durationMinutes: z.number().positive().optional(),
+  equipmentIds: z.array(z.string()).default([]),
+});
+
+export const recipeSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  nameNormalized: z.string(),
+  kind: z.enum(['complete', 'base', 'addon']),
+  tags: z.array(z.string()).default([]),
+  description: z.string().optional(),
+  photos: z.array(z.string()).default([]),
+  baseRecipeIds: z.array(z.string()).default([]),
+  ingredients: z.array(recipeIngredientSchema).default([]),
+  equipmentIds: z.array(z.string()).default([]),
+  steps: z.array(recipeStepSchema).default([]),
+  notes: z.array(recipeNoteSchema).default([]),
+  prepTimeMinutes: z.number().positive().optional(),
+  defaultServings: z.number().positive(),
+  isFavorite: z.boolean().default(false),
+  isAlwaysReady: z.boolean().default(false),
+  nutritionCache: z
+    .object({
+      perRecipe: nutritionFactsSchema,
+      perServing: nutritionFactsSchema,
+      coverage: z.number().min(0).max(1),
+      inputsHash: z.string(),
+      computedAt: z.date(),
+    })
+    .optional(),
+  createdAt: z.date(),
+  updatedAt: z.date(),
+  schemaVersion: z.number().int().positive(),
+});
+
+export const shoppingListItemSchema = z.object({
+  id: z.string().min(1),
+  productId: z.string().optional(),
+  freeText: z.string().optional(),
+  quantity: quantitySchema,
+  canonical: canonicalQuantitySchema,
+  category: productCategorySchema,
+  sources: z
+    .array(
+      z.object({
+        kind: z.enum(['meal', 'always_ready', 'manual', 'voice']),
+        refId: z.string().optional(),
+        label: z.string().optional(),
+        quantity: quantitySchema,
+      }),
+    )
+    .default([]),
+  isChecked: z.boolean().default(false),
+  substitution: z
+    .object({
+      suggestedName: z.string(),
+      acceptedProductId: z.string().optional(),
+      aiRequestId: z.string().optional(),
+    })
+    .optional(),
+});
+
+export const shoppingListSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  status: z.enum(['draft', 'shopping', 'done']),
+  range: z.object({from: isoDateSchema, to: isoDateSchema}).optional(),
+  grouping: z.enum(['by_category', 'by_meal']).default('by_category'),
+  items: z.array(shoppingListItemSchema).default([]),
+  generatedAt: z.date().optional(),
+  createdAt: z.date(),
+  updatedAt: z.date(),
+  schemaVersion: z.number().int().positive(),
+});
+
+const macroRangeSchema = z.object({
+  minPct: z.number().min(0).max(100),
+  maxPct: z.number().min(0).max(100),
+});
+
+export const userSettingsSchema = z.object({
+  uid: z.string().min(1),
+  sex: z.enum(['male', 'female']).optional(),
+  birthDate: isoDateSchema.optional(),
+  weightKg: z.number().positive().optional(),
+  heightCm: z.number().positive().optional(),
+  activityLevel: z
+    .enum(['sedentary', 'light', 'moderate', 'active', 'very_active'])
+    .optional(),
+  balanceRules: z.object({
+    protein: macroRangeSchema,
+    carbs: macroRangeSchema,
+    fat: macroRangeSchema,
+    dailyKcalTarget: z.number().positive().optional(),
+    perMealKcalTolerancePct: z.number().min(0).max(100).optional(),
+  }),
+  mealSlots: z
+    .array(
+      z.object({
+        index: z.number().int().min(0),
+        nameKey: z.string().min(1),
+        customName: z.string().optional(),
+      }),
+    )
+    .default([]),
+  shoppingGrouping: z.enum(['by_category', 'by_meal']).default('by_category'),
+  voiceAssistantEnabled: z.boolean().default(false),
+  ttsEnabled: z.boolean().default(false),
+  updatedAt: z.date(),
+  schemaVersion: z.number().int().positive(),
+});
+
 export const inventoryTransactionSchema = z.object({
   id: z.string().min(1),
   productId: z.string().min(1),

@@ -10,13 +10,13 @@ import {
 } from 'lucide-react-native';
 
 import {CalendarWeekScreen} from '@/features/calendar/screens/CalendarWeekScreen';
-import {RecipeListScreen} from '@/features/recipes/screens/RecipeListScreen';
 import {useDataSubscriptions} from '@/features/shared/hooks/useDataSubscriptions';
-import {ShoppingListsScreen} from '@/features/shopping/screens/ShoppingListsScreen';
 import {useTheme} from '@/ui/theme';
 
 import {MoreStack} from './MoreStack';
 import {PantryStack} from './PantryStack';
+import {RecipesStack} from './RecipesStack';
+import {ShoppingStack} from './ShoppingStack';
 import {Routes} from './routes';
 import type {MainTabsParamList} from './types';
 
@@ -70,7 +70,7 @@ export function MainTabs() {
       />
       <Tab.Screen
         name={Routes.recipesTab}
-        component={RecipeListScreen}
+        component={RecipesStack}
         options={{
           title: t('navigation.tab.recipes'),
           tabBarIcon: RecipesIcon,
@@ -86,7 +86,7 @@ export function MainTabs() {
       />
       <Tab.Screen
         name={Routes.shoppingTab}
-        component={ShoppingListsScreen}
+        component={ShoppingStack}
         options={{
           title: t('navigation.tab.shopping'),
           tabBarIcon: ShoppingIcon,

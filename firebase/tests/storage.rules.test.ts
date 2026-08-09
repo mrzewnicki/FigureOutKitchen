@@ -4,7 +4,7 @@ import {
   initializeTestEnvironment,
   RulesTestEnvironment,
 } from '@firebase/rules-unit-testing';
-import { getBytes, ref, uploadBytes } from 'firebase/storage';
+import { deleteObject, getBytes, ref, uploadBytes } from 'firebase/storage';
 
 import { ownerUidFrom, readRules } from './ownerUid';
 
@@ -59,6 +59,20 @@ describe('reguły Storage dla zdjęć przepisów', () => {
     const storage = testEnv.authenticatedContext(OWNER_UID).storage();
 
     await assertSucceeds(getBytes(ref(storage, OWNER_PHOTO)));
+  });
+
+  it('pozwala właścicielowi usunąć własne zdjęcie', async () => {
+    await seedOwnerPhoto();
+    const storage = testEnv.authenticatedContext(OWNER_UID).storage();
+
+    await assertSucceeds(deleteObject(ref(storage, OWNER_PHOTO)));
+  });
+
+  it('blokuje obcemu usunięcie zdjęcia właściciela', async () => {
+    await seedOwnerPhoto();
+    const stranger = testEnv.authenticatedContext(STRANGER_UID).storage();
+
+    await assertFails(deleteObject(ref(stranger, OWNER_PHOTO)));
   });
 
   it('odrzuca plik, który nie jest obrazem', async () => {

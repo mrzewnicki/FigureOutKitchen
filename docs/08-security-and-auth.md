@@ -97,7 +97,9 @@ właściciela, a reguły są wdrożone. Procedura zmiany konta: `docs/12-firebas
 Firebase Storage (zdjęcia przepisów) dostaje analogiczną regułę na
 `users/{uid}/recipes/**`, dodatkowo z limitem rozmiaru pliku (5 MB) i wymogiem
 typu `image/*` — Storage jest rozliczany za transfer, więc ograniczenie wejścia
-jest zabezpieczeniem kosztowym, nie tylko porządkowym.
+jest zabezpieczeniem kosztowym, nie tylko porządkowym. Kasowanie plików ma
+osobny warunek `allow delete`: przy usuwaniu nie ma `request.resource`, więc
+warunek na rozmiar i typ blokowałby własnego właściciela.
 
 ## Klucz OpenAI — ryzyko przyjęte świadomie
 
@@ -130,9 +132,10 @@ podjęta, minimalizujemy skutki ewentualnego wycieku:
 - Żadnych sekretów w repozytorium: `.env`, `google-services.json`, keystore
   w `.gitignore`.
 - Klucz USDA również przez konfigurację builda (jest darmowy, ale i tak).
-- Uprawnienia Androida ograniczone do minimum: `CAMERA` (skanowanie),
-  `RECORD_AUDIO` (asystent). Prosimy o nie dopiero w momencie użycia funkcji,
-  z wyjaśnieniem po polsku.
+- Uprawnienia Androida ograniczone do minimum: `CAMERA` (zdjęcia przepisów,
+  później skanowanie kodów), `RECORD_AUDIO` (asystent). Prosimy o nie dopiero
+  w momencie użycia funkcji, z wyjaśnieniem po polsku. Wybór zdjęcia z galerii
+  idzie przez selektor systemowy i nie wymaga dostępu do pamięci.
 - Dane wrażliwe zdrowotne (waga, wzrost, wiek) zostają w Firestore użytkownika
   i **nigdy** nie są wysyłane do OpenAI.
 - Do OpenAI wysyłamy wyłącznie minimum kontekstu potrzebne dla danego
