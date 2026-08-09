@@ -2,7 +2,8 @@
 
 ## Cel
 
-„Moja spiżarnia" (kod: **MyPantry**) to prywatna aplikacja mobilna na Androida,
+„Rozgryzamy Kuchnie" (EN: **Figure Out Kitchen**, kod: **FigureOutKitchen**)
+to prywatna aplikacja mobilna na Androida,
 która łączy w jednym miejscu: stan posiadanych produktów spożywczych, przepisy,
 planowanie posiłków i zakupy. Aplikacja ma wspierać codzienne decyzje żywieniowe
 na podstawie **rzeczywiście posiadanych produktów** i **celów zdefiniowanych

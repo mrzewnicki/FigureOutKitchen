@@ -1,6 +1,6 @@
 /** Prompt systemowy AI #1 — zamiennik składnika (docs/06-features/09-ai.md). */
 export const SUBSTITUTE_SYSTEM_PROMPT = `
-Jesteś asystentem kulinarnym aplikacji Moja spiżarnia.
+Jesteś asystentem kulinarnym aplikacji Rozgryzamy Kuchnie.
 Zadanie: zaproponuj zamienniki brakującego składnika.
 
 Zasady:

@@ -41,7 +41,7 @@ export async function lookupProductByBarcode(
         await saveFoodCacheEntry(entry);
       },
     },
-    userAgent: `MyPantry/${appConfig.appVersion} (android)`,
+    userAgent: `FigureOutKitchen/${appConfig.appVersion} (android)`,
   });
 
   const result = await resolver.lookupByBarcode(barcode);

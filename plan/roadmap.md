@@ -44,7 +44,9 @@ zostawiamy razem, żeby zaprojektować sterowanie głosowe od razu z trybem.
 - **Ścieżka projektu musi być w ASCII** — Android Gradle Plugin odrzuca znaki
   narodowe. Projekt przeniesiony z `MojaSpiżarnia` do `MojaSpizarnia`
   (`docs/02-architecture.md`).
-- Nazwa kodowa: **MyPantry**; UI po polsku, kod po angielsku.
+- Nazwa wyświetlana: **Rozgryzamy Kuchnie**; EN: **Figure Out Kitchen**;
+  kod: **FigureOutKitchen**; UI po polsku, kod po angielsku.
+  `applicationId` pozostaje `pl.mypantry.app` (D4).
 - Rozdzielenie `Product` (katalog) od `InventoryItem` (stan) — `docs/03-data-model.md`.
 - Kolejność zużycia FEFO.
 - Prognoza zużycia jako chronologiczna symulacja, nie podział proporcjonalny.

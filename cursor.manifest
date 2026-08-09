@@ -1,12 +1,13 @@
-# cursor.manifest — Moja Spiżarnia (MyPantry)
+# cursor.manifest — Rozgryzamy Kuchnie (Figure Out Kitchen)
 
 Indeks wiedzy kontekstowej projektu. Agent pracujący nad zadaniem powinien
 przeczytać ten plik jako pierwszy, a następnie tylko te dokumenty, które
 dotyczą jego zadania.
 
 project:
-  displayName: "Moja spiżarnia"
-  codeName: "MyPantry"
+  displayName: "Rozgryzamy Kuchnie"
+  codeName: "FigureOutKitchen"
+  englishTitle: "Figure Out Kitchen"
   platform: "Android (React Native)"
   minSdk: 28            # Android 9
   language_ui: "pl-PL"  # jedyny język UI, ale wszystko przez klucze i18n

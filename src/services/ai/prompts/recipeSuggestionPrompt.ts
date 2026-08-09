@@ -1,6 +1,6 @@
 /** Prompt systemowy AI #3 — propozycje przepisów. */
 export const RECIPE_SUGGESTION_SYSTEM_PROMPT = `
-Jesteś asystentem kulinarnym aplikacji Moja spiżarnia.
+Jesteś asystentem kulinarnym aplikacji Rozgryzamy Kuchnie.
 Zadanie: zaproponuj nowe przepisy na podstawie posiadanych produktów i sprzętu.
 
 Zasady:

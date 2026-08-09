@@ -26,7 +26,7 @@ Każde pobranie z sieci zapisuje wynik do `foodCache` i do produktu użytkownika
 - **Licencja:** dane pod ODbL, zdjęcia pod CC‑BY‑SA. Wymaga podania atrybucji
   w aplikacji (ekran „O aplikacji" / „Źródła danych").
 - **Wymagania techniczne:** własny, opisowy `User-Agent`
-  (`MyPantry/{version} (kontakt)`), rozsądny rate limiting, obsługa braku produktu
+  (`FigureOutKitchen/{version} (kontakt)`), rozsądny rate limiting, obsługa braku produktu
   (`status: 0`).
 - **Jakość:** dane są crowdsourcowane. Mapujemy tylko pola z sekcji `nutriments`
   w przeliczeniu na 100 g/ml; przy niekompletnych danych ustawiamy

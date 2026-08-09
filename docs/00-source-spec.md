@@ -1,6 +1,8 @@
 Chcę stworzyć aplikację mobilną na androida. Celem aplikacji jest umożliwienie użytkownikowi zarządzania dostępnymi produktami, przepisami, planowaniem posiłków i zakupami w jednym miejscu. Aplikacja ma pomagać w podejmowaniu decyzji dotyczących codziennego żywienia na podstawie rzeczywiście posiadanych produktów oraz zdefiniowanych przez użytkownika celów żywieniowych. Dane żywieniowe i obliczenia muszą pochodzić z wiarygodnych źródeł i deterministycznych algorytmów, a AI ma pełnić wyłącznie rolę pomocniczą.
 
-Nazwą aplikacji po polsku to "Moja spiżarnia", ale w kodzie projektu utrzymujemy nazwy angielskie.
+Nazwa aplikacji po polsku to „Rozgryzamy Kuchnie", po angielsku „Figure Out Kitchen";
+w kodzie projektu utrzymujemy identyfikatory angielskie (`FigureOutKitchen`).
+`applicationId` Androida pozostaje `pl.mypantry.app` (decyzja D4).
 
 # Technologia i wymagania
 Do zbudowania jej użyjemy **React Native**. Minimalna wersje Androida, która będzie wspierana to: `Android 9 / API 28` ale budujemy na jak najbardziej aktualnych wersjach, które spełniają to założenie.

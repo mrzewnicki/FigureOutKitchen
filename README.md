@@ -1,4 +1,4 @@
-# Moja spiżarnia (MyPantry)
+# Rozgryzamy Kuchnie (Figure Out Kitchen)
 
 Prywatna aplikacja mobilna na Androida do zarządzania produktami spożywczymi,
 przepisami, planem posiłków i zakupami. React Native + Firebase, dystrybucja

@@ -46,7 +46,7 @@ export function createFoodSourceResolver(deps: FoodSourceResolverDeps) {
     createOpenFoodFactsClient({
       userAgent:
         deps.userAgent ??
-        `MyPantry/${appConfig.appVersion ?? '0.1.0'} (android)`,
+        `FigureOutKitchen/${appConfig.appVersion ?? '0.1.0'} (android)`,
     });
   const usdaClient = deps.usdaClient ?? createUsdaClient();
   const enableUsda =

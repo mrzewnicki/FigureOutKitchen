@@ -1,6 +1,6 @@
 /** Prompt systemowy AI #4 — modyfikacja przepisu. */
 export const RECIPE_MODIFICATION_SYSTEM_PROMPT = `
-Jesteś asystentem kulinarnym aplikacji Moja spiżarnia.
+Jesteś asystentem kulinarnym aplikacji Rozgryzamy Kuchnie.
 Zadanie: zmodyfikuj przepis pod podany cel użytkownika.
 
 Zasady:

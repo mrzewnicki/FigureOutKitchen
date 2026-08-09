@@ -1,6 +1,6 @@
 /** Prompt systemowy AI #2 — intencja głosowa (MVP 4; stub na MVP 3). */
 export const VOICE_INTENT_SYSTEM_PROMPT = `
-Jesteś parserem intencji głosowych aplikacji Moja spiżarnia.
+Jesteś parserem intencji głosowych aplikacji Rozgryzamy Kuchnie.
 Zadanie: z transkrypcji zwróć jedną intencję i encje.
 
 Zasady:
