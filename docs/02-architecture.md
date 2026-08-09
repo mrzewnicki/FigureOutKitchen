@@ -20,7 +20,7 @@
 | Walidacja | `zod` 4 | Dane z sieci i z Firestore wchodzą jako `unknown` i są walidowane. Wymaga wtyczki `@babel/plugin-transform-export-namespace-from` — zod 4 publikuje `export * as ns from`, czego preset React Native sam nie transformuje i bundling kończy się błędem składni. |
 | Daty | `date-fns` z locale `pl` | — |
 | Pliki użytkownika | `@react-native-firebase/storage` + `react-native-image-picker` | Zdjęcia przepisów. Selektor systemowy skaluje i kompresuje obraz przed uploadem, więc nie dokładamy osobnej biblioteki do obróbki grafiki. |
-| Kamera / kody kreskowe | `react-native-vision-camera` + ML Kit barcode | Skanowanie EAN-8/13 offline. |
+| Kamera / kody kreskowe | `react-native-vision-camera` 4.x (wbudowany code scanner / ML Kit) | Skanowanie EAN-8/13 offline. `VisionCamera_enableCodeScanner=true` w `android/gradle.properties`. |
 | STT | `@react-native-voice/voice` | Rozpoznawanie mowy przez silnik systemowy Androida (offline dla pl-PL zależnie od urządzenia). |
 | TTS | `react-native-tts` | Czytanie kroków i opisów. |
 | Testy | Jest + `@testing-library/react-native` | Nacisk na testy `src/domain/`. |

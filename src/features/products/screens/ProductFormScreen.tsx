@@ -33,6 +33,8 @@ import {
 } from '@/ui/components';
 import {useTheme} from '@/ui/theme';
 
+import {useBarcodeScanStore} from '@/features/scanner/store/useBarcodeScanStore';
+
 import {useProductsStore} from '../store/useProductsStore';
 
 type Navigation = NativeStackNavigationProp<AppStackParamList>;
@@ -62,6 +64,23 @@ const EMPTY_NUMERIC: NumericFields = {
   salt: '',
 };
 
+function numericFromDraft(draft: {
+  measurement: ProductMeasurement;
+  nutrition?: NutritionFacts;
+}): NumericFields {
+  return {
+    density: numberToInput(draft.measurement.density),
+    pieceGrams: numberToInput(draft.measurement.piece?.grams),
+    packageAmount: numberToInput(draft.measurement.package?.amount),
+    kcal: numberToInput(draft.nutrition?.kcal),
+    protein: numberToInput(draft.nutrition?.protein),
+    fat: numberToInput(draft.nutrition?.fat),
+    carbs: numberToInput(draft.nutrition?.carbs),
+    fiber: numberToInput(draft.nutrition?.fiber),
+    salt: numberToInput(draft.nutrition?.salt),
+  };
+}
+
 export function ProductFormScreen() {
   const {t} = useTranslation();
   const theme = useTheme();
@@ -69,48 +88,55 @@ export function ProductFormScreen() {
   const route =
     useRoute<RouteProp<AppStackParamList, typeof Routes.productForm>>();
   const productId = route.params?.productId;
+  const barcodeParam = route.params?.barcode;
 
   const products = useProductsStore(state => state.products);
   const createProduct = useProductsStore(state => state.create);
   const updateProduct = useProductsStore(state => state.update);
   const setArchived = useProductsStore(state => state.setArchived);
   const inventoryItems = useInventoryStore(state => state.items);
+  const lastLookup = useBarcodeScanStore(state => state.lastLookup);
 
   const existing = useMemo(
     () => products.find(candidate => candidate.id === productId),
     [products, productId],
   );
 
-  const [name, setName] = useState(existing?.name ?? '');
-  const [brand, setBrand] = useState(existing?.brand ?? '');
-  const [aliases, setAliases] = useState(existing?.aliases.join(', ') ?? '');
+  const scanDraft =
+    !existing &&
+    barcodeParam &&
+    lastLookup?.barcode === barcodeParam &&
+    lastLookup.draft
+      ? lastLookup.draft
+      : undefined;
+
+  const seed = existing ?? scanDraft;
+
+  const [name, setName] = useState(seed?.name ?? '');
+  const [brand, setBrand] = useState(seed?.brand ?? '');
+  const [aliases, setAliases] = useState(seed?.aliases.join(', ') ?? '');
   const [category, setCategory] = useState<ProductCategory>(
-    existing?.category ?? 'other',
+    seed?.category ?? 'other',
   );
   const [defaultUnit, setDefaultUnit] = useState<Unit>(
-    existing?.defaultUnit ?? 'g',
+    seed?.defaultUnit ?? 'g',
   );
   const [packageUnit, setPackageUnit] = useState<Unit>(
-    existing?.measurement.package?.unit ?? 'g',
+    seed?.measurement.package?.unit ?? 'g',
   );
   const [nutritionBasis, setNutritionBasis] = useState<NutritionBasis>(
-    existing?.nutritionBasis ?? 'per_100g',
+    seed?.nutritionBasis ?? 'per_100g',
   );
-  const [notes, setNotes] = useState(existing?.notes ?? '');
+  const [notes, setNotes] = useState(seed?.notes ?? '');
+  const [barcodes, setBarcodes] = useState(() => {
+    const fromSeed = seed && 'barcodes' in seed ? seed.barcodes : [];
+    if (barcodeParam && !fromSeed.includes(barcodeParam)) {
+      return [...fromSeed, barcodeParam];
+    }
+    return [...fromSeed];
+  });
   const [numeric, setNumeric] = useState<NumericFields>(() =>
-    existing
-      ? {
-          density: numberToInput(existing.measurement.density),
-          pieceGrams: numberToInput(existing.measurement.piece?.grams),
-          packageAmount: numberToInput(existing.measurement.package?.amount),
-          kcal: numberToInput(existing.nutrition?.kcal),
-          protein: numberToInput(existing.nutrition?.protein),
-          fat: numberToInput(existing.nutrition?.fat),
-          carbs: numberToInput(existing.nutrition?.carbs),
-          fiber: numberToInput(existing.nutrition?.fiber),
-          salt: numberToInput(existing.nutrition?.salt),
-        }
-      : EMPTY_NUMERIC,
+    seed ? numericFromDraft(seed) : EMPTY_NUMERIC,
   );
 
   const [error, setError] = useState<string | undefined>();
@@ -185,10 +211,17 @@ export function ProductFormScreen() {
       measurement,
       nutrition: hasNutrition ? nutrition : undefined,
       nutritionBasis,
-      barcodes: existing?.barcodes ?? [],
-      // Dane wpisane ręcznie — nie podszywamy się pod bazy zewnętrzne.
-      source: existing?.source ?? {provider: 'user'},
-      tags: existing?.tags ?? [],
+      barcodes: Array.from(
+        new Set([
+          ...barcodes,
+          ...(barcodeParam ? [barcodeParam] : []),
+        ]),
+      ),
+      // Ręczna edycja → user; przy zapisie ze skanu zachowujemy źródło OFF/USDA.
+      source:
+        existing?.source ??
+        scanDraft?.source ?? {provider: 'user'},
+      tags: existing?.tags ?? scanDraft?.tags ?? [],
       notes: notes.trim().length > 0 ? notes.trim() : undefined,
       isArchived: existing?.isArchived ?? false,
     };
@@ -252,6 +285,22 @@ export function ProductFormScreen() {
           label={t('products.form.brand.label')}
           value={brand}
           onChangeText={setBrand}
+        />
+
+        <TextField
+          label={t('products.form.barcodes.label')}
+          helperText={t('products.form.barcodes.helper')}
+          value={barcodes.join(', ')}
+          onChangeText={value =>
+            setBarcodes(
+              value
+                .split(',')
+                .map(item => item.trim())
+                .filter(Boolean),
+            )
+          }
+          keyboardType="number-pad"
+          autoCorrect={false}
         />
 
         <TextField

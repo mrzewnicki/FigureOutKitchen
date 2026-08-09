@@ -1,12 +1,16 @@
 import React from 'react';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 
+import {AiRecipeModifyScreen} from '@/features/ai/screens/AiRecipeModifyScreen';
+import {AiRecipeSuggestScreen} from '@/features/ai/screens/AiRecipeSuggestScreen';
+import {AiSubstituteScreen} from '@/features/ai/screens/AiSubstituteScreen';
 import {CalculatorsScreen} from '@/features/calculators/screens/CalculatorsScreen';
 import {EquipmentFormScreen} from '@/features/equipment/screens/EquipmentFormScreen';
 import {EquipmentListScreen} from '@/features/equipment/screens/EquipmentListScreen';
 import {MoreHomeScreen} from '@/features/more/screens/MoreHomeScreen';
 import {ProductFormScreen} from '@/features/products/screens/ProductFormScreen';
 import {ProductListScreen} from '@/features/products/screens/ProductListScreen';
+import {DataSourcesScreen} from '@/features/settings/screens/DataSourcesScreen';
 import {SettingsScreen} from '@/features/settings/screens/SettingsScreen';
 
 import {Routes} from './routes';
@@ -30,6 +34,16 @@ export function MoreStack() {
       />
       <Stack.Screen name={Routes.calculators} component={CalculatorsScreen} />
       <Stack.Screen name={Routes.settings} component={SettingsScreen} />
+      <Stack.Screen name={Routes.dataSources} component={DataSourcesScreen} />
+      <Stack.Screen name={Routes.aiSubstitute} component={AiSubstituteScreen} />
+      <Stack.Screen
+        name={Routes.aiRecipeSuggest}
+        component={AiRecipeSuggestScreen}
+      />
+      <Stack.Screen
+        name={Routes.aiRecipeModify}
+        component={AiRecipeModifyScreen}
+      />
     </Stack.Navigator>
   );
 }

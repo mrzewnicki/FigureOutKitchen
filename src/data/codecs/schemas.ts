@@ -82,10 +82,8 @@ export const productMeasurementSchema = z.object({
     .optional(),
 });
 
-export const productSchema = z.object({
-  id: z.string().min(1),
+export const productDraftSchema = z.object({
   name: z.string().min(1),
-  nameNormalized: z.string(),
   aliases: z.array(z.string()).default([]),
   brand: z.string().optional(),
   category: productCategorySchema,
@@ -98,8 +96,45 @@ export const productSchema = z.object({
   tags: z.array(z.string()).default([]),
   notes: z.string().optional(),
   isArchived: z.boolean().default(false),
+});
+
+export const productSchema = productDraftSchema.extend({
+  id: z.string().min(1),
+  nameNormalized: z.string(),
   createdAt: z.date(),
   updatedAt: z.date(),
+  schemaVersion: z.number().int().positive(),
+});
+
+export const foodCacheEntrySchema = z.object({
+  id: z.string().min(1),
+  provider: z.enum(['off', 'usda']),
+  externalId: z.string().min(1),
+  barcode: z.string().optional(),
+  draft: productDraftSchema,
+  fetchedAt: z.date(),
+  schemaVersion: z.number().int().positive(),
+});
+
+export const aiRequestLogSchema = z.object({
+  id: z.string().min(1),
+  useCase: z.enum([
+    'substitute',
+    'voice_intent',
+    'recipe_suggestion',
+    'recipe_modification',
+  ]),
+  model: z.string().min(1),
+  promptSummary: z.string(),
+  responseSummary: z.string(),
+  accepted: z.boolean().optional(),
+  tokens: z
+    .object({
+      input: z.number().int().nonnegative(),
+      output: z.number().int().nonnegative(),
+    })
+    .optional(),
+  createdAt: z.date(),
   schemaVersion: z.number().int().positive(),
 });
 

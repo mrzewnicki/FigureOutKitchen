@@ -19,9 +19,14 @@ export type AppStackParamList = {
   [Routes.pantryAddItem]: {productId?: string} | undefined;
   [Routes.pantryProduct]: {productId: string};
   [Routes.pantryEditItem]: {itemId: string};
+  [Routes.pantryScanner]: undefined;
+  [Routes.pantryBarcodeManual]: undefined;
+  [Routes.pantryScanResult]: {barcode: string};
 
   [Routes.productList]: undefined;
-  [Routes.productForm]: {productId?: string} | undefined;
+  [Routes.productForm]:
+    | {productId?: string; barcode?: string}
+    | undefined;
 
   [Routes.equipmentList]: undefined;
   [Routes.equipmentForm]: {equipmentId?: string} | undefined;
@@ -38,7 +43,21 @@ export type AppStackParamList = {
   [Routes.shoppingFinish]: {listId: string};
 
   [Routes.settings]: undefined;
+  [Routes.dataSources]: undefined;
   [Routes.calculators]: {recipeId?: string} | undefined;
+
+  [Routes.aiSubstitute]:
+    | {
+        missingName: string;
+        amount?: number;
+        unit?: string;
+        recipeName?: string;
+        shoppingListId?: string;
+        shoppingItemId?: string;
+      }
+    | undefined;
+  [Routes.aiRecipeSuggest]: undefined;
+  [Routes.aiRecipeModify]: {recipeId: string};
 
   [Routes.moreHome]: undefined;
   [Routes.calendarWeek]: undefined;

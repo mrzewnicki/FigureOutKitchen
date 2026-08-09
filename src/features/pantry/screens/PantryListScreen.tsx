@@ -3,7 +3,7 @@ import {ActivityIndicator, FlatList, Pressable, View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {useTranslation} from 'react-i18next';
-import {Plus} from 'lucide-react-native';
+import {Plus, ScanBarcode} from 'lucide-react-native';
 
 import {Routes} from '@/app/navigation/routes';
 import type {AppStackParamList} from '@/app/navigation/types';
@@ -62,6 +62,7 @@ export function PantryListScreen() {
   }, [entries, filter, query]);
 
   const openAddItem = () => navigation.navigate(Routes.pantryAddItem);
+  const openScanner = () => navigation.navigate(Routes.pantryScanner);
 
   const renderEntry = ({item}: {item: PantryEntry}) => {
     const unitLabel = t(UNIT_LABEL_KEY[item.stock.canonical.unit]);
@@ -92,18 +93,32 @@ export function PantryListScreen() {
         <AppBar
           title={t('pantry.list.title')}
           trailing={
-            <Pressable
-              onPress={openAddItem}
-              accessibilityRole="button"
-              accessibilityLabel={t('pantry.list.action.addItem')}
-              style={{
-                width: minTouchSize,
-                height: minTouchSize,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}>
-              <Plus size={24} color={theme.colors.primary} />
-            </Pressable>
+            <View style={{flexDirection: 'row', alignItems: 'center'}}>
+              <Pressable
+                onPress={openScanner}
+                accessibilityRole="button"
+                accessibilityLabel={t('pantry.list.action.scan')}
+                style={{
+                  width: minTouchSize,
+                  height: minTouchSize,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}>
+                <ScanBarcode size={24} color={theme.colors.primary} />
+              </Pressable>
+              <Pressable
+                onPress={openAddItem}
+                accessibilityRole="button"
+                accessibilityLabel={t('pantry.list.action.addItem')}
+                style={{
+                  width: minTouchSize,
+                  height: minTouchSize,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}>
+                <Plus size={24} color={theme.colors.primary} />
+              </Pressable>
+            </View>
           }
         />
 

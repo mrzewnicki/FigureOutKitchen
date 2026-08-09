@@ -1,6 +1,9 @@
 import React from 'react';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 
+import {AiRecipeModifyScreen} from '@/features/ai/screens/AiRecipeModifyScreen';
+import {AiRecipeSuggestScreen} from '@/features/ai/screens/AiRecipeSuggestScreen';
+import {AiSubstituteScreen} from '@/features/ai/screens/AiSubstituteScreen';
 import {ProductFormScreen} from '@/features/products/screens/ProductFormScreen';
 import {FindRecipeScreen} from '@/features/recipes/screens/FindRecipeScreen';
 import {RecipeDetailScreen} from '@/features/recipes/screens/RecipeDetailScreen';
@@ -30,6 +33,15 @@ export function RecipesStack() {
         name={Routes.shoppingFromRecipes}
         component={ShoppingFromRecipesScreen}
       />
+      <Stack.Screen
+        name={Routes.aiRecipeSuggest}
+        component={AiRecipeSuggestScreen}
+      />
+      <Stack.Screen
+        name={Routes.aiRecipeModify}
+        component={AiRecipeModifyScreen}
+      />
+      <Stack.Screen name={Routes.aiSubstitute} component={AiSubstituteScreen} />
     </Stack.Navigator>
   );
 }

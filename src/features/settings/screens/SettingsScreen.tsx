@@ -4,6 +4,7 @@ import {useNavigation} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {useTranslation} from 'react-i18next';
 
+import {Routes} from '@/app/navigation/routes';
 import type {AppStackParamList} from '@/app/navigation/types';
 import {isValidIsoDate} from '@/domain/date/isoDate';
 import {balanceRulesWarnings, MACRO_KEYS} from '@/domain/nutrition/balance';
@@ -370,6 +371,12 @@ export function SettingsScreen() {
           label={t('common.action.save')}
           onPress={() => void submit()}
           loading={isSaving}
+        />
+
+        <Button
+          label={t('settings.dataSources.open')}
+          variant="secondary"
+          onPress={() => navigation.navigate(Routes.dataSources)}
         />
       </View>
     </Screen>

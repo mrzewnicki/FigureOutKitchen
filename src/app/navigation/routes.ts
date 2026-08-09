@@ -9,6 +9,9 @@ export const Routes = {
   pantryAddItem: 'Pantry.AddItem',
   pantryProduct: 'Pantry.Product',
   pantryEditItem: 'Pantry.EditItem',
+  pantryScanner: 'Pantry.Scanner',
+  pantryBarcodeManual: 'Pantry.BarcodeManual',
+  pantryScanResult: 'Pantry.ScanResult',
 
   recipesTab: 'RecipesTab',
   recipeList: 'Recipes.List',
@@ -38,7 +41,12 @@ export const Routes = {
   equipmentForm: 'Equipment.Form',
 
   settings: 'Settings.Home',
+  dataSources: 'Settings.DataSources',
   calculators: 'Calculators.Home',
+
+  aiSubstitute: 'Ai.Substitute',
+  aiRecipeSuggest: 'Ai.RecipeSuggest',
+  aiRecipeModify: 'Ai.RecipeModify',
 } as const;
 
 export type RouteName = (typeof Routes)[keyof typeof Routes];

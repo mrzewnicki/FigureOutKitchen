@@ -74,7 +74,8 @@
     "list": {
       "title": "Lodówka",
       "action": {
-        "addItem": "Dodaj produkt do lodówki"
+        "addItem": "Dodaj produkt do lodówki",
+        "scan": "Skanuj kod kreskowy"
       },
       "search": {
         "label": "Szukaj",
@@ -270,6 +271,10 @@
       "brand": {
         "label": "Marka"
       },
+      "barcodes": {
+        "label": "Kody kreskowe",
+        "helper": "EAN‑8/13, rozdziel przecinkami. Jeden produkt może mieć wiele kodów."
+      },
       "aliases": {
         "label": "Inne nazwy",
         "helper": "Rozdziel przecinkami. Pomagają w wyszukiwaniu."
@@ -411,7 +416,8 @@
       "title": "Przepisy",
       "action": {
         "add": "Dodaj przepis",
-        "find": "Znajdź przepis"
+        "find": "Znajdź przepis",
+        "aiSuggest": "Zaproponuj przepisy z tego, co mam"
       },
       "search": {
         "label": "Szukaj",
@@ -456,8 +462,11 @@
       "action": {
         "edit": "Edytuj",
         "delete": "Usuń przepis",
-        "addToShopping": "Dopisz braki do listy zakupów"
+        "addToShopping": "Dopisz braki do listy zakupów",
+        "aiSubstitute": "Szukaj zamiennika z AI",
+        "aiModify": "Zmodyfikuj przepis z AI"
       },
+      "missingIngredient": "Brakujący składnik",
       "deleteHint": "Usunięcie jest nieodwracalne. Przepisy, które używają tego jako bazy, przestaną się rozwijać.",
       "error": {
         "save": "Nie udało się zapisać zmiany."
@@ -824,13 +833,16 @@
       "checkedCount": "Odznaczone: {{checked}} z {{total}}",
       "freeTextHint": "Pozycja tekstowa nie wejdzie do spiżarni — przy zamykaniu listy trzeba wskazać produkt.",
       "staleBanner": "Plan posiłków zmienił się po wygenerowaniu tej listy.",
+      "substitution": "Zamiennik: {{name}}",
       "action": {
         "addItem": "Dodaj pozycję",
         "finish": "Zakończ zakupy",
         "delete": "Usuń listę",
         "uncheckAll": "Odznacz wszystko",
         "removeItem": "Usuń pozycję",
-        "regenerate": "Odśwież z planu"
+        "regenerate": "Odśwież z planu",
+        "aiSubstitute": "Szukaj zamiennika z AI",
+        "aiSubstituteShort": "AI"
       },
       "addItem": {
         "title": "Dodaj pozycję",
@@ -1019,6 +1031,83 @@
       "number": "Wartości liczbowe muszą być poprawne i nieujemne.",
       "birthDate": "Data musi mieć format RRRR-MM-DD.",
       "slotName": "Każdy posiłek z własną nazwą musi mieć tę nazwę wypełnioną."
+    },
+    "dataSources": {
+      "title": "Źródła danych",
+      "open": "Źródła danych żywieniowych",
+      "intro": "Wartości odżywcze pochodzą z poniższych źródeł albo z danych, które wpiszesz samodzielnie. Aplikacja ich nie wymyśla.",
+      "off": {
+        "title": "Open Food Facts",
+        "body": "Baza produktów markowych z kodami kreskowymi. Używamy jej przy skanowaniu EAN.",
+        "license": "Dane: Open Food Facts — licencja ODbL. Zdjęcia mogą być objęte CC‑BY‑SA.",
+        "link": "Otwórz Open Food Facts"
+      },
+      "usda": {
+        "title": "USDA FoodData Central",
+        "body": "Amerykańska baza produktów generycznych (surowce), gdy brak danych lokalnych.",
+        "license": "Dane w domenie publicznej (US Government Work).",
+        "link": "Otwórz FoodData Central"
+      },
+      "pzh": {
+        "title": "PZH — tabele wartości odżywczej",
+        "body": "Polskie dane referencyjne. Integracja wymaga licencji — na razie niedostępne w aplikacji."
+      },
+      "efsa": {
+        "title": "EFSA",
+        "body": "Europejskie uzupełnienie. Niski priorytet — poza zakresem bieżącego etapu."
+      }
+    }
+  },
+
+  "scanner": {
+    "manual": {
+      "title": "Wpisz kod",
+      "hint": "Gdy kod jest nieczytelny, wpisz EAN‑8 lub EAN‑13 ręcznie.",
+      "field": "Kod kreskowy",
+      "placeholder": "np. 5901234123457",
+      "action": {
+        "lookup": "Szukaj produktu"
+      }
+    },
+    "camera": {
+      "title": "Skaner",
+      "hint": "Skieruj ramkę na kod EAN‑8 lub EAN‑13.",
+      "permissionDenied": "Bez dostępu do aparatu nie zeskanujesz kodu. Możesz wpisać go ręcznie.",
+      "action": {
+        "grantPermission": "Udziel dostępu do aparatu",
+        "manual": "Wpisz kod ręcznie"
+      }
+    },
+    "result": {
+      "title": "Rozpoznany produkt",
+      "unknownTitle": "Nieznany produkt",
+      "barcode": "Kod: {{code}}",
+      "stale": "Brak danych wyniku — zeskanuj ponownie.",
+      "verifyNutrition": "Dane z sieci mogą być niepełne — sprawdź wartości odżywcze przed zapisem.",
+      "linked": "Kod dopisany do produktu.",
+      "source": {
+        "catalog": "Źródło: Twój katalog",
+        "foodCache": "Źródło: pamięć podręczna",
+        "off": "Źródło: Open Food Facts",
+        "usda": "Źródło: USDA",
+        "none": "Nie znaleziono w żadnym źródle"
+      },
+      "action": {
+        "addToPantry": "Dodaj do spiżarni",
+        "linkExisting": "Dopisz kod do istniejącego produktu",
+        "createManual": "Utwórz produkt ręcznie",
+        "scanNext": "Skanuj kolejny"
+      }
+    },
+    "error": {
+      "invalidBarcode": "Niepoprawny kod EAN‑8/13.",
+      "invalid_barcode": "Niepoprawny kod EAN‑8/13.",
+      "not_found": "Nie znaleziono produktu.",
+      "network": "Błąd sieci przy pobieraniu danych.",
+      "timeout": "Przekroczono czas oczekiwania na źródło danych.",
+      "unauthorized": "Brak dostępu do źródła danych.",
+      "parse": "Nie udało się odczytać odpowiedzi źródła.",
+      "saveProduct": "Nie udało się zapisać produktu."
     }
   },
 
@@ -1080,6 +1169,62 @@
         "calculatorsDescription": "Kalorie i makro produktu, przepisu i posiłku",
         "settings": "Ustawienia",
         "settingsDescription": "Profil i reguły zbilansowanego posiłku"
+      }
+    }
+  },
+
+  "ai": {
+    "proposalLabel": "Propozycja AI",
+    "action": {
+      "cancel": "Anuluj"
+    },
+    "error": {
+      "network": "Brak połączenia z internetem. Spróbuj ponownie.",
+      "timeout": "Przekroczono czas oczekiwania na odpowiedź AI.",
+      "unauthorized": "Brak autoryzacji do usługi AI.",
+      "rate_limit": "Zbyt wiele zapytań do AI. Spróbuj za chwilę.",
+      "invalid_response": "Nie udało się przygotować propozycji.",
+      "daily_limit": "Osiągnięto dzienny limit zapytań AI.",
+      "not_configured": "Usługa AI nie jest skonfigurowana.",
+      "generic": "Coś poszło nie tak przy zapytaniu AI."
+    },
+    "limitReached": "Dzienny limit: {{count}} zapytań. Spróbuj jutro.",
+    "substitute": {
+      "title": "Zamiennik AI",
+      "hint": "Szukamy zamiennika dla: {{name}}.",
+      "ratio": "Proporcja: {{ratio}}",
+      "inPantry": "Masz to w spiżarni",
+      "accepted": "Zamiennik zapisany przy pozycji.",
+      "acceptedLocal": "Zamiennik wybrany.",
+      "saveError": "Nie udało się zapisać zamiennika.",
+      "action": {
+        "ask": "Szukaj zamiennika z AI",
+        "accept": "Wybierz ten zamiennik"
+      }
+    },
+    "recipeSuggest": {
+      "title": "Propozycje przepisów AI",
+      "hint": "AI zaproponuje pomysły na podstawie tego, co masz w spiżarni i kuchni.",
+      "vsFind": "To nie jest „Znajdź przepis” — tam szukamy wyłącznie wśród Twoich zapisanych przepisów.",
+      "time": "ok. {{minutes}} min",
+      "uses": "Wykorzystuje: {{list}}",
+      "missing": "Może zabraknąć: {{list}}",
+      "action": {
+        "ask": "Zaproponuj przepisy",
+        "save": "Zapisz przez kreator"
+      }
+    },
+    "recipeModify": {
+      "title": "Modyfikacja przepisu AI",
+      "hint": "Cel dla przepisu „{{name}}”. Aplikacja sama sprawdzi wynik po zmianach.",
+      "goalLabel": "Cel modyfikacji",
+      "goalPlaceholder": "np. mniej niż 500 kcal na porcję",
+      "currentKcal": "Teraz: ok. {{kcal}} kcal / porcja",
+      "actualKcal": "Po zmianach (wyliczenie aplikacji): {{kcal}} kcal / porcja",
+      "goalMet": "Cel osiągnięty według kalkulacji aplikacji.",
+      "goalMissed": "Cel nie został osiągnięty — poniżej faktyczny wynik aplikacji.",
+      "action": {
+        "ask": "Poproś AI o zmiany"
       }
     }
   },

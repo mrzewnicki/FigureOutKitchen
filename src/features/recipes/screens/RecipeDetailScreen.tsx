@@ -353,6 +353,38 @@ export function RecipeDetailScreen() {
           }
         />
 
+        {(match?.missing?.length ?? 0) > 0 ? (
+          <Button
+            label={t('recipes.detail.action.aiSubstitute')}
+            variant="secondary"
+            onPress={() => {
+              const first = match?.missing?.[0];
+              const ingredient = ingredients.find(
+                item => item.id === first?.ingredientId,
+              );
+              navigation.navigate(Routes.aiSubstitute, {
+                missingName:
+                  ingredient?.freeText ??
+                  (ingredient?.productId
+                    ? context.productById(ingredient.productId)?.name
+                    : undefined) ??
+                  t('recipes.detail.missingIngredient'),
+                amount: ingredient?.quantity.amount,
+                unit: ingredient?.quantity.unit,
+                recipeName: recipe.name,
+              });
+            }}
+          />
+        ) : null}
+
+        <Button
+          label={t('recipes.detail.action.aiModify')}
+          variant="secondary"
+          onPress={() =>
+            navigation.navigate(Routes.aiRecipeModify, {recipeId: recipe.id})
+          }
+        />
+
         <Button
           label={t('recipes.detail.action.edit')}
           onPress={() =>

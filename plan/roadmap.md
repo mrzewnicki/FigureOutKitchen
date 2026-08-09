@@ -32,7 +32,7 @@ zostawiamy razem, żeby zaprojektować sterowanie głosowe od razu z trybem.
 | # | Temat | Stan | Termin |
 |---|---|---|---|
 | D2 | Licencja bazy PZH | **blokada prawna** — trzeba wystąpić o umowę licencyjną i ją przeczytać | przed użyciem danych PZH |
-| D3 | Identyfikator modelu OpenAI („GPT‑5.6 Luna") | do weryfikacji w dokumentacji OpenAI | przed MVP 3 |
+| D3 | Identyfikator modelu OpenAI | **`gpt-4o-mini`** (nadpisanie przez `OPENAI_MODEL` / `appConfig.openAi.model`) | zamknięte |
 | D5 | Warunki Google Play dla ścieżki Internal Testing na koncie osobistym | do sprawdzenia w konsoli | przed pierwszą publikacją |
 | D7 | Projekt Firebase (`google-services.json`, SHA‑1/SHA‑256, reguły) | **zrobione** — projekt `mypantry-pl-app` (plan Blaze), appka Android, Firestore (`eur3`) + Storage (`europe-west1`) + reguły wdrożone przez CLI/API, logowanie Google włączone w konsoli, reguły przypięte do UID właściciela po pierwszym logowaniu. Zostaje kosmetyka: nazwa aplikacji na ekranie zgody OAuth (Google Cloud Console → OAuth consent screen), bo Google nie udostępnia publicznego API do zmiany tego pola dla projektów spoza organizacji Workspace | — |
 

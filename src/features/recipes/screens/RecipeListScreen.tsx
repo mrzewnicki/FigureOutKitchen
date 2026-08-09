@@ -153,6 +153,12 @@ export function RecipeListScreen() {
           variant="secondary"
           onPress={() => navigation.navigate(Routes.recipeFind)}
         />
+        <View style={{height: theme.spacing.sm}} />
+        <Button
+          label={t('recipes.list.action.aiSuggest')}
+          variant="secondary"
+          onPress={() => navigation.navigate(Routes.aiRecipeSuggest)}
+        />
 
         <View style={{height: theme.spacing.md}} />
 

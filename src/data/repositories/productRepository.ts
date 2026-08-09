@@ -3,10 +3,12 @@ import {
   collection,
   doc,
   getDoc,
+  getDocs,
   onSnapshot,
   orderBy,
   query,
   updateDoc,
+  where,
 } from '@react-native-firebase/firestore';
 
 import {Id, Product, ProductDraft} from '@/domain/types';
@@ -101,5 +103,22 @@ export async function getProduct(id: Id): Promise<Product | undefined> {
     return undefined;
   }
   const decoded = decodeProduct(snapshot.id, snapshot.data());
+  return decoded.ok ? decoded.value : undefined;
+}
+
+export async function findProductByBarcode(
+  barcode: string,
+): Promise<Product | undefined> {
+  const snapshot = await getDocs(
+    query(
+      collection(getDb(), collectionPath(requireUid(), 'products')),
+      where('barcodes', 'array-contains', barcode),
+    ),
+  );
+  const first = snapshot.docs[0];
+  if (!first) {
+    return undefined;
+  }
+  const decoded = decodeProduct(first.id, first.data());
   return decoded.ok ? decoded.value : undefined;
 }

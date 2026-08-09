@@ -392,8 +392,40 @@ export function ShoppingListDetailScreen() {
           {item.productId === undefined ? (
             <Badge label={t('recipes.detail.freeText')} tone="info" />
           ) : null}
+          {item.substitution?.suggestedName ? (
+            <Badge
+              label={t('shopping.detail.substitution', {
+                name: item.substitution.suggestedName,
+              })}
+              tone="info"
+            />
+          ) : null}
         </View>
       </Pressable>
+
+      {!item.isChecked ? (
+        <Pressable
+          onPress={() =>
+            navigation.navigate(Routes.aiSubstitute, {
+              missingName: labelOf(item),
+              amount: item.quantity.amount,
+              unit: item.quantity.unit,
+              shoppingListId: list.id,
+              shoppingItemId: item.id,
+            })
+          }
+          accessibilityRole="button"
+          accessibilityLabel={t('shopping.detail.action.aiSubstitute')}
+          style={{
+            minHeight: minTouchSize,
+            justifyContent: 'center',
+            paddingHorizontal: theme.spacing.xs,
+          }}>
+          <Text variant="caption" color="info">
+            {t('shopping.detail.action.aiSubstituteShort')}
+          </Text>
+        </Pressable>
+      ) : null}
 
       <Pressable
         onPress={() => openEditSheet(item)}

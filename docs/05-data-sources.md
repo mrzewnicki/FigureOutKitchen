@@ -86,13 +86,18 @@ Każde pobranie z sieci zapisuje wynik do `foodCache` i do produktu użytkownika
 src/services/food/
   openFoodFactsClient.ts
   usdaClient.ts
-  foodSourceResolver.ts    # implementuje priorytet powyżej
-  mappers/                 # OFF/USDA -> Product (czyste funkcje, testowalne)
+  foodSourceResolver.ts    # implementuje priorytet powyżej (testowalny)
+  lookupByBarcode.ts       # wiring runtime: store + Firestore foodCache
+  barcode.ts               # normalizacja / checksum EAN‑8/13
+  mappers/                 # OFF/USDA -> ProductDraft (czyste funkcje, testowalne)
+  fixtures/                # przykładowe odpowiedzi OFF do testów
 ```
 
-`foodSourceResolver` jest jedynym punktem, z którego korzystają ekrany.
-Zwraca `ResolvedProduct` z informacją, które źródło odpowiedziało i jaka jest
-pewność danych.
+`foodSourceResolver` / `lookupProductByBarcode` są jedynymi punktami, z których
+korzystają ekrany. Zwracają `ResolvedFoodProduct` z informacją, które źródło
+odpowiedziało. Trafienia sieciowe zapisujemy w kolekcji `foodCache/{provider}_{externalId}`.
+
+Ekran atrybucji: `Settings.DataSources` (`settings.dataSources.*`).
 
 ## Obsługa braków i konfliktów
 

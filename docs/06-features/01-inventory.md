@@ -70,19 +70,22 @@ Historia jest podstawą przyszłych statystyk zużycia — nie kasujemy jej.
 
 ## Skanowanie kodów kreskowych (MVP 3)
 
+Trasy: `Pantry.Scanner`, `Pantry.BarcodeManual`, `Pantry.ScanResult`.
+Resolver: `src/services/food/foodSourceResolver.ts` / `lookupByBarcode.ts`.
+
 ```
-1. Kamera (react-native-vision-camera) + ML Kit barcode (EAN-8/EAN-13)
-2. Odczyt kodu → szukaj w products.barcodes (lokalnie)
-   TRAFIENIE → od razu ekran ilości
-   BRAK      → foodCache → Open Food Facts
-               TRAFIENIE → podgląd danych, użytkownik potwierdza utworzenie produktu
-               BRAK      → ręczne utworzenie produktu z zapamiętanym kodem
-3. Każdy nowy kod dopisujemy do product.barcodes
+1. Kamera (react-native-vision-camera 4.x, wbudowany code scanner / ML Kit)
+   lub ręczne wpisanie EAN‑8/13 (`Pantry.BarcodeManual`)
+2. Odczyt kodu → katalog products.barcodes → foodCache → OFF → USDA (opcjonalnie)
+   TRAFIENIE → Pantry.ScanResult → szybkie dodanie ilości (`Pantry.AddItem`)
+   BRAK      → ręczne utworzenie produktu z zapamiętanym kodem (`Products.Form`)
+3. Każdy nowy kod dopisujemy do product.barcodes (także „dopisz do istniejącego”)
+4. Skanowanie seryjne: „Skanuj kolejny” wraca do skanera bez wychodzenia ze stosu
 ```
 
-Wymagania UX skanera: ramka celownicza, informacja zwrotna (wibracja + dźwięk)
-po odczycie, obsługa braku uprawnień do kamery, możliwość ręcznego wpisania cyfr
-kodu (kod bywa nieczytelny).
+Wymagania UX skanera: ramka celownicza, informacja zwrotna (podwójna wibracja)
+po odczycie, debounce ~1,8 s, obsługa braku uprawnień do kamery, możliwość
+ręcznego wpisania cyfr kodu (kod bywa nieczytelny).
 
 ## Znajdź przepis
 
