@@ -11,8 +11,12 @@ const exclusionList =
 const config = {
   // npm/patch-package tworzy tymczasowe katalogi `.pkg-XXXX` w node_modules
   // i je usuwa; FallbackWatcher na Windowsie wtedy pada z ENOENT.
+  // Gradle też kasuje android/build w zależkach natywnych — to samo.
   resolver: {
-    blockList: exclusionList([/node_modules[/\\]\..*/]),
+    blockList: exclusionList([
+      /node_modules[/\\]\..*/,
+      /node_modules[/\\].+[/\\]android[/\\]build[/\\].*/,
+    ]),
   },
 };
 
