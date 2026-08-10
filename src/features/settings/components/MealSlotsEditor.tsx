@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useState} from 'react';
 import {View} from 'react-native';
 import {useTranslation} from 'react-i18next';
 
@@ -7,6 +7,7 @@ import {
   CUSTOM_MEAL_SLOT_KEY,
   MAX_MEAL_SLOTS,
   MEAL_SLOT_PRESET_KEYS,
+  type MealSlotPresetKey,
   moveMealSlot,
   normalizeTimeOfDay,
   removeMealSlot,
@@ -14,7 +15,13 @@ import {
   shiftTimeOfDay,
 } from '@/domain/settings/mealSlots';
 import {MealSlotDefinition} from '@/domain/types';
-import {Button, Chip, Text, TextField} from '@/ui/components';
+import {
+  Button,
+  OptionPickerSheet,
+  SelectField,
+  Text,
+  TextField,
+} from '@/ui/components';
 import {useTheme} from '@/ui/theme';
 
 export interface MealSlotsEditorProps {
@@ -35,6 +42,13 @@ export function MealSlotsEditor({
 }: MealSlotsEditorProps) {
   const {t} = useTranslation();
   const theme = useTheme();
+  const [typePickerSlotIndex, setTypePickerSlotIndex] = useState<number | null>(
+    null,
+  );
+  const typePickerSlot =
+    typePickerSlotIndex === null
+      ? undefined
+      : slots.find(slot => slot.index === typePickerSlotIndex);
 
   const patch = (
     index: number,
@@ -139,21 +153,12 @@ export function MealSlotsEditor({
             {t('settings.slots.itemLabel', {number: position + 1})}
           </Text>
 
-          <View
-            style={{
-              flexDirection: 'row',
-              flexWrap: 'wrap',
-              gap: theme.spacing.sm,
-            }}>
-            {MEAL_SLOT_PRESET_KEYS.map(key => (
-              <Chip
-                key={key}
-                label={t(key)}
-                selected={slot.nameKey === key}
-                onPress={() => patch(slot.index, {nameKey: key})}
-              />
-            ))}
-          </View>
+          <SelectField
+            label={t('settings.slots.typeLabel')}
+            value={t(slot.nameKey as MealSlotPresetKey)}
+            placeholder={t('common.field.select')}
+            onPress={() => setTypePickerSlotIndex(slot.index)}
+          />
 
           {slot.nameKey === CUSTOM_MEAL_SLOT_KEY ? (
             <TextField
@@ -253,6 +258,23 @@ export function MealSlotsEditor({
         variant="secondary"
         disabled={slots.length >= MAX_MEAL_SLOTS}
         onPress={() => onChange(addMealSlot(slots))}
+      />
+
+      <OptionPickerSheet
+        visible={typePickerSlotIndex !== null}
+        title={t('settings.slots.typeLabel')}
+        selectedValue={typePickerSlot?.nameKey as MealSlotPresetKey | undefined}
+        options={MEAL_SLOT_PRESET_KEYS.map(key => ({
+          value: key,
+          label: t(key),
+        }))}
+        onSelect={value => {
+          if (typePickerSlotIndex !== null) {
+            patch(typePickerSlotIndex, {nameKey: value});
+          }
+          setTypePickerSlotIndex(null);
+        }}
+        onClose={() => setTypePickerSlotIndex(null)}
       />
     </View>
   );

@@ -28,6 +28,7 @@ describe('decodeUserSettings', () => {
     expect(result.value.weightKg).toBe(80);
     expect(result.value.balanceRules).toEqual(DEFAULT_BALANCE_RULES);
     expect(result.value.shoppingGrouping).toBe('by_category');
+    expect(result.value.controlsSide).toBe('right');
   });
 
   it('czyta zapisane reguły zamiast domyślnych', () => {
@@ -61,6 +62,7 @@ describe('encodeUserSettingsDraft', () => {
       balanceRules: DEFAULT_BALANCE_RULES,
       mealSlots: [],
       shoppingGrouping: 'by_category',
+      controlsSide: 'right',
       voiceAssistantEnabled: false,
       ttsEnabled: false,
       ttsRate: 1,

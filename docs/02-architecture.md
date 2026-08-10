@@ -21,7 +21,7 @@
 | Daty | `date-fns` z locale `pl` | — |
 | Pliki użytkownika | `@react-native-firebase/storage` + `react-native-image-picker` | Zdjęcia przepisów. Selektor systemowy skaluje i kompresuje obraz przed uploadem, więc nie dokładamy osobnej biblioteki do obróbki grafiki. |
 | Kamera / kody kreskowe | `react-native-vision-camera` 4.x (wbudowany code scanner / ML Kit) | Skanowanie EAN-8/13 offline. `VisionCamera_enableCodeScanner=true` w `android/gradle.properties`. |
-| STT | `@react-native-voice/voice` | Rozpoznawanie mowy przez silnik systemowy Androida (offline dla pl-PL zależnie od urządzenia). |
+| STT | `@react-native-voice/voice` → `yet-another-react-native-voice@4` (alias npm) | Rozpoznawanie mowy przez silnik systemowy Androida. Alias dostarcza TurboModule pod New Architecture (oryginał 3.2.4 jest zarchiwizowany i pada na `NativeModules.Voice === null`). Patch w `patches/@react-native-voice+voice+4.0.0.patch`: bezpieczny lookup `TurboModuleRegistry.get('Voice')` i brak `NativeEventEmitter` na Proxy (inaczej crash przy imporcie, gdy moduł jeszcze niegotowy / brak `__turboModuleProxy`). |
 | TTS | `react-native-tts` | Czytanie kroków i opisów. |
 | Keep-awake | `@sayem314/react-native-keep-awake` | Blokada wygaszania w trybie gotowania. |
 | Powiadomienia lokalne | `@notifee/react-native` | Minutnik kroków gotowania. |

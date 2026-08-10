@@ -1,6 +1,7 @@
 import React from 'react';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 
+import {AddInventoryItemScreen} from '@/features/pantry/screens/AddInventoryItemScreen';
 import {AiRecipeModifyScreen} from '@/features/ai/screens/AiRecipeModifyScreen';
 import {AiRecipeSuggestScreen} from '@/features/ai/screens/AiRecipeSuggestScreen';
 import {AiSubstituteScreen} from '@/features/ai/screens/AiSubstituteScreen';
@@ -10,6 +11,9 @@ import {EquipmentListScreen} from '@/features/equipment/screens/EquipmentListScr
 import {MoreHomeScreen} from '@/features/more/screens/MoreHomeScreen';
 import {ProductFormScreen} from '@/features/products/screens/ProductFormScreen';
 import {ProductListScreen} from '@/features/products/screens/ProductListScreen';
+import {BarcodeManualScreen} from '@/features/scanner/screens/BarcodeManualScreen';
+import {BarcodeScannerScreen} from '@/features/scanner/screens/BarcodeScannerScreen';
+import {ScanResultScreen} from '@/features/scanner/screens/ScanResultScreen';
 import {DataSourcesScreen} from '@/features/settings/screens/DataSourcesScreen';
 import {SettingsScreen} from '@/features/settings/screens/SettingsScreen';
 
@@ -24,6 +28,22 @@ export function MoreStack() {
       <Stack.Screen name={Routes.moreHome} component={MoreHomeScreen} />
       <Stack.Screen name={Routes.productList} component={ProductListScreen} />
       <Stack.Screen name={Routes.productForm} component={ProductFormScreen} />
+      <Stack.Screen
+        name={Routes.pantryScanner}
+        component={BarcodeScannerScreen}
+      />
+      <Stack.Screen
+        name={Routes.pantryBarcodeManual}
+        component={BarcodeManualScreen}
+      />
+      <Stack.Screen
+        name={Routes.pantryScanResult}
+        component={ScanResultScreen}
+      />
+      <Stack.Screen
+        name={Routes.pantryAddItem}
+        component={AddInventoryItemScreen}
+      />
       <Stack.Screen
         name={Routes.equipmentList}
         component={EquipmentListScreen}

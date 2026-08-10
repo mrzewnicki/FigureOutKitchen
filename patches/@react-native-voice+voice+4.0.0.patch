@@ -1,0 +1,176 @@
+diff --git a/node_modules/@react-native-voice/voice/android/src/main/AndroidManifestNew.xml b/node_modules/@react-native-voice/voice/android/src/main/AndroidManifestNew.xml
+new file mode 100644
+index 0000000..0bbc6c3
+--- /dev/null
++++ b/node_modules/@react-native-voice/voice/android/src/main/AndroidManifestNew.xml
+@@ -0,0 +1,7 @@
++<manifest xmlns:android="http://schemas.android.com/apk/res/android"
++    xmlns:tools="http://schemas.android.com/tools">
++
++    <uses-sdk tools:overrideLibrary="com.facebook.react" />
++    <uses-permission android:name="android.permission.RECORD_AUDIO" />
++    <uses-permission android:name="android.permission.INTERNET" />
++</manifest>
+diff --git a/node_modules/@react-native-voice/voice/dist/NativeVoiceAndroid.js b/node_modules/@react-native-voice/voice/dist/NativeVoiceAndroid.js
+index 5bdbe71..21e2496 100644
+--- a/node_modules/@react-native-voice/voice/dist/NativeVoiceAndroid.js
++++ b/node_modules/@react-native-voice/voice/dist/NativeVoiceAndroid.js
+@@ -1,2 +1,2 @@
+ import { TurboModuleRegistry } from 'react-native';
+-export default TurboModuleRegistry.getEnforcing('Voice');
++export default TurboModuleRegistry.get('Voice');
+diff --git a/node_modules/@react-native-voice/voice/dist/NativeVoiceIOS.js b/node_modules/@react-native-voice/voice/dist/NativeVoiceIOS.js
+index 5bdbe71..21e2496 100644
+--- a/node_modules/@react-native-voice/voice/dist/NativeVoiceIOS.js
++++ b/node_modules/@react-native-voice/voice/dist/NativeVoiceIOS.js
+@@ -1,2 +1,2 @@
+ import { TurboModuleRegistry } from 'react-native';
+-export default TurboModuleRegistry.getEnforcing('Voice');
++export default TurboModuleRegistry.get('Voice');
+diff --git a/node_modules/@react-native-voice/voice/dist/index.js b/node_modules/@react-native-voice/voice/dist/index.js
+index d173742..2ded6c5 100644
+--- a/node_modules/@react-native-voice/voice/dist/index.js
++++ b/node_modules/@react-native-voice/voice/dist/index.js
+@@ -1,16 +1,35 @@
+-import { NativeModules, NativeEventEmitter, Platform, } from 'react-native';
++import { NativeModules, NativeEventEmitter, Platform, TurboModuleRegistry, } from 'react-native';
+ import invariant from 'invariant';
+ import {} from './VoiceModuleTypes';
+ const LINKING_ERROR = `The package '@react-native-voice/voice' doesn't seem to be linked. Make sure: \n\n` +
+     Platform.select({ ios: "- You have run 'pod install'\n", default: '' }) +
+     '- You rebuilt the app after installing the package\n' +
+     '- You are not using Expo Go\n';
+-const isTurboModuleEnabled = global.__turboModuleProxy != null;
+-const VoiceNativeModule = isTurboModuleEnabled
+-    ? Platform.OS === 'android'
+-        ? require('./NativeVoiceAndroid').default
+-        : require('./NativeVoiceIOS').default
+-    : NativeModules.Voice;
++/** RN New Arch / bridgeless: nie polegaj wyłącznie na `global.__turboModuleProxy`. */
++function resolveVoiceNativeModule() {
++    try {
++        const turbo = TurboModuleRegistry.get('Voice');
++        if (turbo != null) {
++            return turbo;
++        }
++    }
++    catch (_a) {
++        // not registered
++    }
++    try {
++        if (Platform.OS === 'android') {
++            return require('./NativeVoiceAndroid').default ?? null;
++        }
++        if (Platform.OS === 'ios') {
++            return require('./NativeVoiceIOS').default ?? null;
++        }
++    }
++    catch (_b) {
++        // binding threw / missing
++    }
++    return NativeModules.Voice ?? null;
++}
++const VoiceNativeModule = resolveVoiceNativeModule();
+ const Voice = VoiceNativeModule
+     ? VoiceNativeModule
+     : new Proxy({}, {
+@@ -18,8 +37,8 @@ const Voice = VoiceNativeModule
+             throw new Error(LINKING_ERROR);
+         },
+     });
+-// NativeEventEmitter is only availabe on React Native platforms, so this conditional is used to avoid import conflicts in the browser/server
+-const voiceEmitter = Platform.OS !== 'web' ? new NativeEventEmitter(Voice) : null;
++// Nie twórz NativeEventEmitter z Proxy — w RN rzuca przy konstrukcji.
++const voiceEmitter = VoiceNativeModule != null && Platform.OS !== 'web' ? new NativeEventEmitter(VoiceNativeModule) : null;
+ class RCTVoice {
+     _loaded;
+     _listeners;
+diff --git a/node_modules/@react-native-voice/voice/src/NativeVoiceAndroid.ts b/node_modules/@react-native-voice/voice/src/NativeVoiceAndroid.ts
+index f2ac10e..8008847 100644
+--- a/node_modules/@react-native-voice/voice/src/NativeVoiceAndroid.ts
++++ b/node_modules/@react-native-voice/voice/src/NativeVoiceAndroid.ts
+@@ -25,4 +25,4 @@ export interface Spec extends TurboModule {
+   removeListeners: (count: number) => void;
+ }
+ 
+-export default TurboModuleRegistry.getEnforcing<Spec>('Voice');
++export default TurboModuleRegistry.get<Spec>('Voice');
+diff --git a/node_modules/@react-native-voice/voice/src/NativeVoiceIOS.ts b/node_modules/@react-native-voice/voice/src/NativeVoiceIOS.ts
+index 50b37a3..0cf2a3c 100644
+--- a/node_modules/@react-native-voice/voice/src/NativeVoiceIOS.ts
++++ b/node_modules/@react-native-voice/voice/src/NativeVoiceIOS.ts
+@@ -21,4 +21,4 @@ export interface Spec extends TurboModule {
+   destroyTranscription: (callback: (error: string) => void) => void;
+ }
+ 
+-export default TurboModuleRegistry.getEnforcing<Spec>('Voice');
++export default TurboModuleRegistry.get<Spec>('Voice');
+diff --git a/node_modules/@react-native-voice/voice/src/index.ts b/node_modules/@react-native-voice/voice/src/index.ts
+index 57a859d..1e6ebc9 100644
+--- a/node_modules/@react-native-voice/voice/src/index.ts
++++ b/node_modules/@react-native-voice/voice/src/index.ts
+@@ -2,6 +2,7 @@ import {
+   NativeModules,
+   NativeEventEmitter,
+   Platform,
++  TurboModuleRegistry,
+   type EventSubscription,
+ } from 'react-native';
+ import invariant from 'invariant';
+@@ -26,13 +27,35 @@ const LINKING_ERROR =
+   '- You rebuilt the app after installing the package\n' +
+   '- You are not using Expo Go\n';
+ 
+-const isTurboModuleEnabled = global.__turboModuleProxy != null;
++/**
++ * RN New Architecture / bridgeless nie zawsze ustawia `global.__turboModuleProxy`,
++ * a `NativeModules.Voice` bywa null. Zawsze próbujemy TurboModuleRegistry.
++ */
++function resolveVoiceNativeModule(): any {
++  try {
++    const turbo = TurboModuleRegistry.get('Voice');
++    if (turbo != null) {
++      return turbo;
++    }
++  } catch {
++    // not registered
++  }
+ 
+-const VoiceNativeModule = isTurboModuleEnabled
+-  ? Platform.OS === 'android'
+-    ? require('./NativeVoiceAndroid').default
+-    : require('./NativeVoiceIOS').default
+-  : NativeModules.Voice;
++  try {
++    if (Platform.OS === 'android') {
++      return require('./NativeVoiceAndroid').default ?? null;
++    }
++    if (Platform.OS === 'ios') {
++      return require('./NativeVoiceIOS').default ?? null;
++    }
++  } catch {
++    // binding threw / missing
++  }
++
++  return NativeModules.Voice ?? null;
++}
++
++const VoiceNativeModule = resolveVoiceNativeModule();
+ 
+ const Voice = VoiceNativeModule
+   ? VoiceNativeModule
+@@ -45,9 +68,12 @@ const Voice = VoiceNativeModule
+       },
+     );
+ 
+-// NativeEventEmitter is only availabe on React Native platforms, so this conditional is used to avoid import conflicts in the browser/server
++// Nie twórz NativeEventEmitter z Proxy — w RN rzuca przy konstrukcji.
+ const voiceEmitter =
+-  Platform.OS !== 'web' ? new NativeEventEmitter(Voice) : null;
++  VoiceNativeModule != null && Platform.OS !== 'web'
++    ? new NativeEventEmitter(VoiceNativeModule)
++    : null;
++
+ type SpeechEvent = keyof SpeechEvents;
+ type TranscriptionEvent = keyof TranscriptionEvents;
+ 

@@ -49,7 +49,7 @@ ale nie zwalnia z reguł bezpieczeństwa w Firestore.
 
 ```
 Katalog produktów ──► Lodówka (stan) ──┐
-                                       ├──► Znajdź przepis ──► Gotowanie
+                                       ├──► Poskładaj z lodówki ──► Gotowanie
 Przepisy ──────────────────────────────┤
                                        └──► Kalendarz (plan) ──► Prognoza zużycia
                                                                       │

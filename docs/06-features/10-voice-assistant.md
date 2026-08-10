@@ -8,7 +8,7 @@ mowy (STT) i czytanie treści (TTS). Kluczowe w kuchni, gdzie ręce są zajęte.
 ## Architektura
 
 ```
-Mikrofon → STT (@react-native-voice/voice, pl-PL)
+Mikrofon → STT (@react-native-voice/voice → yet-another-react-native-voice, pl-PL)
          → normalizacja tekstu (04-domain-algorithms.md §11)
          → parser deterministyczny (src/domain/voice/)
               rozpoznano  → wykonanie intencji
@@ -27,7 +27,7 @@ type VoiceIntent =
   | 'ADD_PRODUCT'        // „Dodaj mleko 2 litry”
   | 'REMOVE_PRODUCT'     // „Usuń mleko 1 opakowanie”, „Zużyłem masło”
   | 'CHECK_STOCK'        // „Ile mam mąki”
-  | 'FIND_RECIPE'        // „Znajdź przepis”, „Co mogę ugotować”
+  | 'FIND_RECIPE'        // „Poskładaj z lodówki”, „Co mogę ugotować”
   | 'FIND_SUBSTITUTE'    // „Zamiennik śmietany”
   | 'ADD_TO_SHOPPING'    // „Dodaj mleko do listy zakupów”
   | 'REMOVE_FROM_SHOPPING'
@@ -124,7 +124,8 @@ prędkości w ustawieniach, brak czytania, gdy `ttsEnabled = false`.
 ## Sterowanie nasłuchem
 
 - Przycisk mikrofonu obecny na ekranach obsługujących komendy; ukryty, gdy
-  `voiceAssistantEnabled = false`.
+  `voiceAssistantEnabled = false`. Umieszczony w `SideActionRail`
+  (lewa/prawa wg `controlsSide`), nad paskiem zakładek.
 - Tryb domyślny: push‑to‑talk (naciśnij i mów).
 - W trybie gotowania opcjonalny nasłuch ciągły z wyraźnym wskaźnikiem
   aktywnego mikrofonu.
@@ -136,6 +137,8 @@ prędkości w ustawieniach, brak czytania, gdy `ttsEnabled = false`.
 Każda komenda daje potrójną odpowiedź: wizualną (transkrypcja + wynik),
 dźwiękową (krótki sygnał) i głosową (TTS, jeśli włączony). Nierozpoznana
 komenda: „Nie zrozumiałam. Powiedz na przykład: dodaj mleko dwa litry."
+Komunikat przy mikrofonie znika po kilku sekundach albo po tapnięciu w dymek;
+stany dopytania/potwierdzenia trwają dłużej, ale też da się je zamknąć.
 
 ## Stany brzegowe
 

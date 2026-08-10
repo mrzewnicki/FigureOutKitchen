@@ -39,6 +39,20 @@ export {SelectField} from './SelectField';
 export type {SelectFieldProps} from './SelectField';
 export {Sheet} from './Sheet';
 export type {SheetProps} from './Sheet';
+export {
+  SideActionRail,
+  CenteredActions,
+  BOTTOM_TAB_BAR_CONTENT_HEIGHT,
+  SIDE_RAIL_BUTTON_GUTTER,
+  SIDE_RAIL_EDGE_INSET,
+  useSideActionRailInsets,
+  useClearSideRails,
+} from './SideActionRail';
+export type {
+  SideActionRailProps,
+  SideActionRailInsets,
+  CenteredActionsProps,
+} from './SideActionRail';
 export {Skeleton, SkeletonList} from './Skeleton';
 export type {SkeletonListProps, SkeletonProps} from './Skeleton';
 export {Text} from './Text';

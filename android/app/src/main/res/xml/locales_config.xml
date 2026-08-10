@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Jedyny język UI (docs/09). Wymusza polskie etykiety w natywnych dialogach
+     (np. DatePicker) niezależnie od języka systemu. -->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="pl" />
+</locale-config>

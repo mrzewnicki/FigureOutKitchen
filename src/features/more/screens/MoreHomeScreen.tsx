@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useState} from 'react';
 import {View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
@@ -15,7 +15,7 @@ import {Routes} from '@/app/navigation/routes';
 import type {AppStackParamList} from '@/app/navigation/types';
 import {useAuthStore} from '@/features/auth/store/useAuthStore';
 import {usePinGateStore} from '@/features/auth/store/usePinGateStore';
-import {AppBar, Button, ListItem, Screen} from '@/ui/components';
+import {AppBar, Button, ConfirmDialog, ListItem, Screen} from '@/ui/components';
 import {useTheme} from '@/ui/theme';
 
 type Navigation = NativeStackNavigationProp<AppStackParamList>;
@@ -26,9 +26,22 @@ export function MoreHomeScreen() {
   const navigation = useNavigation<Navigation>();
   const signOut = useAuthStore(state => state.signOut);
   const lock = usePinGateStore(state => state.lock);
+  const [confirmSignOut, setConfirmSignOut] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
 
   const iconColor = theme.colors.primary;
   const chevronColor = theme.colors.textSecondary;
+
+  const onConfirmSignOut = async () => {
+    setSigningOut(true);
+    try {
+      await signOut();
+      await lock();
+    } finally {
+      setSigningOut(false);
+      setConfirmSignOut(false);
+    }
+  };
 
   return (
     <Screen padded={false}>
@@ -79,13 +92,27 @@ export function MoreHomeScreen() {
           <Button
             label={t('auth.login.action.signOut')}
             variant="secondary"
-            onPress={() => {
-              void signOut();
-              void lock();
-            }}
+            onPress={() => setConfirmSignOut(true)}
           />
         </View>
       </View>
+
+      <ConfirmDialog
+        visible={confirmSignOut}
+        title={t('auth.login.confirmSignOut.title')}
+        message={t('auth.login.confirmSignOut.message')}
+        confirmLabel={t('auth.login.action.signOut')}
+        cancelLabel={t('common.action.cancel')}
+        loading={signingOut}
+        onCancel={() => {
+          if (!signingOut) {
+            setConfirmSignOut(false);
+          }
+        }}
+        onConfirm={() => {
+          void onConfirmSignOut();
+        }}
+      />
     </Screen>
   );
 }

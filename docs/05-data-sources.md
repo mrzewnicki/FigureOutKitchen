@@ -26,12 +26,15 @@ Każde pobranie z sieci zapisuje wynik do `foodCache` i do produktu użytkownika
 - **Licencja:** dane pod ODbL, zdjęcia pod CC‑BY‑SA. Wymaga podania atrybucji
   w aplikacji (ekran „O aplikacji" / „Źródła danych").
 - **Wymagania techniczne:** własny, opisowy `User-Agent`
-  (`FigureOutKitchen/{version} (kontakt)`), rozsądny rate limiting, obsługa braku produktu
-  (`status: 0`).
+  (`FigureOutKitchen/{version} (kontakt)`) oraz `X-User-Agent` (Android/RN
+  często nadpisuje `User-Agent`), rozsądny rate limiting, obsługa braku produktu
+  (`status: 0` **oraz** HTTP 404 z ciałem JSON — OFF v2). Odpowiedź ograniczamy
+  parametrem `fields`, żeby uniknąć ogromnych payloadów na komórce.
 - **Jakość:** dane są crowdsourcowane. Mapujemy tylko pola z sekcji `nutriments`
   w przeliczeniu na 100 g/ml; przy niekompletnych danych ustawiamy
   `source.confidence = 'medium' | 'low'` i pokazujemy użytkownikowi prośbę
-  o weryfikację.
+  o weryfikację. Brak `product_name` **nie** blokuje skanu — używamy marki,
+  skróconej nazwy albo samego kodu EAN jako nazwy roboczej.
 - **Mapowanie pól:**
 
 | OFF | `Product` / `NutritionFacts` |

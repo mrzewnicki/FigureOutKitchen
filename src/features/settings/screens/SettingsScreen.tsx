@@ -14,6 +14,7 @@ import {
   ACTIVITY_LEVELS,
   ActivityLevel,
   BalanceRules,
+  ControlsSide,
   MealSlotDefinition,
   Sex,
   ShoppingGrouping,
@@ -82,6 +83,9 @@ export function SettingsScreen() {
   const [grouping, setGrouping] = useState<ShoppingGrouping>(
     settings.shoppingGrouping,
   );
+  const [controlsSide, setControlsSide] = useState<ControlsSide>(
+    settings.controlsSide,
+  );
   const [mealSlots, setMealSlots] = useState<MealSlotDefinition[]>(() =>
     reindexMealSlots(settings.mealSlots),
   );
@@ -125,6 +129,7 @@ export function SettingsScreen() {
     setActivity(settings.activityLevel);
     setDailyKcal(numberToInput(settings.balanceRules.dailyKcalTarget));
     setGrouping(settings.shoppingGrouping);
+    setControlsSide(settings.controlsSide);
     setMealSlots(reindexMealSlots(settings.mealSlots));
     setMacros({
       protein: rangeToInput(settings.balanceRules.protein),
@@ -216,6 +221,7 @@ export function SettingsScreen() {
       balanceRules: rules,
       mealSlots: slots,
       shoppingGrouping: grouping,
+      controlsSide,
       voiceAssistantEnabled,
       ttsEnabled,
       ttsRate,
@@ -317,6 +323,27 @@ export function SettingsScreen() {
                   }
                 />
               ))}
+            </View>
+          </View>
+
+          <View style={{gap: theme.spacing.sm}}>
+            <Text variant="caption" color="textSecondary">
+              {t('settings.controlsSide.label')}
+            </Text>
+            <Text variant="caption" color="textSecondary">
+              {t('settings.controlsSide.hint')}
+            </Text>
+            <View style={{flexDirection: 'row', gap: theme.spacing.sm}}>
+              <Chip
+                label={t('settings.controlsSide.left')}
+                selected={controlsSide === 'left'}
+                onPress={() => setControlsSide('left')}
+              />
+              <Chip
+                label={t('settings.controlsSide.right')}
+                selected={controlsSide === 'right'}
+                onPress={() => setControlsSide('right')}
+              />
             </View>
           </View>
         </ExpandableSection>

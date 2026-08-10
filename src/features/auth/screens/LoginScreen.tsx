@@ -1,11 +1,13 @@
 import React, {useCallback, useState} from 'react';
-import {View} from 'react-native';
+import {Image, View} from 'react-native';
 import {useTranslation} from 'react-i18next';
 
 import {Button, Screen, Text} from '@/ui/components';
 import {useTheme} from '@/ui/theme';
 
 import {useAuthStore} from '../store/useAuthStore';
+
+const appIcon = require('../../../assets/branding/app-icon.png');
 
 export function LoginScreen() {
   const {t} = useTranslation();
@@ -24,6 +26,16 @@ export function LoginScreen() {
   return (
     <Screen scrollable>
       <View style={{flex: 1, justifyContent: 'center', gap: theme.spacing.lg}}>
+        <Image
+          source={appIcon}
+          accessibilityLabel={t('auth.login.logoLabel')}
+          style={{
+            width: 112,
+            height: 112,
+            borderRadius: theme.radius.lg,
+            alignSelf: 'center',
+          }}
+        />
         <Text variant="display">{t('auth.login.title')}</Text>
         <Text variant="body" color="textSecondary">
           {t('auth.login.description')}

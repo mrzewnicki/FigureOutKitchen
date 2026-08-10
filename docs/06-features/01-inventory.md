@@ -7,7 +7,7 @@ produkty z zamrażarki i szafki.
 ## Cel
 
 Utrzymać wiarygodny obraz tego, co użytkownik faktycznie posiada. Ten stan jest
-wejściem dla: „Znajdź przepis", kalendarza, prognozy zużycia i listy zakupów.
+wejściem dla: „Poskładaj z lodówki", kalendarza, prognozy zużycia i listy zakupów.
 
 ## Modele
 
@@ -65,17 +65,18 @@ Historia jest podstawą przyszłych statystyk zużycia — nie kasujemy jej.
 - `expiryDate` jest opcjonalne.
 - Pozycje z terminem ≤ 3 dni: oznaczenie `warning`; po terminie: `danger`.
 - Sekcja „Kończy się termin" na górze listy, jeśli coś kwalifikuje.
-- Bliskość terminu podbija ranking przepisu w „Znajdź przepis"
+- Bliskość terminu podbija ranking przepisu w „Poskładaj z lodówki"
   (`expiryUrgency` w §6 algorytmów).
 
 ## Skanowanie kodów kreskowych (MVP 3)
 
-Trasy: `Pantry.Scanner`, `Pantry.BarcodeManual`, `Pantry.ScanResult`.
+Trasy: `Pantry.Scanner`, `Pantry.BarcodeManual` (legacy), `Pantry.ScanResult`
+(także w stacku Więcej — wejście z katalogu produktów).
 Resolver: `src/services/food/foodSourceResolver.ts` / `lookupByBarcode.ts`.
 
 ```
 1. Kamera (react-native-vision-camera 4.x, wbudowany code scanner / ML Kit)
-   lub ręczne wpisanie EAN‑8/13 (`Pantry.BarcodeManual`)
+   + pole EAN na tym samym ekranie (skan wypełnia pole; ręczne wpisanie też)
 2. Odczyt kodu → katalog products.barcodes → foodCache → OFF → USDA (opcjonalnie)
    TRAFIENIE → Pantry.ScanResult → szybkie dodanie ilości (`Pantry.AddItem`)
    BRAK / ręczna edycja → `Products.Form` z automatycznie uzupełnionymi
@@ -83,13 +84,14 @@ Resolver: `src/services/food/foodSourceResolver.ts` / `lookupByBarcode.ts`.
    alergeny, skład, kod). Użytkownik może poprawić przed zapisem.
 3. Każdy nowy kod dopisujemy do product.barcodes (także „dopisz do istniejącego”)
 4. Skanowanie seryjne: „Skanuj kolejny” wraca do skanera bez wychodzenia ze stosu
+5. Wejścia: Lodówka (szyna) oraz Katalog produktów (szyna)
 ```
 
 Wymagania UX skanera: ramka celownicza, informacja zwrotna (podwójna wibracja)
-po odczycie, debounce ~1,8 s, obsługa braku uprawnień do kamery, możliwość
-ręcznego wpisania cyfr kodu (kod bywa nieczytelny).
+po odczycie, debounce ~1,8 s, obsługa braku uprawnień do kamery, pole kodu
+zawsze widoczne (focus w polu wstrzymuje skanowanie kamery).
 
-## Znajdź przepis
+## Poskładaj z lodówki
 
 Wejście z ekranu spiżarni. Algorytm: `04-domain-algorithms.md` §6.
 

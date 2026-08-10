@@ -39,18 +39,26 @@ export function mapOpenFoodFactsProduct(
   barcode: string,
   product: Record<string, unknown>,
 ): MapOffResult | undefined {
-  const name = pickName(product);
+  const brand = firstString(product.brands)?.split(',')[0]?.trim();
+  const picked = pickName(product);
+  // Brak nazwy w OFF jest częsty — nie blokujemy skanu błędem parse;
+  // używamy marki / skrótu / kodu i prosimy o weryfikację (confidence low).
+  const name = picked ?? brand ?? firstString(product.abbreviated_product_name) ?? barcode;
   if (!name) {
     return undefined;
   }
+  const nameFromFallback = !picked;
 
   const nutriments = asRecord(product.nutriments) ?? {};
   const nutrition = mapNutriments(nutriments);
   const completeness = countDefined(nutrition);
-  const confidence =
-    completeness >= 6 ? 'high' : completeness >= 3 ? 'medium' : 'low';
-
-  const brand = firstString(product.brands)?.split(',')[0]?.trim();
+  const confidence = nameFromFallback
+    ? 'low'
+    : completeness >= 6
+      ? 'high'
+      : completeness >= 3
+        ? 'medium'
+        : 'low';
   const packageInfo = mapPackage(product);
   const isLiquid =
     packageInfo?.unit === 'ml' ||
@@ -219,7 +227,8 @@ function pickName(product: Record<string, unknown>): string | undefined {
     firstString(product.product_name_pl) ??
     firstString(product.product_name) ??
     firstString(product.generic_name_pl) ??
-    firstString(product.generic_name)
+    firstString(product.generic_name) ??
+    firstString(product.abbreviated_product_name)
   );
 }
 

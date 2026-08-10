@@ -31,6 +31,7 @@ import {
   AppBar,
   Badge,
   Button,
+  CenteredActions,
   Screen,
   Text,
 } from '@/ui/components';
@@ -354,7 +355,7 @@ export function CookingSessionScreen() {
             </View>
           ) : null}
 
-          <View
+          <CenteredActions
             style={{
               flexDirection: 'row',
               gap: theme.spacing.sm,
@@ -385,7 +386,7 @@ export function CookingSessionScreen() {
                 />
               )}
             </View>
-          </View>
+          </CenteredActions>
         </Animated.View>
       </GestureDetector>
     </Screen>

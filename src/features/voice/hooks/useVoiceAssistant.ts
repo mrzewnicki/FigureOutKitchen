@@ -1,4 +1,4 @@
-import {useCallback, useState} from 'react';
+import {useCallback, useEffect, useRef, useState} from 'react';
 import {useNavigation} from '@react-navigation/native';
 import type {NavigationProp, ParamListBase} from '@react-navigation/native';
 import {useTranslation} from 'react-i18next';
@@ -15,6 +15,12 @@ import {speak, stopSpeaking} from '@/services/voice/ttsClient';
 import {executeVoiceIntent} from '../executeVoiceIntent';
 import {useVoiceDialogStore} from '../store/useVoiceDialogStore';
 
+/** Domyślny czas widoczności komunikatu błędu / wyniku. */
+const FEEDBACK_AUTO_HIDE_MS = 4_000;
+
+/** Potwierdzenia / dopytania zostają dłużej (do tapnięcia lub kolejnej komendy). */
+const FEEDBACK_DIALOG_MS = 12_000;
+
 export function useVoiceAssistant() {
   const {t} = useTranslation();
   const navigation = useNavigation<NavigationProp<ParamListBase>>();
@@ -23,6 +29,48 @@ export function useVoiceAssistant() {
   const [transcript, setTranscript] = useState<string | undefined>();
   const [feedback, setFeedback] = useState<string | undefined>();
   const dialog = useVoiceDialogStore();
+  const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearHideTimer = useCallback(() => {
+    if (hideTimer.current !== null) {
+      clearTimeout(hideTimer.current);
+      hideTimer.current = null;
+    }
+  }, []);
+
+  const dismissFeedback = useCallback(() => {
+    clearHideTimer();
+    setFeedback(undefined);
+    setTranscript(undefined);
+  }, [clearHideTimer]);
+
+  const showFeedback = useCallback(
+    (
+      message: string,
+      options?: {durationMs?: number | null; clearTranscript?: boolean},
+    ) => {
+      clearHideTimer();
+      setFeedback(message);
+      if (options?.clearTranscript) {
+        setTranscript(undefined);
+      }
+
+      const durationMs = options?.durationMs;
+      if (durationMs === null) {
+        // Trwałe do kolejnej akcji / dismissFeedback (np. „słucham…”).
+        return;
+      }
+
+      hideTimer.current = setTimeout(() => {
+        hideTimer.current = null;
+        setFeedback(undefined);
+        setTranscript(undefined);
+      }, durationMs ?? FEEDBACK_AUTO_HIDE_MS);
+    },
+    [clearHideTimer],
+  );
+
+  useEffect(() => clearHideTimer, [clearHideTimer]);
 
   const maybeSpeak = useCallback(
     async (text?: string) => {
@@ -67,7 +115,7 @@ export function useVoiceAssistant() {
       if (result.kind === 'need_confirm') {
         dialog.setPending(command, true);
         const message = translate(result.messageKey ?? 'voice.mic.confirm');
-        setFeedback(message);
+        showFeedback(message, {durationMs: FEEDBACK_DIALOG_MS});
         await maybeSpeak(result.speakText ?? message);
         return;
       }
@@ -76,7 +124,7 @@ export function useVoiceAssistant() {
         const canAsk = dialog.bumpClarify();
         if (!canAsk) {
           dialog.clear();
-          setFeedback(translate('voice.mic.notUnderstood'));
+          showFeedback(translate('voice.mic.notUnderstood'));
           return;
         }
         dialog.setPending(command, false);
@@ -84,7 +132,7 @@ export function useVoiceAssistant() {
           result.messageKey ?? 'voice.mic.notUnderstood',
           result.messageParams,
         );
-        setFeedback(message);
+        showFeedback(message, {durationMs: FEEDBACK_DIALOG_MS});
         await maybeSpeak(message);
         return;
       }
@@ -96,9 +144,10 @@ export function useVoiceAssistant() {
               .getState()
               .recipes.find(item => item.id === session.recipeId)
           : undefined;
-        const stepText = recipe?.steps[session?.currentStepIndex ?? 0]?.description;
+        const stepText =
+          recipe?.steps[session?.currentStepIndex ?? 0]?.description;
         if (stepText) {
-          setFeedback(stepText);
+          showFeedback(stepText, {durationMs: FEEDBACK_DIALOG_MS});
           await maybeSpeak(stepText);
         }
         dialog.clear();
@@ -108,11 +157,13 @@ export function useVoiceAssistant() {
       dialog.clear();
       if (result.messageKey) {
         const message = translate(result.messageKey, result.messageParams);
-        setFeedback(message);
+        showFeedback(message);
         await maybeSpeak(result.speakText ?? message);
+      } else {
+        dismissFeedback();
       }
     },
-    [dialog, maybeSpeak, navigation, t],
+    [dialog, dismissFeedback, maybeSpeak, navigation, showFeedback, t],
   );
 
   const handleTranscript = useCallback(
@@ -132,7 +183,7 @@ export function useVoiceAssistant() {
         (normalized === 'nie' || normalized === 'anuluj')
       ) {
         dialog.clear();
-        setFeedback(t('voice.mic.cancelled'));
+        showFeedback(t('voice.mic.cancelled'));
         await maybeSpeak(t('voice.mic.cancelled'));
         return;
       }
@@ -140,7 +191,7 @@ export function useVoiceAssistant() {
       const command = await resolveCommand(raw);
       await runCommand(command, false);
     },
-    [dialog, maybeSpeak, resolveCommand, runCommand, t],
+    [dialog, maybeSpeak, resolveCommand, runCommand, showFeedback, t],
   );
 
   const startListening = useCallback(async () => {
@@ -148,7 +199,10 @@ export function useVoiceAssistant() {
       return;
     }
     setListening(true);
-    setFeedback(t('voice.mic.listening'));
+    showFeedback(t('voice.mic.listening'), {
+      durationMs: null,
+      clearTranscript: true,
+    });
     await stopSpeaking();
     try {
       const result = await listenOnce();
@@ -158,8 +212,10 @@ export function useVoiceAssistant() {
             ? 'voice.mic.permissionDenied'
             : result.error.code === 'language_missing'
               ? 'voice.mic.languageMissing'
-              : 'voice.mic.notUnderstood';
-        setFeedback(t(key));
+              : result.error.code === 'unavailable'
+                ? 'voice.mic.unavailable'
+                : 'voice.mic.notUnderstood';
+        showFeedback(t(key), {clearTranscript: true});
         return;
       }
       await handleTranscript(result.transcript);
@@ -167,7 +223,12 @@ export function useVoiceAssistant() {
       setListening(false);
       await stopListening();
     }
-  }, [handleTranscript, settings.voiceAssistantEnabled, t]);
+  }, [
+    handleTranscript,
+    settings.voiceAssistantEnabled,
+    showFeedback,
+    t,
+  ]);
 
   return {
     enabled: settings.voiceAssistantEnabled,
@@ -176,6 +237,7 @@ export function useVoiceAssistant() {
     transcript,
     feedback,
     startListening,
+    dismissFeedback,
     stopSpeaking,
   };
 }

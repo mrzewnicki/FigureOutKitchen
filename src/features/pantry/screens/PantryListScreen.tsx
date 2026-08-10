@@ -14,7 +14,6 @@ import {
   Chip,
   ChipRow,
   EmptyState,
-  IconButton,
   ListItem,
   Screen,
   Text,
@@ -22,6 +21,7 @@ import {
 } from '@/ui/components';
 import {useTheme} from '@/ui/theme';
 import {formatQuantity} from '@/features/shared/format/quantity';
+import {useRegisterSideRailActions} from '@/features/shared/hooks/useRegisterSideRailActions';
 import {
   CATEGORY_LABEL_KEY,
   UNIT_LABEL_KEY,
@@ -41,6 +41,24 @@ export function PantryListScreen() {
   const {entries, isLoading, hasError} = usePantryStock();
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
+
+  useRegisterSideRailActions(
+    () => [
+      {
+        id: 'scan',
+        icon: ScanBarcode,
+        accessibilityLabel: t('pantry.list.action.scan'),
+        onPress: () => navigation.navigate(Routes.pantryScanner),
+      },
+      {
+        id: 'add',
+        icon: Plus,
+        accessibilityLabel: t('pantry.list.action.addItem'),
+        onPress: () => navigation.navigate(Routes.pantryAddItem),
+      },
+    ],
+    [navigation, t],
+  );
 
   const filtered = useMemo(() => {
     const byUrgency = entries.filter(entry => {
@@ -64,7 +82,6 @@ export function PantryListScreen() {
   }, [entries, filter, query]);
 
   const openAddItem = () => navigation.navigate(Routes.pantryAddItem);
-  const openScanner = () => navigation.navigate(Routes.pantryScanner);
 
   const renderEntry = ({item}: {item: PantryEntry}) => {
     const unitLabel = t(UNIT_LABEL_KEY[item.stock.canonical.unit]);
@@ -92,23 +109,7 @@ export function PantryListScreen() {
   return (
     <Screen padded={false}>
       <View style={{paddingHorizontal: theme.spacing.lg, paddingTop: theme.spacing.lg}}>
-        <AppBar
-          title={t('pantry.list.title')}
-          trailing={
-            <View style={{flexDirection: 'row', alignItems: 'center'}}>
-              <IconButton
-                icon={ScanBarcode}
-                onPress={openScanner}
-                accessibilityLabel={t('pantry.list.action.scan')}
-              />
-              <IconButton
-                icon={Plus}
-                onPress={openAddItem}
-                accessibilityLabel={t('pantry.list.action.addItem')}
-              />
-            </View>
-          }
-        />
+        <AppBar title={t('pantry.list.title')} />
 
         <TextField
           label={t('pantry.list.search.label')}

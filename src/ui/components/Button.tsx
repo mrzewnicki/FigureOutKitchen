@@ -9,6 +9,10 @@ import {
 import type {LucideIcon} from 'lucide-react-native';
 
 import {minTouchSize, useTheme} from '../theme';
+import {
+  useClearSideRails,
+  useSideActionRailInsets,
+} from './SideActionRail';
 import {Text} from './Text';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
@@ -39,7 +43,10 @@ export function Button({
   testID,
 }: ButtonProps) {
   const theme = useTheme();
+  const clearSideRails = useClearSideRails();
+  const {buttonGutter} = useSideActionRailInsets();
   const isInactive = disabled || loading;
+  const insetForRails = fullWidth && clearSideRails;
 
   const palette = {
     primary: {
@@ -91,6 +98,7 @@ export function Button({
           backgroundColor: pressed ? palette.pressed : palette.background,
           opacity: isInactive ? 0.5 : 1,
           alignSelf: fullWidth ? 'stretch' : 'flex-start',
+          ...(insetForRails ? {marginHorizontal: buttonGutter} : null),
         },
         style,
       ]}>
@@ -103,16 +111,20 @@ export function Button({
             alignItems: 'center',
             justifyContent: 'center',
             gap: theme.spacing.sm,
-            maxWidth: '100%',
+            alignSelf: 'stretch',
           }}>
-          {Icon ? <Icon size={20} color={textColor} /> : null}
+          {Icon ? (
+            <View style={{flexShrink: 0}}>
+              <Icon size={20} color={textColor} />
+            </View>
+          ) : null}
           <Text
             variant="bodyStrong"
             color={palette.text}
             align="center"
             numberOfLines={2}
             maxFontSizeMultiplier={1.3}
-            style={{flexShrink: 1}}>
+            style={{flexShrink: 1, flexGrow: 1, minWidth: 0}}>
             {label}
           </Text>
         </View>

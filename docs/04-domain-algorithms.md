@@ -168,7 +168,7 @@ consume(productId, quantity, reason) -> InventoryTransaction[]
 
 ---
 
-## 6. Dopasowanie przepisów („Znajdź przepis")
+## 6. Dopasowanie przepisów („Poskładaj z lodówki")
 
 Wejście: stan spiżarni, przepisy, sprzęt, opcjonalne filtry (tagi, czas).
 Wyjście: trzy kubełki.

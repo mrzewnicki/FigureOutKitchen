@@ -10,6 +10,7 @@ import React, {
 import {Animated, Pressable, View} from 'react-native';
 
 import {useTheme} from '../theme';
+import {useSideActionRailInsets} from './SideActionRail';
 import {Text} from './Text';
 
 export type ToastTone = 'neutral' | 'success' | 'warning' | 'danger';
@@ -45,6 +46,7 @@ interface ToastState extends ToastOptions {
  */
 export function ToastProvider({children}: {children: React.ReactNode}) {
   const theme = useTheme();
+  const {buttonGutter, overlayBottom} = useSideActionRailInsets();
   const [toast, setToast] = useState<ToastState | null>(null);
   const opacity = useRef(new Animated.Value(0)).current;
   const timeout = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -113,9 +115,9 @@ export function ToastProvider({children}: {children: React.ReactNode}) {
           pointerEvents="box-none"
           style={{
             position: 'absolute',
-            left: theme.spacing.lg,
-            right: theme.spacing.lg,
-            bottom: theme.spacing.xxl,
+            left: buttonGutter,
+            right: buttonGutter,
+            bottom: overlayBottom,
             opacity,
           }}>
           <View

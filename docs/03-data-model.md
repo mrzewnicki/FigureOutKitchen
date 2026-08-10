@@ -340,6 +340,8 @@ interface UserSettings {
   activityLevel?: ActivityLevel;
   balanceRules: BalanceRules;
   mealSlots: MealSlotDefinition[];
+  /** Lewa/prawa szyna przycisków akcji (FAB). Domyślnie `right`. */
+  controlsSide: 'left' | 'right';
   voiceAssistantEnabled: boolean;
   ttsEnabled: boolean;
   ttsRate: number;                 // 0.5–1.5, domyślnie 1

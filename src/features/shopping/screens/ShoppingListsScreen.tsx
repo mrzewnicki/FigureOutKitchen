@@ -1,5 +1,5 @@
-import React, {useState} from 'react';
-import {FlatList, Pressable, View} from 'react-native';
+import React, {useCallback, useRef} from 'react';
+import {FlatList, View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {useTranslation} from 'react-i18next';
@@ -9,6 +9,7 @@ import {Routes} from '@/app/navigation/routes';
 import type {AppStackParamList} from '@/app/navigation/types';
 import {ShoppingList, ShoppingListStatus} from '@/domain/types';
 import {formatDate} from '@/features/shared/format/date';
+import {useRegisterSideRailActions} from '@/features/shared/hooks/useRegisterSideRailActions';
 import {useSettingsStore} from '@/features/settings/store/useSettingsStore';
 import {
   AppBar,
@@ -21,7 +22,7 @@ import {
   Text,
   useToast,
 } from '@/ui/components';
-import {minTouchSize, useTheme} from '@/ui/theme';
+import {useTheme} from '@/ui/theme';
 
 import {useShoppingStore} from '../store/useShoppingStore';
 
@@ -51,20 +52,20 @@ export function ShoppingListsScreen() {
   const createList = useShoppingStore(state => state.create);
   const grouping = useSettingsStore(state => state.settings.shoppingGrouping);
 
-  const [isCreating, setIsCreating] = useState(false);
+  const creatingRef = useRef(false);
 
-  const createEmptyList = async () => {
-    if (isCreating) {
+  const createEmptyList = useCallback(async () => {
+    if (creatingRef.current) {
       return;
     }
-    setIsCreating(true);
+    creatingRef.current = true;
     const id = await createList({
       name: t('shopping.lists.defaultName', {date: formatDate(new Date())}),
       status: 'draft',
       grouping,
       items: [],
     });
-    setIsCreating(false);
+    creatingRef.current = false;
 
     if (id === undefined) {
       toast.show({message: t('shopping.detail.error.save'), tone: 'danger'});
@@ -72,7 +73,21 @@ export function ShoppingListsScreen() {
     }
 
     navigation.navigate(Routes.shoppingListDetail, {listId: id});
-  };
+  }, [createList, grouping, navigation, t, toast]);
+
+  useRegisterSideRailActions(
+    () => [
+      {
+        id: 'add',
+        icon: Plus,
+        accessibilityLabel: t('shopping.lists.action.add'),
+        onPress: () => {
+          void createEmptyList();
+        },
+      },
+    ],
+    [createEmptyList, t],
+  );
 
   const renderList = ({item}: {item: ShoppingList}) => (
     <ListItem
@@ -98,23 +113,7 @@ export function ShoppingListsScreen() {
           paddingTop: theme.spacing.lg,
           gap: theme.spacing.md,
         }}>
-        <AppBar
-          title={t('shopping.lists.title')}
-          trailing={
-            <Pressable
-              onPress={() => void createEmptyList()}
-              accessibilityRole="button"
-              accessibilityLabel={t('shopping.lists.action.add')}
-              style={{
-                width: minTouchSize,
-                height: minTouchSize,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}>
-              <Plus size={24} color={theme.colors.primary} />
-            </Pressable>
-          }
-        />
+        <AppBar title={t('shopping.lists.title')} />
 
         <Button
           label={t('shopping.lists.action.fromRecipes')}

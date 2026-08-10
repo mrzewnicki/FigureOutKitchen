@@ -3,12 +3,13 @@ import {ActivityIndicator, FlatList, View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {useTranslation} from 'react-i18next';
-import {Plus} from 'lucide-react-native';
+import {Plus, ScanBarcode} from 'lucide-react-native';
 
 import {Routes} from '@/app/navigation/routes';
 import type {AppStackParamList} from '@/app/navigation/types';
 import {matchByName} from '@/domain/search/matchName';
 import {Product, ProductCategory, PRODUCT_CATEGORIES} from '@/domain/types';
+import {useRegisterSideRailActions} from '@/features/shared/hooks/useRegisterSideRailActions';
 import {
   CATEGORY_LABEL_KEY,
   UNIT_LABEL_KEY,
@@ -18,7 +19,6 @@ import {
   Chip,
   ChipRow,
   EmptyState,
-  IconButton,
   ListItem,
   Screen,
   Text,
@@ -43,6 +43,30 @@ export function ProductListScreen() {
   const [category, setCategory] = useState<ProductCategory | undefined>();
   const [showArchived, setShowArchived] = useState(false);
 
+  const openForm = (productId?: string) =>
+    navigation.navigate(
+      Routes.productForm,
+      productId ? {productId} : undefined,
+    );
+
+  useRegisterSideRailActions(
+    () => [
+      {
+        id: 'scan',
+        icon: ScanBarcode,
+        accessibilityLabel: t('products.list.action.scan'),
+        onPress: () => navigation.navigate(Routes.pantryScanner),
+      },
+      {
+        id: 'add',
+        icon: Plus,
+        accessibilityLabel: t('products.list.action.add'),
+        onPress: () => openForm(),
+      },
+    ],
+    [navigation, t],
+  );
+
   const usedCategories = useMemo(() => {
     const present = new Set(products.map(product => product.category));
     return PRODUCT_CATEGORIES.filter(candidate => present.has(candidate));
@@ -66,12 +90,6 @@ export function ProductListScreen() {
     ]).map(match => match.item);
   }, [category, products, query, showArchived]);
 
-  const openForm = (productId?: string) =>
-    navigation.navigate(
-      Routes.productForm,
-      productId ? {productId} : undefined,
-    );
-
   const renderProduct = ({item}: {item: Product}) => (
     <ListItem
       title={item.name}
@@ -94,13 +112,6 @@ export function ProductListScreen() {
           title={t('products.list.title')}
           onBack={navigation.goBack}
           backAccessibilityLabel={t('common.action.back')}
-          trailing={
-            <IconButton
-              icon={Plus}
-              onPress={() => openForm()}
-              accessibilityLabel={t('products.list.action.add')}
-            />
-          }
         />
 
         <TextField

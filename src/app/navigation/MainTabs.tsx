@@ -11,7 +11,10 @@ import {
 } from 'lucide-react-native';
 
 import {useDataSubscriptions} from '@/features/shared/hooks/useDataSubscriptions';
+import {SideRailActions} from '@/features/shared/components/SideRailActions';
+import {useSettingsStore} from '@/features/settings/store/useSettingsStore';
 import {VoiceMicButton} from '@/features/voice/components/VoiceMicButton';
+import {SideActionRail} from '@/ui/components';
 import {useTheme} from '@/ui/theme';
 
 import {CalendarStack} from './CalendarStack';
@@ -46,6 +49,9 @@ const MoreIcon = ({color, size}: IconProps) => (
 export function MainTabs() {
   const {t} = useTranslation();
   const theme = useTheme();
+  const controlsSide = useSettingsStore(
+    state => state.settings.controlsSide,
+  );
 
   // Nasłuchy Firestore zakładamy tutaj, bo zakładki renderują się dopiero po
   // zalogowaniu — wcześniej reguły bezpieczeństwa odrzuciłyby odczyt.
@@ -104,7 +110,10 @@ export function MainTabs() {
           }}
         />
       </Tab.Navigator>
-      <VoiceMicButton />
+      <SideActionRail side={controlsSide}>
+        <SideRailActions />
+        <VoiceMicButton />
+      </SideActionRail>
     </View>
   );
 }

@@ -13,7 +13,7 @@ import {toIsoDate} from '@/domain/date/isoDate';
 import {IsoDate} from '@/domain/types';
 import {useSettingsStore} from '@/features/settings/store/useSettingsStore';
 import {createLocalId} from '@/features/shared/id';
-import {formatIsoDate} from '@/features/shared/format/date';
+import {formatIsoDateShort} from '@/features/shared/format/date';
 import {
   AppBar,
   Button,
@@ -233,10 +233,10 @@ export function CalendarWeekScreen() {
             accessibilityRole="button"
             accessibilityLabel={t('calendar.week.action.today')}
             style={{flex: 1, alignItems: 'center'}}>
-            <Text variant="subtitle">
+            <Text variant="bodyStrong" numberOfLines={1}>
               {t('calendar.week.range', {
-                from: formatIsoDate(dates[0] ?? weekStart),
-                to: formatIsoDate(dates[6] ?? weekStart),
+                from: formatIsoDateShort(dates[0] ?? weekStart),
+                to: formatIsoDateShort(dates[6] ?? weekStart),
               })}
             </Text>
             <Text variant="caption" color="textSecondary">
@@ -315,7 +315,7 @@ export function CalendarWeekScreen() {
                         color={isToday ? 'primary' : 'textPrimary'}>
                         {t(WEEKDAY_LABEL_KEY[index] ?? 'calendar.weekday.mon')}
                         {', '}
-                        {formatIsoDate(date)}
+                        {formatIsoDateShort(date)}
                         {isToday ? ` · ${t('calendar.week.todayMarker')}` : ''}
                       </Text>
                     </Pressable>

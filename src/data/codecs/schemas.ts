@@ -338,6 +338,7 @@ export const userSettingsSchema = z.object({
     )
     .default([]),
   shoppingGrouping: z.enum(['by_category', 'by_meal']).default('by_category'),
+  controlsSide: z.enum(['left', 'right']).default('right'),
   voiceAssistantEnabled: z.boolean().default(false),
   ttsEnabled: z.boolean().default(false),
   ttsRate: z.number().min(0.5).max(1.5).default(1),

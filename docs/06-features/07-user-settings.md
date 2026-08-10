@@ -10,13 +10,13 @@ Ekran ustawień ma rozwijane sekcje (domyślnie zwinięte), żeby skrócić scro
 
 | Sekcja | Zawartość |
 |---|---|
-| Profil | Płeć, data urodzenia, waga, wzrost, poziom aktywności |
+| Profil | Płeć, data urodzenia, waga, wzrost, poziom aktywności, strona przycisków akcji (lewa/prawa) |
 | Posiłki | Reguły zbilansowanego posiłku, opcjonalny dzienny cel kcal |
 | Plan dnia | Liczba posiłków dziennie, nazwy slotów, opcjonalna godzina spożycia |
 | Lista zakupów | Domyślne grupowanie list |
 | Asystent głosowy | Włącz/wyłącz asystenta, TTS, prędkość mowy, ciągły nasłuch w gotowaniu |
 | Źródła danych | Atrybucje i informacja o pochodzeniu danych |
-| Dane i konto | Konto Google, eksport danych, wylogowanie |
+| Dane i konto | Konto Google, eksport danych, wylogowanie (z potwierdzeniem) |
 | O aplikacji | Wersja, licencje bibliotek |
 
 ## Reguły zbilansowanego posiłku
@@ -46,8 +46,9 @@ porcji), kalkulatory.
 
 Liczba posiłków dziennie (1–8) definiuje plan dnia w kalendarzu. Domyślnie 4:
 śniadanie, obiad, podwieczorek, kolacja. Użytkownik ustawia liczbę, nazwy
-i kolejność. Nazwy domyślne przez i18n (`meals.slot.*`), nazwy własne jako
-`customName`.
+i kolejność. Rodzaj posiłku wybiera przez `SelectField` + sheet
+(`meals.slot.*`); nazwa własna (`customName`) pojawia się po wyborze
+„Własna nazwa”.
 
 Każdy slot może mieć opcjonalną godzinę spożycia (`timeOfDay`, format `HH:mm`).
 Godzina jest podpowiedzią w kalendarzu; brak godziny jest dozwolony.
@@ -71,6 +72,13 @@ UI musi to jasno komunikować, a wyliczony TDEE nie staje się automatycznie
 celem kalorycznym; użytkownik musi go jawnie zatwierdzić.
 
 Dane profilowe **nigdy** nie są wysyłane do OpenAI.
+
+## Strona przycisków akcji
+
+`controlsSide: 'left' | 'right'` (domyślnie `right`) steruje szyną
+`SideActionRail` — grupuje FAB-y (asystent głosowy i kolejne przyciski
+globalne) przy wybranej krawędzi, zawsze **nad** dolnym paskiem zakładek
+i systemowym safe area.
 
 ## Eksport i reset
 

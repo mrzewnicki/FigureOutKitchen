@@ -39,7 +39,7 @@ i18n, nie jako polskie stringi.
 ## Powiązania
 
 - **Przepisy**: `Recipe.equipmentIds` i `RecipeStep.equipmentIds`.
-- **Znajdź przepis**: brak wymaganego sprzętu → przepis nie trafia do kubełka
+- **Poskładaj z lodówki**: brak wymaganego sprzętu → przepis nie trafia do kubełka
   `READY` i dostaje karę w rankingu (`04-domain-algorithms.md` §6).
 - **Gotowanie**: krok pokazuje ikony potrzebnego sprzętu przed rozpoczęciem.
 

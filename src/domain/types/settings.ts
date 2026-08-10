@@ -3,6 +3,9 @@ import {ShoppingGrouping} from './shopping';
 
 export type Sex = 'male' | 'female';
 
+/** Strona szyny przycisków akcji (asystent itd.). */
+export type ControlsSide = 'left' | 'right';
+
 export type ActivityLevel =
   | 'sedentary'
   | 'light'
@@ -65,6 +68,8 @@ export interface UserSettings {
   balanceRules: BalanceRules;
   mealSlots: MealSlotDefinition[];
   shoppingGrouping: ShoppingGrouping;
+  /** Lewa/prawa szyna przycisków akcji (FAB). */
+  controlsSide: ControlsSide;
   voiceAssistantEnabled: boolean;
   ttsEnabled: boolean;
   /** Prędkość TTS, typowo 0.5–1.5. */
@@ -85,6 +90,7 @@ export function defaultUserSettingsDraft(): UserSettingsDraft {
     balanceRules: DEFAULT_BALANCE_RULES,
     mealSlots: [...DEFAULT_MEAL_SLOTS],
     shoppingGrouping: 'by_category',
+    controlsSide: 'right',
     voiceAssistantEnabled: false,
     ttsEnabled: false,
     ttsRate: 1,

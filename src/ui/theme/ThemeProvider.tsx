@@ -1,7 +1,6 @@
 import React, {createContext, useContext, useMemo} from 'react';
-import {useColorScheme} from 'react-native';
 
-import {ColorPalette, darkColors, lightColors} from './colors';
+import {darkColors, type ColorPalette} from './colors';
 import {duration, radius, spacing, typography} from './tokens';
 
 export interface Theme {
@@ -15,20 +14,21 @@ export interface Theme {
 
 const ThemeContext = createContext<Theme | undefined>(undefined);
 
+/**
+ * Domyślnie zawsze dark mode (docs/07-ui-ux.md).
+ * Paleta jasna (`lightColors`) zostaje w `colors.ts` pod przyszłe ustawienie.
+ */
 export function ThemeProvider({children}: {children: React.ReactNode}) {
-  const scheme = useColorScheme();
-  const isDark = scheme === 'dark';
-
   const theme = useMemo<Theme>(
     () => ({
-      colors: isDark ? darkColors : lightColors,
+      colors: darkColors,
       spacing,
       radius,
       typography,
       duration,
-      isDark,
+      isDark: true,
     }),
-    [isDark],
+    [],
   );
 
   return (

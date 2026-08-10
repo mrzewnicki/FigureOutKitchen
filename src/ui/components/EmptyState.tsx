@@ -46,7 +46,12 @@ export function EmptyState({
       ) : null}
 
       {actionLabel && onAction ? (
-        <Button label={actionLabel} onPress={onAction} fullWidth={false} />
+        <Button
+          label={actionLabel}
+          onPress={onAction}
+          fullWidth={false}
+          style={{alignSelf: 'center'}}
+        />
       ) : null}
     </View>
   );

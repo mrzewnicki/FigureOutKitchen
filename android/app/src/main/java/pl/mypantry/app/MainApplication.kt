@@ -1,6 +1,8 @@
 package pl.mypantry.app
 
 import android.app.Application
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
 import com.facebook.react.PackageList
 import com.facebook.react.ReactApplication
 import com.facebook.react.ReactHost
@@ -22,6 +24,10 @@ class MainApplication : Application(), ReactApplication {
 
   override fun onCreate() {
     super.onCreate()
+    // Aplikacja startuje w trybie ciemnym (domyślny UI).
+    AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
+    // Natywny DatePicker bierze locale aplikacji (nie i18next). UI jest wyłącznie PL.
+    AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("pl"))
     loadReactNative(this)
   }
 }

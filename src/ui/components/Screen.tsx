@@ -3,6 +3,7 @@ import {ScrollView, StyleProp, View, ViewStyle} from 'react-native';
 import {Edge, SafeAreaView} from 'react-native-safe-area-context';
 
 import {useTheme} from '../theme';
+import {ScreenEdgeInsetProvider} from './SideActionRail';
 
 export interface ScreenProps {
   children: React.ReactNode;
@@ -23,29 +24,34 @@ export function Screen({
   testID,
 }: ScreenProps) {
   const theme = useTheme();
+  const edgeInset = padded ? theme.spacing.lg : 0;
 
   const contentStyle: StyleProp<ViewStyle> = [
     {flex: 1, padding: padded ? theme.spacing.lg : 0},
     style,
   ];
 
+  const body = scrollable ? (
+    <ScrollView
+      contentContainerStyle={{
+        flexGrow: 1,
+        padding: padded ? theme.spacing.lg : 0,
+      }}
+      keyboardShouldPersistTaps="handled">
+      {children}
+    </ScrollView>
+  ) : (
+    <View style={contentStyle}>{children}</View>
+  );
+
   return (
     <SafeAreaView
       testID={testID}
       edges={edges}
       style={{flex: 1, backgroundColor: theme.colors.background}}>
-      {scrollable ? (
-        <ScrollView
-          contentContainerStyle={{
-            flexGrow: 1,
-            padding: padded ? theme.spacing.lg : 0,
-          }}
-          keyboardShouldPersistTaps="handled">
-          {children}
-        </ScrollView>
-      ) : (
-        <View style={contentStyle}>{children}</View>
-      )}
+      <ScreenEdgeInsetProvider inset={edgeInset}>
+        {body}
+      </ScreenEdgeInsetProvider>
     </SafeAreaView>
   );
 }

@@ -11,7 +11,8 @@ import {minTouchSize, useTheme} from '../theme';
 import {Text} from './Text';
 
 export interface TextFieldProps extends Omit<TextInputProps, 'style'> {
-  label: string;
+  /** When omitted or empty, no caption is rendered (use accessibilityLabel). */
+  label?: string;
   errorText?: string;
   helperText?: string;
   style?: StyleProp<ViewStyle>;
@@ -29,6 +30,7 @@ export function TextField({
   const theme = useTheme();
   const [focused, setFocused] = useState(false);
   const hasError = Boolean(errorText);
+  const showLabel = Boolean(label);
 
   const borderColor = hasError
     ? theme.colors.danger
@@ -38,9 +40,11 @@ export function TextField({
 
   return (
     <View style={[{gap: theme.spacing.xs}, style]}>
-      <Text variant="caption" color="textSecondary">
-        {label}
-      </Text>
+      {showLabel ? (
+        <Text variant="caption" color="textSecondary">
+          {label}
+        </Text>
+      ) : null}
 
       <TextInput
         {...rest}

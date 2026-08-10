@@ -31,7 +31,7 @@ Warunki wstępne: ukończone MVP 1 (przepisy) i MVP 3 (fallback AI dla komend).
 
 | # | Funkcja | Status | Kryteria akceptacji |
 |---|---|---|---|
-| 2.1 | Warstwa STT | done | `@react-native-voice/voice`, `pl-PL`, uprawnienie `RECORD_AUDIO` przy pierwszym użyciu, obsługa braku pakietu językowego |
+| 2.1 | Warstwa STT | done | `@react-native-voice/voice` → alias `yet-another-react-native-voice@4` (TurboModule / New Arch), `pl-PL`, uprawnienie `RECORD_AUDIO` przy pierwszym użyciu, obsługa braku pakietu językowego |
 | 2.2 | Parser deterministyczny | done | Gramatyka z `docs/06-features/10-voice-assistant.md`, liczebniki słowne i cyfrowe, mapa jednostek; testy dla każdej intencji |
 | 2.3 | Dopasowanie produktu | done | `nameNormalized` + `aliases` + tolerancja literówek; wiele trafień ⇒ pytanie „które?" |
 | 2.4 | Fallback AI (AI #2) | done | Wywołanie tylko przy nierozpoznanej komendzie; `intent` spoza listy odrzucany; `confidence < 0.7` ⇒ dopytanie |

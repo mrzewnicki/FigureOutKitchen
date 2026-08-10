@@ -61,9 +61,14 @@
     "login": {
       "title": "Zaloguj się",
       "description": "Aplikacja korzysta z konta Google do przechowywania Twoich danych.",
+      "logoLabel": "Logo Rozgryzamy Kuchnie",
       "action": {
         "google": "Zaloguj się kontem Google",
         "signOut": "Wyloguj się"
+      },
+      "confirmSignOut": {
+        "title": "Wylogować się?",
+        "message": "Zostaniesz wylogowany z konta Google na tym urządzeniu. Dane w chmurze zostaną."
       },
       "error": {
         "generic": "Nie udało się zalogować. Spróbuj ponownie.",
@@ -252,7 +257,8 @@
     "list": {
       "title": "Katalog produktów",
       "action": {
-        "add": "Dodaj produkt"
+        "add": "Dodaj produkt",
+        "scan": "Skanuj kod kreskowy"
       },
       "search": {
         "label": "Szukaj",
@@ -461,12 +467,12 @@
       "title": "Przepisy",
       "action": {
         "add": "Dodaj przepis",
-        "find": "Znajdź przepis",
-        "aiSuggest": "Zaproponuj przepisy z tego, co mam"
+        "find": "Poskładaj z lodówki",
+        "aiSuggest": "AI Przepisy"
       },
       "search": {
-        "label": "Szukaj",
-        "placeholder": "Nazwa przepisu lub tag"
+        "label": "Szukaj w zapisanych",
+        "placeholder": "Nazwa lub tag"
       },
       "filter": {
         "all": "Wszystkie",
@@ -632,7 +638,7 @@
       }
     },
     "find": {
-      "title": "Znajdź przepis",
+      "title": "Poskładaj z lodówki",
       "servingsLabel": "Na ile porcji",
       "bucket": {
         "ready": "Możesz zrobić teraz",
@@ -1025,6 +1031,7 @@
       "countValue": "{{count}}",
       "countHint": "Od 1 do {{max}}. Każdy posiłek możesz nazwać i opcjonalnie ustawić godzinę.",
       "itemLabel": "Posiłek {{number}}",
+      "typeLabel": "Rodzaj posiłku",
       "customName": "Nazwa własna",
       "customNamePlaceholder": "np. brunch",
       "timeLabel": "Godzina spożycia",
@@ -1054,6 +1061,12 @@
       "moderate": "Umiarkowana",
       "active": "Wysoka",
       "very_active": "Bardzo wysoka"
+    },
+    "controlsSide": {
+      "label": "Strona przycisków",
+      "hint": "Przyciski akcji (np. asystent głosowy) po lewej lub prawej stronie ekranu, nad paskiem nawigacji.",
+      "left": "Lewa",
+      "right": "Prawa"
     },
     "field": {
       "birthDate": "Data urodzenia",
@@ -1151,11 +1164,14 @@
     },
     "camera": {
       "title": "Skaner",
-      "hint": "Skieruj ramkę na kod EAN‑8 lub EAN‑13.",
-      "permissionDenied": "Bez dostępu do aparatu nie zeskanujesz kodu. Możesz wpisać go ręcznie.",
-      "nativeUnavailable": "Moduł aparatu nie jest dostępny w tej instalacji. Zainstaluj ponownie aplikację (pełny build Android), albo wpisz kod ręcznie.",
+      "hint": "Skieruj ramkę na kod albo wpisz EAN‑8/13 w polu poniżej.",
+      "field": "Kod kreskowy",
+      "placeholder": "np. 5901234123457",
+      "permissionDenied": "Bez dostępu do aparatu nie zeskanujesz kodu — możesz wpisać go w polu poniżej.",
+      "nativeUnavailable": "Moduł aparatu nie jest dostępny w tej instalacji. Wpisz kod EAN w polu poniżej albo zainstaluj ponownie aplikację (pełny build Android).",
       "action": {
         "grantPermission": "Udziel dostępu do aparatu",
+        "lookup": "Szukaj produktu",
         "manual": "Wpisz kod ręcznie"
       }
     },
@@ -1316,7 +1332,9 @@
       "permissionDenied": "Bez dostępu do mikrofonu asystent nie zadziała.",
       "grantPermission": "Udziel dostępu do mikrofonu",
       "languageMissing": "Brak pakietu językowego pl‑PL. Zainstaluj go w ustawieniach Androida.",
+      "unavailable": "Rozpoznawanie mowy jest niedostępne na tym urządzeniu.",
       "notUnderstood": "Nie zrozumiałam. Powiedz na przykład: dodaj mleko dwa litry.",
+      "dismissFeedback": "Ukryj komunikat asystenta",
       "confirm": "Potwierdzasz?",
       "confirmed": "Zrobione.",
       "cancelled": "Anulowano.",

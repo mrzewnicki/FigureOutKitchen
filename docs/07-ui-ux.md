@@ -53,13 +53,30 @@ opcjonalna ikona Lucide), `IconButton`, `TextField`, `SelectField` (otwiera Shee
 `DateField` (kalendarz + format DD.MM.RRRR; wartość kanoniczna `IsoDate`),
 `DateStepper` (dzień ±1 + tap otwiera kalendarz), `QuantityInput` (liczba + wybór
 jednostki w `ChipRow`), `Chip`, `ChipRow` (poziomy scroll filtrów — nigdy `flexWrap`
-dla długich list), `OptionPickerSheet` (generyczny wybór z listy), `Sheet`,
+dla długich list; po wyborze chipa scroll wyśrodkowuje go, z sąsiadami po
+bokach — działa automatycznie dla `selected`, opcjonalne `centerIndex`),
+`OptionPickerSheet` (generyczny wybór z listy), `Sheet`,
+`SideActionRail` (szyna FAB-ów przy lewej/prawej krawędzi nad tab barem;
+strona z `UserSettings.controlsSide`), `CenteredActions` (wyśrodkowanie rzędów CTA
+między left/right bar),
 `ConfirmDialog`, `EmptyState`, `Skeleton`, `Toast`, `NutritionBar` (pasek udziału makro).
+
+Układ pod tabami: `[leftBar][content][rightBar]`. **Przyciski** (`Button` fullWidth
+oraz grupy w `CenteredActions`) są wycentrowane w środkowej kolumnie i nie
+zachodzą na szyny. Listy, tekst i inne elementy mogą zachodzić na strefę szyn.
+`Toast` używa gutteru + `overlayBottom` (nad tab barem i szyną). Stopka skanera
+siedzi w flow layoutu nad tab barem — bez `overlayBottom`, żeby nie zostawiać
+pustego pasa pod polem kodu.
+Akcje list (Lodówka: skan/dodaj, Katalog produktów: skan/dodaj, Przepisy: dodaj,
+Zakupy: nowa lista) rejestrują się w `SideActionRail` przez
+`useRegisterSideRailActions` — nie w `AppBar`.
+AppBar bez trailing Plus/Scan na tych listach.
 
 Błędy walidacji formularzy pokazujemy bezpośrednio pod polem (`errorText`),
 nie zbiorczo na końcu ekranu. Błędy zapisu / akcji globalnej mogą zostać przy przycisku.
 
-Długie wybory (kategoria produktu, sprzęt, przepis) → `SelectField` + Sheet.
+Długie wybory i wybór z listy etykiet (kategoria produktu, sprzęt, przepis,
+rodzaj posiłku w planie dnia) → `SelectField` + Sheet.
 Krótkie filtry (2–8 opcji) → `ChipRow`. Nie budujemy „ścian” chipów z `flexWrap`.
 
 ## Wzorce ekranów
@@ -77,7 +94,8 @@ Krótkie filtry (2–8 opcji) → `ChipRow`. Nie budujemy „ścian” chipów z
 - Wszystkie ikony mają `accessibilityLabel` z i18n.
 - Skalowanie czcionki systemowej respektowane do 130%; layouty nie mogą się
   łamać (testujemy przy 130%).
-- Tryb ciemny od początku — nie doklejamy go później.
+- Tryb ciemny jest **domyślny** (`ThemeProvider` + `MODE_NIGHT_YES` na Androidzie).
+  Paleta jasna zostaje w kodzie pod przyszłe przełączanie w ustawieniach.
 - Tryb gotowania i tryb zakupów: duża typografia, wysoki kontrast, blokada
   wygaszania ekranu.
 
@@ -91,6 +109,10 @@ Krótkie filtry (2–8 opcji) → `ChipRow`. Nie budujemy „ścian” chipów z
 
 ## Ikonografia i grafika
 
-- Jeden zestaw ikon (Phosphor lub Lucide), waga „regular", rozmiar 24 dp.
+- Logo / ikona launchera: `assets/branding/app-icon.png` (źródło 1024²);
+  warianty Android w `android/app/src/main/res/mipmap-*` (`ic_launcher`,
+  `ic_launcher_round`). Regeneracja: `python tools/generate-app-icon.py`
+  (wymaga Pillow; źródło ścieżki w skrypcie).
+- Jeden zestaw ikon UI (Phosphor lub Lucide), waga „regular", rozmiar 24 dp.
 - Zdjęcia przepisów: proporcja 4:3, `resizeMode="cover"`, placeholder
   z pierwszą literą nazwy na tle koloru pochodnego od hasha nazwy.

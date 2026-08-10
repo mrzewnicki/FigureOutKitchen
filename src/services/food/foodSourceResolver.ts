@@ -46,7 +46,7 @@ export function createFoodSourceResolver(deps: FoodSourceResolverDeps) {
     createOpenFoodFactsClient({
       userAgent:
         deps.userAgent ??
-        `FigureOutKitchen/${appConfig.appVersion ?? '0.1.0'} (android)`,
+        `FigureOutKitchen/${appConfig.appVersion ?? '0.1.0'} (android; rozgryzamy-kuchnie)`,
     });
   const usdaClient = deps.usdaClient ?? createUsdaClient();
   const enableUsda =
@@ -93,18 +93,21 @@ export function createFoodSourceResolver(deps: FoodSourceResolverDeps) {
       if (off.status === 1) {
         const mapped = mapOpenFoodFactsProduct(barcode, off.product);
         if (!mapped) {
-          return {
-            ok: false,
-            error: {code: 'parse', message: 'OFF: brak nazwy produktu'},
-          };
+          // Produkt jest w OFF, ale nie da się zmapować — i tak pozwalamy
+          // przejść do ręcznego uzupełnienia zamiast blokować skan.
+          return {ok: true, value: emptyResult()};
         }
-        await deps.foodCache.save({
-          provider: 'off',
-          externalId: mapped.externalId,
-          barcode,
-          draft: mapped.draft,
-          fetchedAt: new Date(),
-        });
+        try {
+          await deps.foodCache.save({
+            provider: 'off',
+            externalId: mapped.externalId,
+            barcode,
+            draft: mapped.draft,
+            fetchedAt: new Date(),
+          });
+        } catch {
+          // Cache jest optymalizacją — błąd zapisu nie może psuć skanu (APK / reguły).
+        }
         return {
           ok: true,
           value: {
@@ -124,13 +127,17 @@ export function createFoodSourceResolver(deps: FoodSourceResolverDeps) {
               ...mapped.draft,
               barcodes: [barcode],
             };
-            await deps.foodCache.save({
-              provider: 'usda',
-              externalId: mapped.externalId,
-              barcode,
-              draft,
-              fetchedAt: new Date(),
-            });
+            try {
+              await deps.foodCache.save({
+                provider: 'usda',
+                externalId: mapped.externalId,
+                barcode,
+                draft,
+                fetchedAt: new Date(),
+              });
+            } catch {
+              // Cache jest optymalizacją — błąd zapisu nie może psuć skanu.
+            }
             return {
               ok: true,
               value: {

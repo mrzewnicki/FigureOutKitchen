@@ -45,6 +45,7 @@ import {
   TextField,
   useToast,
 } from '@/ui/components';
+import {useSideActionRailInsets} from '@/ui/components/SideActionRail';
 import {minTouchSize, useTheme} from '@/ui/theme';
 
 import {useShoppingStore} from '../store/useShoppingStore';
@@ -61,6 +62,7 @@ const SOURCE_LABEL_KEY = {
 export function ShoppingListDetailScreen() {
   const {t} = useTranslation();
   const theme = useTheme();
+  const {buttonGutter, controlsSide} = useSideActionRailInsets();
   const navigation = useNavigation<Navigation>();
   const route =
     useRoute<RouteProp<AppStackParamList, typeof Routes.shoppingListDetail>>();
@@ -436,6 +438,8 @@ export function ShoppingListDetailScreen() {
           height: minTouchSize,
           alignItems: 'center',
           justifyContent: 'center',
+          // Przyciski trailing nie wchodzą pod SideActionRail (szyna prawa).
+          marginRight: controlsSide === 'right' ? buttonGutter : 0,
         }}>
         <Pencil size={20} color={theme.colors.textSecondary} />
       </Pressable>

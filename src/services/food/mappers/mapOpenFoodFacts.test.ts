@@ -32,8 +32,17 @@ describe('mapOpenFoodFactsProduct', () => {
     expect(mapped?.draft.source.confidence).toBe('low');
   });
 
-  it('zwraca undefined bez nazwy', () => {
-    expect(mapOpenFoodFactsProduct('1', {nutriments: {}})).toBeUndefined();
+  it('używa marki / kodu gdy brak nazwy zamiast fail', () => {
+    const byBrand = mapOpenFoodFactsProduct('5901234123457', {
+      brands: 'Lubella',
+      nutriments: {},
+    });
+    expect(byBrand?.draft.name).toBe('Lubella');
+    expect(byBrand?.draft.source.confidence).toBe('low');
+
+    const byCode = mapOpenFoodFactsProduct('5901234123457', {nutriments: {}});
+    expect(byCode?.draft.name).toBe('5901234123457');
+    expect(byCode?.draft.source.confidence).toBe('low');
   });
 });
 

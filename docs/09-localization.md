@@ -75,6 +75,12 @@ jest dostępny i problem się nie ujawnia.
 - Liczby i jednostki: `Intl.NumberFormat('pl-PL')`, separator dziesiętny
   przecinek. Kalorie bez miejsc dziesiętnych, makro z jednym.
 - Daty: `date-fns` z locale `pl`. Format krótki `d MMM`, pełny `d MMMM yyyy`.
+  W polach formularza (`DateField` / `DateStepper`) wyświetlamy `DD.MM.RRRR`.
+- Natywny date picker Androida (`@react-native-community/datetimepicker`)
+  lokalizuje się według **locale aplikacji**, nie i18next. Dlatego w
+  `MainApplication` wymuszamy `pl` (`AppCompatDelegate.setApplicationLocales`)
+  oraz deklarujemy `android:localeConfig` (`res/xml/locales_config.xml`),
+  żeby miesiące i dni w dialogu były po polsku także przy angielskim systemie.
 - Jednostki wyświetlane: `g`, `kg`, `mg`, `ml`, `l`, `szt.`, `opak.`
   — klucze `common.unit.<unit>` i `common.unit.<unit>.short`.
 - Jednostki w kodzie zawsze angielskie (`piece`, `package`), mapowanie na

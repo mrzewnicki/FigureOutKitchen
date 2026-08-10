@@ -2,7 +2,7 @@
 
 ## Cel
 
-Własna baza przepisów użytkownika. Przepisy są wejściem dla „Znajdź przepis",
+Własna baza przepisów użytkownika. Przepisy są wejściem dla „Poskładaj z lodówki",
 kalendarza, listy zakupów i trybu gotowania.
 
 ## Model

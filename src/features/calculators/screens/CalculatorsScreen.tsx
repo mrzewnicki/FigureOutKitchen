@@ -219,6 +219,7 @@ export function CalculatorsScreen() {
       },
       mealSlots: settings.mealSlots,
       shoppingGrouping: settings.shoppingGrouping,
+      controlsSide: settings.controlsSide,
       voiceAssistantEnabled: settings.voiceAssistantEnabled,
       ttsEnabled: settings.ttsEnabled,
       ttsRate: settings.ttsRate,
