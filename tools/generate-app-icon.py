@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import shutil
 from pathlib import Path
 
 from PIL import Image
@@ -24,22 +23,26 @@ def main() -> None:
     if not MASTER.exists():
         raise SystemExit(f"Brak pliku źródłowego: {MASTER}")
 
-    JS_COPY.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(MASTER, JS_COPY)
-
     im = Image.open(MASTER).convert("RGBA")
+    # Always rewrite master as real PNG (source may be JPEG with .png extension).
+    im.save(MASTER, format="PNG", optimize=True)
+
+    JS_COPY.parent.mkdir(parents=True, exist_ok=True)
+    im.save(JS_COPY, format="PNG", optimize=True)
+
     res = ROOT / "android" / "app" / "src" / "main" / "res"
 
     for folder, size in SIZES.items():
         out_dir = res / folder
         out_dir.mkdir(parents=True, exist_ok=True)
         resized = im.resize((size, size), Image.Resampling.LANCZOS)
-        resized.save(out_dir / "ic_launcher.png", optimize=True)
-        resized.save(out_dir / "ic_launcher_round.png", optimize=True)
+        resized.save(out_dir / "ic_launcher.png", format="PNG", optimize=True)
+        resized.save(out_dir / "ic_launcher_round.png", format="PNG", optimize=True)
         print(f"{folder}: {size}x{size}")
 
     im.resize((512, 512), Image.Resampling.LANCZOS).save(
         MASTER.parent / "app-icon-512.png",
+        format="PNG",
         optimize=True,
     )
     print("JS copy:", JS_COPY)
