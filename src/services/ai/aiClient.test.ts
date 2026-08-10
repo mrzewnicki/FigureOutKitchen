@@ -116,4 +116,43 @@ describe('completeChatJson', () => {
       expect(result.error.code).toBe('invalid_response');
     }
   });
+
+  it('sends multimodal image content when images are provided', async () => {
+    const fetchMock = jest.fn(async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        model: 'gpt-4o-mini',
+        choices: [{message: {content: '{"confidence":"low"}'}}],
+      }),
+    }));
+
+    const result = await completeChatJson({
+      systemPrompt: 'sys',
+      userContent: '{"action":"ocr"}',
+      temperature: 0,
+      images: [{base64: 'abc', mimeType: 'image/jpeg'}],
+      fetchImpl: fetchMock as unknown as typeof fetch,
+    });
+
+    expect(result.ok).toBe(true);
+    expect(fetchMock).toHaveBeenCalled();
+    const callArgs = fetchMock.mock.calls[0] as unknown as [
+      string,
+      {body: string},
+    ];
+    const body = JSON.parse(callArgs[1].body) as {
+      messages: Array<{role: string; content: unknown}>;
+    };
+    const userContent = body.messages.find(item => item.role === 'user')
+      ?.content;
+    expect(Array.isArray(userContent)).toBe(true);
+    expect(userContent).toEqual([
+      {type: 'text', text: '{"action":"ocr"}'},
+      {
+        type: 'image_url',
+        image_url: {url: 'data:image/jpeg;base64,abc'},
+      },
+    ]);
+  });
 });

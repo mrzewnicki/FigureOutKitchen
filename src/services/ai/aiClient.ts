@@ -7,10 +7,17 @@ const OPENAI_CHAT_URL = 'https://api.openai.com/v1/chat/completions';
 const DEFAULT_TIMEOUT_MS = 12_000;
 const MAX_NETWORK_RETRIES = 1;
 
+export interface AiImageInput {
+  base64: string;
+  mimeType: string;
+}
+
 export interface CompleteChatJsonOptions {
   systemPrompt: string;
   userContent: string;
   temperature: number;
+  /** Opcjonalne zdjęcia (OCR etykiety) — multimodal content OpenAI. */
+  images?: AiImageInput[];
   signal?: AbortSignal;
   timeoutMs?: number;
   fetchImpl?: typeof fetch;
@@ -78,6 +85,7 @@ export async function completeChatJson(
       systemPrompt: options.systemPrompt,
       userContent: options.userContent,
       temperature: options.temperature,
+      images: options.images,
       signal: options.signal,
       timeoutMs,
       fetchImpl,
@@ -102,6 +110,7 @@ async function attemptOnce(input: {
   systemPrompt: string;
   userContent: string;
   temperature: number;
+  images?: AiImageInput[];
   signal?: AbortSignal;
   timeoutMs: number;
   fetchImpl: typeof fetch;
@@ -139,7 +148,7 @@ async function attemptOnce(input: {
         response_format: {type: 'json_object'},
         messages: [
           {role: 'system', content: input.systemPrompt},
-          {role: 'user', content: input.userContent},
+          {role: 'user', content: buildUserContent(input.userContent, input.images)},
         ],
       }),
       signal: controller.signal,
@@ -189,6 +198,32 @@ async function attemptOnce(input: {
     clearTimeout(timer);
     input.signal?.removeEventListener('abort', onExternalAbort);
   }
+}
+
+type OpenAiUserContent =
+  | string
+  | Array<
+      | {type: 'text'; text: string}
+      | {type: 'image_url'; image_url: {url: string}}
+    >;
+
+function buildUserContent(
+  text: string,
+  images: AiImageInput[] | undefined,
+): OpenAiUserContent {
+  if (!images || images.length === 0) {
+    return text;
+  }
+
+  return [
+    {type: 'text', text},
+    ...images.map(image => ({
+      type: 'image_url' as const,
+      image_url: {
+        url: `data:${image.mimeType};base64,${image.base64}`,
+      },
+    })),
+  ];
 }
 
 function extractCompletion(

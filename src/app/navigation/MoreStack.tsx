@@ -9,6 +9,7 @@ import {CalculatorsScreen} from '@/features/calculators/screens/CalculatorsScree
 import {EquipmentFormScreen} from '@/features/equipment/screens/EquipmentFormScreen';
 import {EquipmentListScreen} from '@/features/equipment/screens/EquipmentListScreen';
 import {MoreHomeScreen} from '@/features/more/screens/MoreHomeScreen';
+import {IngredientScanReviewScreen} from '@/features/products/screens/IngredientScanReviewScreen';
 import {ProductFormScreen} from '@/features/products/screens/ProductFormScreen';
 import {ProductListScreen} from '@/features/products/screens/ProductListScreen';
 import {BarcodeManualScreen} from '@/features/scanner/screens/BarcodeManualScreen';
@@ -28,6 +29,10 @@ export function MoreStack() {
       <Stack.Screen name={Routes.moreHome} component={MoreHomeScreen} />
       <Stack.Screen name={Routes.productList} component={ProductListScreen} />
       <Stack.Screen name={Routes.productForm} component={ProductFormScreen} />
+      <Stack.Screen
+        name={Routes.productIngredientScan}
+        component={IngredientScanReviewScreen}
+      />
       <Stack.Screen
         name={Routes.pantryScanner}
         component={BarcodeScannerScreen}

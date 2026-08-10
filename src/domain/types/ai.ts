@@ -4,7 +4,8 @@ export type AiUseCase =
   | 'substitute'
   | 'voice_intent'
   | 'recipe_suggestion'
-  | 'recipe_modification';
+  | 'recipe_modification'
+  | 'ingredient_label_ocr';
 
 export interface AiRequestLog {
   id: Id;

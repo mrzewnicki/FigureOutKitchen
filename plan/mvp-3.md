@@ -2,11 +2,17 @@
 
 ```
 Skanowanie kodów kreskowych
-AI (zamienniki, propozycje przepisów, modyfikacja przepisu)
+AI (zamienniki, propozycje przepisów, modyfikacja przepisu, OCR etykiety)
 ```
 
 Cel etapu: znacząco skrócić czas wprowadzania produktów i dodać sugestie AI
-w czterech ściśle określonych miejscach.
+w ściśle określonych miejscach.
+
+**Rozszerzenie zakresu:** po ukończeniu etapów 1–4 dodano Etap 5 (OCR etykiety)
+— zdjęcie składu na opakowaniu uzupełnia formularz produktu z porównaniem
+pól starych/nowych. Uzasadnienie: ten sam model Vision + istniejąca infrastruktura
+AI; wyjątek od „AI nie liczy wartości odżywczych" ograniczony do przepisywania
+liczb z etykiety (patrz `docs/06-features/09-ai.md` AI #5).
 
 Warunki wstępne: ukończone MVP 1; decyzja D3 (identyfikator modelu OpenAI)
 rozstrzygnięta; klucz OpenAI z limitem budżetu skonfigurowany.
@@ -60,15 +66,29 @@ rozstrzygnięta; klucz OpenAI z limitem budżetu skonfigurowany.
 | 4.2 | Przeliczenie po zamianie | done | Wartości odżywcze po zamianie liczy silnik aplikacji, nie AI; test potwierdzający |
 | 4.3 | AI #3 — propozycje przepisów | done | Osobny przycisk, wyraźnie odróżniony od deterministycznego „Znajdź przepis"; szkic można zapisać przez kreator przepisu |
 | 4.4 | AI #4 — modyfikacja przepisu | done | Cel podawany przez użytkownika (np. < 500 kcal na porcję); aplikacja weryfikuje osiągnięcie celu własnym obliczeniem i pokazuje faktyczny wynik |
-| 4.5 | Zakaz obliczeń przez AI | done | Test/przegląd: żadna ścieżka nie prezentuje liczb pochodzących z odpowiedzi modelu |
+| 4.5 | Zakaz obliczeń przez AI | done | Test/przegląd: AI #1–#4 nie prezentują liczb z modelu; AI #5 (OCR) to wyjątek dokumentowany — wyłącznie odczyt z etykiety + zatwierdzenie użytkownika |
+
+---
+
+## Etap 5 — OCR etykiety produktu (rozszerzenie)
+
+| # | Funkcja | Status | Kryteria akceptacji |
+|---|---|---|---|
+| 5.1 | Transport multimodalny | done | `aiClient` przyjmuje opcjonalne obrazy (base64) w treści user; timeout OCR 20 s |
+| 5.2 | Schemat + prompt OCR | done | Zod bez `validateNoNutrition` (celowy wyjątek); prompt zakazuje szacowania/przeliczania |
+| 5.3 | Use case `scanIngredientLabel` | done | Limit dzienny + `AiRequestLog` (`ingredient_label_ocr`); testy schematu i audytu |
+| 5.4 | Diff pól produktu | done | Czysta `diffProductFields` + testy; identyczne pomijane, różnice → UI |
+| 5.5 | Ekran przeglądu | done | `Products.IngredientScan`: wybór per pole (obecne vs OCR), domyślnie zachowaj obecne przy konflikcie |
+| 5.6 | Integracja z formularzem | done | Przycisk w `Products.Form`; zdjęcie tymczasowe; patch wraca do stanu formularza bez nadpisywania `source.provider` |
 
 ---
 
 ## Definicja ukończenia etapu
 
-- Wszystkie pozycje `done`.
+- Wszystkie pozycje `done` (w tym Etap 5).
 - Skanowanie działa dla co najmniej 10 realnych produktów z domu.
 - Każda funkcja AI degraduje się poprawnie: offline, timeout, błędny schemat,
   przekroczony limit.
 - Limit budżetu i alerty ustawione po stronie OpenAI (`docs/08`).
-- Wartości odżywcze nigdzie nie pochodzą z AI.
+- Wartości odżywcze poza AI #5 nigdzie nie pochodzą z AI; AI #5 tylko przepisuje
+  z etykiety po zatwierdzeniu użytkownika.

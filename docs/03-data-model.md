@@ -356,7 +356,7 @@ interface UserSettings {
 ```ts
 interface AiRequestLog {
   id: Id;
-  useCase: 'substitute' | 'voice_intent' | 'recipe_suggestion' | 'recipe_modification';
+  useCase: 'substitute' | 'voice_intent' | 'recipe_suggestion' | 'recipe_modification' | 'ingredient_label_ocr';
   model: string;
   promptSummary: string;      // bez pełnej treści, żeby nie puchło
   responseSummary: string;

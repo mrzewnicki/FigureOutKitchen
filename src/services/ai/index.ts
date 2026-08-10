@@ -16,5 +16,7 @@ export {suggestRecipes} from './useCases/suggestRecipes';
 export type {SuggestRecipesInput} from './useCases/suggestRecipes';
 export {modifyRecipe} from './useCases/modifyRecipe';
 export type {ModifyRecipeInput} from './useCases/modifyRecipe';
+export {scanIngredientLabel} from './useCases/scanIngredientLabel';
+export type {ScanIngredientLabelInput} from './useCases/scanIngredientLabel';
 export {parseVoiceCommandWithAi} from './useCases/parseVoiceCommand';
 export type {ParseVoiceCommandInput} from './useCases/parseVoiceCommand';

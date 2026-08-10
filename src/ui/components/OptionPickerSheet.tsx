@@ -13,6 +13,7 @@ export interface OptionPickerOption<T extends string = string> {
   value: T;
   label: string;
   subtitle?: string;
+  leading?: React.ReactNode;
 }
 
 export interface OptionPickerSheetProps<T extends string = string> {
@@ -84,6 +85,7 @@ export function OptionPickerSheet<T extends string = string>({
               key={option.value}
               title={option.label}
               subtitle={option.subtitle}
+              leading={option.leading}
               trailingText={
                 option.value === selectedValue
                   ? t('common.picker.selected')

@@ -5,6 +5,7 @@ import {AddInventoryItemScreen} from '@/features/pantry/screens/AddInventoryItem
 import {EditInventoryItemScreen} from '@/features/pantry/screens/EditInventoryItemScreen';
 import {PantryListScreen} from '@/features/pantry/screens/PantryListScreen';
 import {PantryProductScreen} from '@/features/pantry/screens/PantryProductScreen';
+import {IngredientScanReviewScreen} from '@/features/products/screens/IngredientScanReviewScreen';
 import {ProductFormScreen} from '@/features/products/screens/ProductFormScreen';
 import {BarcodeManualScreen} from '@/features/scanner/screens/BarcodeManualScreen';
 import {BarcodeScannerScreen} from '@/features/scanner/screens/BarcodeScannerScreen';
@@ -35,6 +36,10 @@ export function PantryStack() {
         component={EditInventoryItemScreen}
       />
       <Stack.Screen name={Routes.productForm} component={ProductFormScreen} />
+      <Stack.Screen
+        name={Routes.productIngredientScan}
+        component={IngredientScanReviewScreen}
+      />
       <Stack.Screen
         name={Routes.pantryScanner}
         component={BarcodeScannerScreen}

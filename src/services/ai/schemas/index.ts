@@ -23,3 +23,8 @@ export {
   recipeModificationResponseSchema,
 } from './recipeModificationResponseSchema';
 export type {RecipeModificationResponse} from './recipeModificationResponseSchema';
+export {
+  ingredientLabelOcrResponseSchema,
+  parseIngredientLabelOcrResponse,
+} from './ingredientLabelOcrResponseSchema';
+export type {IngredientLabelOcrResponse} from './ingredientLabelOcrResponseSchema';

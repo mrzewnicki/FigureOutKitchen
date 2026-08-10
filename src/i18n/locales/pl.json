@@ -284,7 +284,11 @@
       "addTitle": "Nowy produkt",
       "editTitle": "Edytuj produkt",
       "progress": "Krok {{current}} z {{total}}",
-      "optionalHint": "Dane do przeliczeń, wartości odżywcze i mikroelementy są opcjonalne — zielony znacznik oznacza, że sekcja ma dane (np. ze skanu).",
+      "optionalHint": "Przeliczenia, wartości odżywcze i mikro są opcjonalne — zielony numer na kroku oznacza, że sekcja ma już dane.",
+      "stepA11y": {
+        "default": "Krok {{number}}: {{label}}",
+        "filled": "Krok {{number}}: {{label}}, uzupełnione"
+      },
       "step": {
         "basics": "Podstawy",
         "measurement": "Przeliczenia",
@@ -367,6 +371,14 @@
         "delete": "Usuń trwale",
         "previous": "Wstecz",
         "next": "Dalej"
+      },
+      "ocr": {
+        "scanAction": "Zrób zdjęcie składu",
+        "hint": "Zrób zdjęcie tabeli wartości odżywczych i składu na opakowaniu — AI odczyta dane, a Ty wybierzesz, które pola przyjąć.",
+        "error": {
+          "denied": "Brak uprawnienia do aparatu. Włącz je w ustawieniach systemu.",
+          "camera": "Nie udało się zrobić zdjęcia. Spróbuj ponownie."
+        }
       },
       "archiveHint": "Archiwum ukrywa produkt z list, ale zachowuje historię i powiązania.",
       "archiveInsteadOfDelete": "Ten produkt jest używany (spiżarnia, przepis, zakupy lub kalendarz), więc nie da się go usunąć. Możesz go zarchiwizować.",
@@ -1415,6 +1427,46 @@
       "goalMissed": "Cel nie został osiągnięty — poniżej faktyczny wynik aplikacji.",
       "action": {
         "ask": "Poproś AI o zmiany"
+      }
+    },
+    "ingredientOcr": {
+      "title": "Odczyt składu z etykiety",
+      "captureHint": "Zrób zdjęcie tabeli wartości odżywczych i składu na opakowaniu albo wybierz je z galerii. Strzałka wstecz anuluje bez zmian w formularzu.",
+      "hint": "Dla każdego pola wybierz wartość obecną albo odczytaną z opakowania. Pola zgodne pominięto.",
+      "noDiff": "Odczytane dane są zgodne z tym, co już masz w formularzu.",
+      "current": "Zachowaj obecną wartość",
+      "scanned": "Użyj wartości z etykiety",
+      "apply": "Zastosuj wybrane",
+      "lowConfidenceWarning": "Odczyt jest niepewny — sprawdź wartości przed zapisaniem.",
+      "missingPhoto": "Brak zdjęcia etykiety. Wróć do formularza i zrób zdjęcie ponownie.",
+      "missingSession": "Brak danych formularza. Wróć i uruchom odczyt ponownie.",
+      "action": {
+        "takePhoto": "Zrób zdjęcie",
+        "pickFromGallery": "Wybierz z galerii",
+        "retake": "Zrób inne zdjęcie",
+        "addField": "Dodaj tę wartość",
+        "skipField": "Pomiń"
+      },
+      "fieldLabel": {
+        "name": "Nazwa",
+        "brand": "Marka",
+        "ingredientsText": "Skład",
+        "allergens": "Alergeny",
+        "nutritionBasis": "Baza wartości odżywczych",
+        "packageAmount": "Zawartość opakowania",
+        "packageUnit": "Jednostka opakowania",
+        "nutrition": {
+          "kcal": "Kalorie (kcal)",
+          "protein": "Białko (g)",
+          "fat": "Tłuszcz (g)",
+          "saturatedFat": "Tłuszcze nasycone (g)",
+          "carbs": "Węglowodany (g)",
+          "sugars": "Cukry (g)",
+          "fiber": "Błonnik (g)",
+          "salt": "Sól (g)",
+          "sodium": "Sód (mg)",
+          "micro": "Mikro: {{key}}"
+        }
       }
     }
   },

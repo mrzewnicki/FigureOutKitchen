@@ -11,6 +11,9 @@ export type PhotoSource = 'library' | 'camera';
 export interface PickedPhoto {
   uri: string;
   fileSize?: number;
+  /** Obecne tylko gdy pickPhoto wywołano z includeBase64: true (OCR). */
+  base64?: string;
+  mimeType?: string;
 }
 
 export type PickPhotoResult =
@@ -18,6 +21,11 @@ export type PickPhotoResult =
   | {status: 'cancelled'}
   | {status: 'denied'}
   | {status: 'error'};
+
+export interface PickPhotoOptions {
+  /** Domyślnie false — zdjęcia przepisów nie potrzebują base64. */
+  includeBase64?: boolean;
+}
 
 /**
  * Kompresja przed uploadem: maks. 1600 px dłuższy bok, jakość 0.8
@@ -46,26 +54,29 @@ async function hasCameraPermission(): Promise<boolean> {
 
 export async function pickPhoto(
   source: PhotoSource,
+  options: PickPhotoOptions = {},
 ): Promise<PickPhotoResult> {
   if (source === 'camera' && !(await hasCameraPermission())) {
     return {status: 'denied'};
   }
 
-  const options = {
+  const includeBase64 = options.includeBase64 === true;
+
+  const pickerOptions = {
     mediaType: 'photo' as const,
     maxWidth: MAX_EDGE_PX,
     maxHeight: MAX_EDGE_PX,
     quality: QUALITY,
     selectionLimit: 1,
-    includeBase64: false,
+    includeBase64,
     saveToPhotos: false,
   };
 
   try {
     const response =
       source === 'camera'
-        ? await launchCamera(options)
-        : await launchImageLibrary(options);
+        ? await launchCamera(pickerOptions)
+        : await launchImageLibrary(pickerOptions);
 
     if (response.didCancel) {
       return {status: 'cancelled'};
@@ -80,7 +91,20 @@ export async function pickPhoto(
       return {status: 'error'};
     }
 
-    return {status: 'picked', photo: {uri: asset.uri, fileSize: asset.fileSize}};
+    if (includeBase64 && !asset.base64) {
+      console.error('Brak base64 w odpowiedzi selektora zdjęć');
+      return {status: 'error'};
+    }
+
+    return {
+      status: 'picked',
+      photo: {
+        uri: asset.uri,
+        fileSize: asset.fileSize,
+        base64: asset.base64,
+        mimeType: asset.type ?? 'image/jpeg',
+      },
+    };
   } catch (error) {
     console.error('Nie udało się wybrać zdjęcia:', error);
     return {status: 'error'};

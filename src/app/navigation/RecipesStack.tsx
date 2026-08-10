@@ -8,6 +8,7 @@ import {CookingFinishScreen} from '@/features/cooking/screens/CookingFinishScree
 import {CookingServingsScreen} from '@/features/cooking/screens/CookingServingsScreen';
 import {CookingSessionScreen} from '@/features/cooking/screens/CookingSessionScreen';
 import {CookingStepsOverviewScreen} from '@/features/cooking/screens/CookingStepsOverviewScreen';
+import {IngredientScanReviewScreen} from '@/features/products/screens/IngredientScanReviewScreen';
 import {ProductFormScreen} from '@/features/products/screens/ProductFormScreen';
 import {FindRecipeScreen} from '@/features/recipes/screens/FindRecipeScreen';
 import {RecipeDetailScreen} from '@/features/recipes/screens/RecipeDetailScreen';
@@ -33,6 +34,10 @@ export function RecipesStack() {
       <Stack.Screen name={Routes.recipeDetail} component={RecipeDetailScreen} />
       <Stack.Screen name={Routes.recipeFind} component={FindRecipeScreen} />
       <Stack.Screen name={Routes.productForm} component={ProductFormScreen} />
+      <Stack.Screen
+        name={Routes.productIngredientScan}
+        component={IngredientScanReviewScreen}
+      />
       <Stack.Screen
         name={Routes.shoppingFromRecipes}
         component={ShoppingFromRecipesScreen}

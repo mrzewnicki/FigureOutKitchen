@@ -41,6 +41,7 @@ export const Routes = {
 
   productList: 'Products.List',
   productForm: 'Products.Form',
+  productIngredientScan: 'Products.IngredientScan',
 
   equipmentList: 'Equipment.List',
   equipmentForm: 'Equipment.Form',

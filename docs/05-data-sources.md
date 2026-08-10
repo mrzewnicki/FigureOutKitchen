@@ -112,6 +112,18 @@ odpowiedziało. Trafienia sieciowe zapisujemy w kolekcji `foodCache/{provider}_{
 
 Ekran atrybucji: `Settings.DataSources` (`settings.dataSources.*`).
 
+## Asystowane wprowadzanie z etykiety (OCR / AI #5)
+
+Oprócz OFF/USDA użytkownik może zrobić zdjęcie składu na opakowaniu
+w formularzu produktu. OpenAI Vision odczytuje widoczne pola (nazwa, marka,
+skład, alergeny, makro/mikro, opakowanie) — **wyłącznie przepisanie**, bez
+szacowania. Zdjęcie jest tymczasowe (base64 → API), nie trafia do Storage.
+Porównanie z bieżącym stanem formularza i wybór per pole: użytkownik zatwierdza
+wartości przed zapisem. Po zatwierdzeniu wartości traktujemy jak dane
+użytkownika (`source.provider` nie zmienia się na `ai_assisted` przez OCR —
+pozostaje `'user'` lub wcześniejsze źródło katalogu). Szczegóły:
+`docs/06-features/09-ai.md` AI #5.
+
 ## Obsługa braków i konfliktów
 
 - Brak danych w żadnym źródle → produkt zapisujemy **bez** `nutrition`,
@@ -121,6 +133,8 @@ Ekran atrybucji: `Settings.DataSources` (`settings.dataSources.*`).
   i ustawiamy `source.provider='user'`, zachowując poprzednie źródło w
   `notes` lub polu historycznym.
 - Dane niepełne z sieci nigdy nie nadpisują pełnych danych użytkownika.
+- Konflikt OCR vs istniejące pole → użytkownik wybiera źródło na
+  `Products.IngredientScan`; niezaznaczone różnice nie nadpisują formularza.
 
 ## Atrybucja w aplikacji
 

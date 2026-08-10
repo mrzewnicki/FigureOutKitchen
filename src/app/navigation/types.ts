@@ -27,6 +27,7 @@ export type AppStackParamList = {
   [Routes.productForm]:
     | {productId?: string; barcode?: string}
     | undefined;
+  [Routes.productIngredientScan]: undefined;
 
   [Routes.equipmentList]: undefined;
   [Routes.equipmentForm]: {equipmentId?: string} | undefined;

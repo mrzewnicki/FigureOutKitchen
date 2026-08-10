@@ -13,6 +13,8 @@ export interface SelectFieldProps {
   helperText?: string;
   errorText?: string;
   disabled?: boolean;
+  /** Ikona po lewej stronie wartości (np. kategoria produktu). */
+  leading?: React.ReactNode;
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
   testID?: string;
@@ -27,6 +29,7 @@ export function SelectField({
   helperText,
   errorText,
   disabled = false,
+  leading,
   accessibilityLabel,
   style,
   testID,
@@ -65,6 +68,7 @@ export function SelectField({
           gap: theme.spacing.sm,
           opacity: disabled ? 0.5 : 1,
         })}>
+        {leading}
         <Text
           variant="body"
           color={empty ? 'textDisabled' : 'textPrimary'}

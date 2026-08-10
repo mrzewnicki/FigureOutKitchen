@@ -1,13 +1,13 @@
 import React, {useMemo, useRef, useState} from 'react';
 import {View} from 'react-native';
-import {useNavigation, useRoute} from '@react-navigation/native';
+import {useFocusEffect, useNavigation, useRoute} from '@react-navigation/native';
 import type {RouteProp} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {useTranslation} from 'react-i18next';
-import {Check} from 'lucide-react-native';
-
+import {Camera, ChevronRight, Save} from 'lucide-react-native';
 import {Routes} from '@/app/navigation/routes';
 import type {AppStackParamList} from '@/app/navigation/types';
+import {ComparableProductFields} from '@/domain/products/productFieldDiff';
 import {findProductByBarcode} from '@/domain/products/findByBarcode';
 import {canDeleteProduct} from '@/domain/products/canDeleteProduct';
 import {formatDecimalInput, parseDecimal} from '@/domain/text/parseNumber';
@@ -30,6 +30,7 @@ import {
   CATEGORY_LABEL_KEY,
   UNIT_LABEL_KEY,
 } from '@/features/shared/i18n/labels';
+import {CATEGORY_ICON} from '@/features/shared/i18n/categoryIcons';
 import {
   AppBar,
   Button,
@@ -44,13 +45,14 @@ import {
 } from '@/ui/components';
 import {useTheme} from '@/ui/theme';
 
+import {FormWizardSteps} from '../components/FormWizardSteps';
 import {
   hasMeasurementFormData,
   hasMicroFormData,
   hasNutritionFormData,
 } from '../model/formSectionStatus';
+import {useIngredientScanStore} from '../store/useIngredientScanStore';
 import {useProductsStore} from '../store/useProductsStore';
-
 type Navigation = NativeStackNavigationProp<AppStackParamList>;
 
 const WIZARD_STEPS = [
@@ -181,7 +183,10 @@ export function ProductFormScreen() {
   const shoppingLists = useShoppingStore(state => state.lists);
   const plannedMeals = usePlannedMealsStore(state => state.meals);
   const lastLookup = useBarcodeScanStore(state => state.lastLookup);
-
+  const prepareScan = useIngredientScanStore(state => state.prepareScan);
+  const consumePendingPatch = useIngredientScanStore(
+    state => state.consumePendingPatch,
+  );
   const existing = useMemo(
     () => products.find(candidate => candidate.id === productId),
     [products, productId],
@@ -261,7 +266,26 @@ export function ProductFormScreen() {
   const saveLock = useRef(false);
 
   const currentStep = WIZARD_STEPS[stepIndex] ?? 'basics';
+  const CategoryIcon = CATEGORY_ICON[category];
 
+  useFocusEffect(
+    React.useCallback(() => {
+      const patch = consumePendingPatch();
+      if (!patch) {
+        return;
+      }
+      applyComparablePatch(patch, {
+        setName,
+        setBrand,
+        setAllergens,
+        setIngredientsText,
+        setNutritionBasis,
+        setPackageUnit,
+        setNumeric,
+        setMicroFields,
+      });
+    }, [consumePendingPatch]),
+  );
   const measurementFilled = hasMeasurementFormData(numeric);
   const nutritionFilled = hasNutritionFormData(numeric);
   const microFilled =
@@ -310,6 +334,81 @@ export function ProductFormScreen() {
   const setMicroField = (field: MicroFormKey, value: string) =>
     setMicroFields(current => ({...current, [field]: value}));
 
+  const buildComparableFromForm = (): ComparableProductFields => {
+    const nutrition: NutritionFacts = {};
+    const assignNumber = (
+      key: keyof NutritionFacts,
+      raw: string,
+    ) => {
+      if (raw.trim().length === 0) {
+        return;
+      }
+      const parsed = parseDecimal(raw);
+      if (parsed !== undefined && parsed >= 0 && key !== 'micro') {
+        nutrition[key] = parsed;
+      }
+    };
+    assignNumber('kcal', numeric.kcal);
+    assignNumber('protein', numeric.protein);
+    assignNumber('fat', numeric.fat);
+    assignNumber('saturatedFat', numeric.saturatedFat);
+    assignNumber('carbs', numeric.carbs);
+    assignNumber('sugars', numeric.sugars);
+    assignNumber('fiber', numeric.fiber);
+    assignNumber('salt', numeric.salt);
+    assignNumber('sodium', numeric.sodium);
+
+    const micro: Record<string, number> = {...extraMicro};
+    for (const key of MICRO_FORM_KEYS) {
+      const raw = microFields[key];
+      if (raw.trim().length === 0) {
+        continue;
+      }
+      const parsed = parseDecimal(raw);
+      if (parsed !== undefined && parsed >= 0) {
+        micro[key] = parsed;
+      }
+    }
+    if (Object.keys(micro).length > 0) {
+      nutrition.micro = micro;
+    }
+
+    const hasNutrition =
+      Object.entries(nutrition).some(
+        ([key, value]) => key !== 'micro' && value !== undefined,
+      ) || nutrition.micro !== undefined;
+
+    const packageAmountRaw = numeric.packageAmount.trim();
+    const packageAmount =
+      packageAmountRaw.length > 0
+        ? parseDecimal(packageAmountRaw)
+        : undefined;
+
+    return {
+      name: name.trim() || undefined,
+      brand: brand.trim() || undefined,
+      ingredientsText: ingredientsText.trim() || undefined,
+      allergens: allergens
+        .split(',')
+        .map(item => item.trim())
+        .filter(Boolean),
+      nutritionBasis,
+      nutrition: hasNutrition ? nutrition : undefined,
+      packageAmount:
+        packageAmount !== undefined && packageAmount > 0
+          ? packageAmount
+          : undefined,
+      packageUnit:
+        packageAmount !== undefined && packageAmount > 0
+          ? packageUnit
+          : undefined,
+    };
+  };
+
+  const onScanIngredientLabel = () => {
+    prepareScan(buildComparableFromForm());
+    navigation.navigate(Routes.productIngredientScan);
+  };
   type BuildResult =
     | {ok: true; draft: ProductDraft}
     | {
@@ -558,48 +657,33 @@ export function ProductFormScreen() {
 
       <View style={{gap: theme.spacing.lg}}>
         <View style={{gap: theme.spacing.sm}}>
-          <Text variant="caption" color="textSecondary">
-            {t('products.form.progress', {
-              current: stepIndex + 1,
-              total: WIZARD_STEPS.length,
-            })}
-          </Text>
-          <ChipRow contentContainerStyle={{paddingVertical: theme.spacing.xs}}>
-            {WIZARD_STEPS.map((candidate, index) => {
-              const showCheck = OPTIONAL_STEPS.has(candidate);
+          <FormWizardSteps
+            steps={WIZARD_STEPS.map((candidate, index) => {
+              const optional = OPTIONAL_STEPS.has(candidate);
               const filled = stepFilled[candidate];
-              return (
-                <View
-                  key={candidate}
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: theme.spacing.xs,
-                  }}>
-                  {showCheck ? (
-                    <Check
-                      size={16}
-                      color={
-                        filled
-                          ? theme.colors.success
-                          : theme.colors.textSecondary
-                      }
-                    />
-                  ) : null}
-                  <Chip
-                    label={t(WIZARD_STEP_LABEL_KEY[candidate])}
-                    selected={index === stepIndex}
-                    onPress={() => setStepIndex(index)}
-                  />
-                </View>
-              );
+              const status =
+                index === stepIndex
+                  ? 'active'
+                  : optional && filled
+                    ? 'filled'
+                    : 'empty';
+              return {
+                key: candidate,
+                label: t(WIZARD_STEP_LABEL_KEY[candidate]),
+                number: index + 1,
+                status,
+                optional,
+              };
             })}
-          </ChipRow>
-          <Text variant="caption" color="textSecondary">
-            {t('products.form.optionalHint')}
-          </Text>
+            onSelect={setStepIndex}
+          />
+          <Button
+            label={t('products.form.ocr.scanAction')}
+            variant="secondary"
+            onPress={onScanIngredientLabel}
+            icon={Camera}
+          />
         </View>
-
         {currentStep === 'basics' ? (
           <View style={{gap: theme.spacing.lg}}>
             <TextField
@@ -643,6 +727,9 @@ export function ProductFormScreen() {
               label={t('products.form.category.label')}
               value={t(CATEGORY_LABEL_KEY[category])}
               placeholder={t('common.field.select')}
+              leading={
+                <CategoryIcon size={20} color={theme.colors.primary} />
+              }
               onPress={() => setCategoryPickerOpen(true)}
             />
 
@@ -867,6 +954,7 @@ export function ProductFormScreen() {
             <Button
               label={t('products.form.action.next')}
               fullWidth={false}
+              icon={ChevronRight}
               onPress={() => setStepIndex(stepIndex + 1)}
             />
           ) : null}
@@ -874,6 +962,7 @@ export function ProductFormScreen() {
 
         <Button
           label={t('common.action.save')}
+          icon={Save}
           onPress={() => void save()}
           loading={isSaving}
         />
@@ -925,10 +1014,16 @@ export function ProductFormScreen() {
         visible={categoryPickerOpen}
         title={t('products.form.category.label')}
         selectedValue={category}
-        options={PRODUCT_CATEGORIES.map(candidate => ({
-          value: candidate,
-          label: t(CATEGORY_LABEL_KEY[candidate]),
-        }))}
+        options={PRODUCT_CATEGORIES.map(candidate => {
+          const CategoryIcon = CATEGORY_ICON[candidate];
+          return {
+            value: candidate,
+            label: t(CATEGORY_LABEL_KEY[candidate]),
+            leading: (
+              <CategoryIcon size={22} color={theme.colors.primary} />
+            ),
+          };
+        })}
         onSelect={value => setCategory(value as ProductCategory)}
         onClose={() => setCategoryPickerOpen(false)}
       />
@@ -938,4 +1033,88 @@ export function ProductFormScreen() {
 
 function numberToInput(value: number | undefined): string {
   return value === undefined ? '' : formatDecimalInput(value);
+}
+
+function applyComparablePatch(
+  patch: Partial<ComparableProductFields>,
+  setters: {
+    setName: (value: string) => void;
+    setBrand: (value: string) => void;
+    setAllergens: (value: string) => void;
+    setIngredientsText: (value: string) => void;
+    setNutritionBasis: (value: NutritionBasis) => void;
+    setPackageUnit: (value: Unit) => void;
+    setNumeric: React.Dispatch<React.SetStateAction<NumericFields>>;
+    setMicroFields: React.Dispatch<React.SetStateAction<MicroFields>>;
+  },
+): void {
+  if (patch.name !== undefined) {
+    setters.setName(patch.name);
+  }
+  if (patch.brand !== undefined) {
+    setters.setBrand(patch.brand);
+  }
+  if (patch.ingredientsText !== undefined) {
+    setters.setIngredientsText(patch.ingredientsText);
+  }
+  if (patch.allergens !== undefined) {
+    setters.setAllergens(patch.allergens.join(', '));
+  }
+  if (patch.nutritionBasis !== undefined) {
+    setters.setNutritionBasis(patch.nutritionBasis);
+  }
+  if (patch.packageUnit !== undefined) {
+    setters.setPackageUnit(patch.packageUnit);
+  }
+
+  setters.setNumeric(current => {
+    const next = {...current};
+    if (patch.packageAmount !== undefined) {
+      next.packageAmount = numberToInput(patch.packageAmount);
+    }
+    const nutrition = patch.nutrition;
+    if (nutrition) {
+      if (nutrition.kcal !== undefined) {
+        next.kcal = numberToInput(nutrition.kcal);
+      }
+      if (nutrition.protein !== undefined) {
+        next.protein = numberToInput(nutrition.protein);
+      }
+      if (nutrition.fat !== undefined) {
+        next.fat = numberToInput(nutrition.fat);
+      }
+      if (nutrition.saturatedFat !== undefined) {
+        next.saturatedFat = numberToInput(nutrition.saturatedFat);
+      }
+      if (nutrition.carbs !== undefined) {
+        next.carbs = numberToInput(nutrition.carbs);
+      }
+      if (nutrition.sugars !== undefined) {
+        next.sugars = numberToInput(nutrition.sugars);
+      }
+      if (nutrition.fiber !== undefined) {
+        next.fiber = numberToInput(nutrition.fiber);
+      }
+      if (nutrition.salt !== undefined) {
+        next.salt = numberToInput(nutrition.salt);
+      }
+      if (nutrition.sodium !== undefined) {
+        next.sodium = numberToInput(nutrition.sodium);
+      }
+    }
+    return next;
+  });
+
+  if (patch.nutrition?.micro) {
+    setters.setMicroFields(current => {
+      const next = {...current};
+      for (const key of MICRO_FORM_KEYS) {
+        const value = patch.nutrition?.micro?.[key];
+        if (typeof value === 'number') {
+          next[key] = numberToInput(value);
+        }
+      }
+      return next;
+    });
+  }
 }
