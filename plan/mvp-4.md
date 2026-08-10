@@ -36,7 +36,7 @@ Warunki wstępne: ukończone MVP 1 (przepisy) i MVP 3 (fallback AI dla komend).
 | 2.3 | Dopasowanie produktu | done | `nameNormalized` + `aliases` + tolerancja literówek; wiele trafień ⇒ pytanie „które?" |
 | 2.4 | Fallback AI (AI #2) | done | Wywołanie tylko przy nierozpoznanej komendzie; `intent` spoza listy odrzucany; `confidence < 0.7` ⇒ dopytanie |
 | 2.5 | Dialog wieloturowy | done | Maks. 2 pytania doprecyzowujące, potem formularz; kontekst wygasa po 30 s |
-| 2.6 | Potwierdzenia akcji | done | Akcje zmieniające dane wymagają potwierdzenia; odczyt i nawigacja bez |
+| 2.6 | Potwierdzenia akcji | done | `confirmPhrases` (STT-tolerant); tap w dymek = confirm; inna wypowiedź nie startuje nowego intentu; odczyt/nawigacja bez confirm |
 
 ---
 

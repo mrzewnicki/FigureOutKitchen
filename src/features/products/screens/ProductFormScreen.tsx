@@ -1,12 +1,15 @@
-import React, {useMemo, useState} from 'react';
+import React, {useMemo, useRef, useState} from 'react';
 import {View} from 'react-native';
 import {useNavigation, useRoute} from '@react-navigation/native';
 import type {RouteProp} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {useTranslation} from 'react-i18next';
+import {Check} from 'lucide-react-native';
 
 import {Routes} from '@/app/navigation/routes';
 import type {AppStackParamList} from '@/app/navigation/types';
+import {findProductByBarcode} from '@/domain/products/findByBarcode';
+import {canDeleteProduct} from '@/domain/products/canDeleteProduct';
 import {formatDecimalInput, parseDecimal} from '@/domain/text/parseNumber';
 import {
   NutritionBasis,
@@ -18,7 +21,11 @@ import {
   Unit,
 } from '@/domain/types';
 import {ALL_UNITS} from '@/domain/units/constants';
+import {usePlannedMealsStore} from '@/features/calendar/store/usePlannedMealsStore';
 import {useInventoryStore} from '@/features/pantry/store/useInventoryStore';
+import {useBarcodeScanStore} from '@/features/scanner/store/useBarcodeScanStore';
+import {useRecipesStore} from '@/features/recipes/store/useRecipesStore';
+import {useShoppingStore} from '@/features/shopping/store/useShoppingStore';
 import {
   CATEGORY_LABEL_KEY,
   UNIT_LABEL_KEY,
@@ -37,15 +44,37 @@ import {
 } from '@/ui/components';
 import {useTheme} from '@/ui/theme';
 
-import {useBarcodeScanStore} from '@/features/scanner/store/useBarcodeScanStore';
-import {usePlannedMealsStore} from '@/features/calendar/store/usePlannedMealsStore';
-import {useRecipesStore} from '@/features/recipes/store/useRecipesStore';
-import {useShoppingStore} from '@/features/shopping/store/useShoppingStore';
-import {canDeleteProduct} from '@/domain/products/canDeleteProduct';
-
+import {
+  hasMeasurementFormData,
+  hasMicroFormData,
+  hasNutritionFormData,
+} from '../model/formSectionStatus';
 import {useProductsStore} from '../store/useProductsStore';
 
 type Navigation = NativeStackNavigationProp<AppStackParamList>;
+
+const WIZARD_STEPS = [
+  'basics',
+  'measurement',
+  'nutrition',
+  'micro',
+  'extras',
+] as const;
+type WizardStep = (typeof WIZARD_STEPS)[number];
+
+const WIZARD_STEP_LABEL_KEY = {
+  basics: 'products.form.step.basics',
+  measurement: 'products.form.step.measurement',
+  nutrition: 'products.form.step.nutrition',
+  micro: 'products.form.step.micro',
+  extras: 'products.form.step.extras',
+} as const satisfies Record<WizardStep, string>;
+
+const OPTIONAL_STEPS = new Set<WizardStep>([
+  'measurement',
+  'nutrition',
+  'micro',
+]);
 
 /** Pola liczbowe trzymamy jako tekst, żeby nie gubić przecinka podczas pisania. */
 interface NumericFields {
@@ -168,6 +197,7 @@ export function ProductFormScreen() {
 
   const seed = existing ?? scanDraft;
 
+  const [stepIndex, setStepIndex] = useState(0);
   const [name, setName] = useState(seed?.name ?? '');
   const [brand, setBrand] = useState(seed?.brand ?? '');
   const [aliases, setAliases] = useState(seed?.aliases.join(', ') ?? '');
@@ -228,6 +258,22 @@ export function ProductFormScreen() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [categoryPickerOpen, setCategoryPickerOpen] = useState(false);
+  const saveLock = useRef(false);
+
+  const currentStep = WIZARD_STEPS[stepIndex] ?? 'basics';
+
+  const measurementFilled = hasMeasurementFormData(numeric);
+  const nutritionFilled = hasNutritionFormData(numeric);
+  const microFilled =
+    hasMicroFormData(microFields) || Object.keys(extraMicro).length > 0;
+
+  const stepFilled: Record<WizardStep, boolean> = {
+    basics: name.trim().length > 0,
+    measurement: measurementFilled,
+    nutrition: nutritionFilled,
+    micro: microFilled,
+    extras: true,
+  };
 
   const clearFieldErrors = () => {
     setNameError(undefined);
@@ -273,11 +319,16 @@ export function ProductFormScreen() {
         numericErrorField?: keyof NumericFields;
         microErrorKey?: MicroFormKey;
         message?: string;
+        preferStep?: WizardStep;
       };
 
   const buildDraft = (): BuildResult => {
     if (name.trim().length === 0) {
-      return {ok: false, nameError: t('products.form.error.name')};
+      return {
+        ok: false,
+        nameError: t('products.form.error.name'),
+        preferStep: 'basics',
+      };
     }
 
     const numbers = {} as Record<keyof NumericFields, number | undefined>;
@@ -291,19 +342,30 @@ export function ProductFormScreen() {
       }
       const parsed = parseDecimal(raw);
       if (parsed === undefined || parsed < 0) {
+        const preferStep: WizardStep =
+          field === 'density' ||
+          field === 'pieceGrams' ||
+          field === 'packageAmount'
+            ? 'measurement'
+            : 'nutrition';
         return {
           ok: false,
           numericErrorField: field,
           densityError:
             field === 'density' ? t('products.form.error.number') : undefined,
           message: field === 'density' ? undefined : t('products.form.error.number'),
+          preferStep,
         };
       }
       numbers[field] = parsed;
     }
 
     if (numbers.density !== undefined && numbers.density <= 0) {
-      return {ok: false, densityError: t('products.form.error.density')};
+      return {
+        ok: false,
+        densityError: t('products.form.error.density'),
+        preferStep: 'measurement',
+      };
     }
 
     const micro: Record<string, number> = {...extraMicro};
@@ -318,6 +380,7 @@ export function ProductFormScreen() {
           ok: false,
           microErrorKey: key,
           message: t('products.form.error.number'),
+          preferStep: 'micro',
         };
       }
       micro[key] = parsed;
@@ -372,7 +435,6 @@ export function ProductFormScreen() {
             ...(barcodeParam ? [barcodeParam] : []),
           ]),
         ),
-        // Ręczna edycja → user; przy zapisie ze skanu zachowujemy źródło OFF/USDA.
         source: existing?.source ?? scanDraft?.source ?? {provider: 'user'},
         tags: existing?.tags ?? scanDraft?.tags ?? [],
         allergens: allergens
@@ -390,6 +452,9 @@ export function ProductFormScreen() {
   };
 
   const save = async () => {
+    if (saveLock.current) {
+      return;
+    }
     clearFieldErrors();
     setFormError(undefined);
 
@@ -399,16 +464,34 @@ export function ProductFormScreen() {
       setDensityError(result.densityError);
       setNumericErrorField(result.numericErrorField);
       setMicroErrorKey(result.microErrorKey);
+      if (result.preferStep) {
+        const index = WIZARD_STEPS.indexOf(result.preferStep);
+        if (index >= 0) {
+          setStepIndex(index);
+        }
+      }
       return;
     }
 
+    saveLock.current = true;
     setIsSaving(true);
 
-    const saved = existing
-      ? await updateProduct(existing.id, result.draft)
-      : (await createProduct(result.draft)) !== undefined;
+    let saved = false;
+    if (existing) {
+      saved = await updateProduct(existing.id, result.draft);
+    } else {
+      const duplicate = result.draft.barcodes
+        .map(code => findProductByBarcode(products, code))
+        .find(Boolean);
+      if (duplicate) {
+        saved = await updateProduct(duplicate.id, result.draft);
+      } else {
+        saved = (await createProduct(result.draft)) !== undefined;
+      }
+    }
 
     setIsSaving(false);
+    saveLock.current = false;
 
     if (!saved) {
       setFormError(t('products.form.error.save'));
@@ -474,245 +557,320 @@ export function ProductFormScreen() {
       />
 
       <View style={{gap: theme.spacing.lg}}>
-        <TextField
-          label={t('products.form.name.label')}
-          placeholder={t('products.form.name.placeholder')}
-          value={name}
-          onChangeText={setName}
-          errorText={nameError}
-        />
-
-        <TextField
-          label={t('products.form.brand.label')}
-          value={brand}
-          onChangeText={setBrand}
-        />
-
-        <TextField
-          label={t('products.form.barcodes.label')}
-          helperText={t('products.form.barcodes.helper')}
-          value={barcodes.join(', ')}
-          onChangeText={value =>
-            setBarcodes(
-              value
-                .split(',')
-                .map(item => item.trim())
-                .filter(Boolean),
-            )
-          }
-          keyboardType="number-pad"
-          autoCorrect={false}
-        />
-
-        <TextField
-          label={t('products.form.aliases.label')}
-          helperText={t('products.form.aliases.helper')}
-          value={aliases}
-          onChangeText={setAliases}
-        />
-
-        <SelectField
-          label={t('products.form.category.label')}
-          value={t(CATEGORY_LABEL_KEY[category])}
-          placeholder={t('common.field.select')}
-          onPress={() => setCategoryPickerOpen(true)}
-        />
-
         <View style={{gap: theme.spacing.sm}}>
           <Text variant="caption" color="textSecondary">
-            {t('products.form.defaultUnit.label')}
+            {t('products.form.progress', {
+              current: stepIndex + 1,
+              total: WIZARD_STEPS.length,
+            })}
           </Text>
-          <ChipRow>
-            {ALL_UNITS.map(candidate => (
-              <Chip
-                key={candidate}
-                label={t(UNIT_LABEL_KEY[candidate])}
-                selected={defaultUnit === candidate}
-                onPress={() => setDefaultUnit(candidate)}
-              />
-            ))}
-          </ChipRow>
-        </View>
-
-        <View style={{gap: theme.spacing.md}}>
-          <Text variant="subtitle">{t('products.form.measurement.title')}</Text>
-          <Text variant="caption" color="textSecondary">
-            {t('products.form.measurement.description')}
-          </Text>
-
-          <TextField
-            label={t('products.form.measurement.density')}
-            helperText={t('products.form.measurement.densityHelper')}
-            value={numeric.density}
-            onChangeText={value => setField('density', value)}
-            keyboardType="decimal-pad"
-            errorText={numericFieldError('density')}
-          />
-
-          <TextField
-            label={t('products.form.measurement.pieceGrams')}
-            helperText={t('products.form.measurement.pieceHelper')}
-            value={numeric.pieceGrams}
-            onChangeText={value => setField('pieceGrams', value)}
-            keyboardType="decimal-pad"
-            errorText={numericFieldError('pieceGrams')}
-          />
-
-          <TextField
-            label={t('products.form.measurement.packageAmount')}
-            helperText={t('products.form.measurement.packageHelper')}
-            value={numeric.packageAmount}
-            onChangeText={value => setField('packageAmount', value)}
-            keyboardType="decimal-pad"
-            errorText={numericFieldError('packageAmount')}
-          />
-
-          <ChipRow>
-            {ALL_UNITS.filter(candidate => candidate !== 'package').map(
-              candidate => (
-                <Chip
+          <ChipRow contentContainerStyle={{paddingVertical: theme.spacing.xs}}>
+            {WIZARD_STEPS.map((candidate, index) => {
+              const showCheck = OPTIONAL_STEPS.has(candidate);
+              const filled = stepFilled[candidate];
+              return (
+                <View
                   key={candidate}
-                  label={t(UNIT_LABEL_KEY[candidate])}
-                  selected={packageUnit === candidate}
-                  onPress={() => setPackageUnit(candidate)}
-                />
-              ),
-            )}
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: theme.spacing.xs,
+                  }}>
+                  {showCheck ? (
+                    <Check
+                      size={16}
+                      color={
+                        filled
+                          ? theme.colors.success
+                          : theme.colors.textSecondary
+                      }
+                    />
+                  ) : null}
+                  <Chip
+                    label={t(WIZARD_STEP_LABEL_KEY[candidate])}
+                    selected={index === stepIndex}
+                    onPress={() => setStepIndex(index)}
+                  />
+                </View>
+              );
+            })}
           </ChipRow>
+          <Text variant="caption" color="textSecondary">
+            {t('products.form.optionalHint')}
+          </Text>
         </View>
 
-        <View style={{gap: theme.spacing.md}}>
-          <Text variant="subtitle">{t('products.form.nutrition.title')}</Text>
-          <Text variant="caption" color="textSecondary">
-            {t('products.form.nutrition.description')}
-          </Text>
-
-          <View style={{flexDirection: 'row', gap: theme.spacing.sm}}>
-            <Chip
-              label={t('products.form.nutrition.per100g')}
-              selected={nutritionBasis === 'per_100g'}
-              onPress={() => setNutritionBasis('per_100g')}
+        {currentStep === 'basics' ? (
+          <View style={{gap: theme.spacing.lg}}>
+            <TextField
+              label={t('products.form.name.label')}
+              placeholder={t('products.form.name.placeholder')}
+              value={name}
+              onChangeText={setName}
+              errorText={nameError}
             />
-            <Chip
-              label={t('products.form.nutrition.per100ml')}
-              selected={nutritionBasis === 'per_100ml'}
-              onPress={() => setNutritionBasis('per_100ml')}
+
+            <TextField
+              label={t('products.form.brand.label')}
+              value={brand}
+              onChangeText={setBrand}
+            />
+
+            <TextField
+              label={t('products.form.barcodes.label')}
+              helperText={t('products.form.barcodes.helper')}
+              value={barcodes.join(', ')}
+              onChangeText={value =>
+                setBarcodes(
+                  value
+                    .split(',')
+                    .map(item => item.trim())
+                    .filter(Boolean),
+                )
+              }
+              keyboardType="number-pad"
+              autoCorrect={false}
+            />
+
+            <TextField
+              label={t('products.form.aliases.label')}
+              helperText={t('products.form.aliases.helper')}
+              value={aliases}
+              onChangeText={setAliases}
+            />
+
+            <SelectField
+              label={t('products.form.category.label')}
+              value={t(CATEGORY_LABEL_KEY[category])}
+              placeholder={t('common.field.select')}
+              onPress={() => setCategoryPickerOpen(true)}
+            />
+
+            <View style={{gap: theme.spacing.sm}}>
+              <Text variant="caption" color="textSecondary">
+                {t('products.form.defaultUnit.label')}
+              </Text>
+              <ChipRow>
+                {ALL_UNITS.map(candidate => (
+                  <Chip
+                    key={candidate}
+                    label={t(UNIT_LABEL_KEY[candidate])}
+                    selected={defaultUnit === candidate}
+                    onPress={() => setDefaultUnit(candidate)}
+                  />
+                ))}
+              </ChipRow>
+            </View>
+          </View>
+        ) : null}
+
+        {currentStep === 'measurement' ? (
+          <View style={{gap: theme.spacing.md}}>
+            <Text variant="subtitle">{t('products.form.measurement.title')}</Text>
+            <Text variant="caption" color="textSecondary">
+              {t('products.form.measurement.description')}
+            </Text>
+
+            <TextField
+              label={t('products.form.measurement.density')}
+              helperText={t('products.form.measurement.densityHelper')}
+              value={numeric.density}
+              onChangeText={value => setField('density', value)}
+              keyboardType="decimal-pad"
+              errorText={numericFieldError('density')}
+            />
+
+            <TextField
+              label={t('products.form.measurement.pieceGrams')}
+              helperText={t('products.form.measurement.pieceHelper')}
+              value={numeric.pieceGrams}
+              onChangeText={value => setField('pieceGrams', value)}
+              keyboardType="decimal-pad"
+              errorText={numericFieldError('pieceGrams')}
+            />
+
+            <TextField
+              label={t('products.form.measurement.packageAmount')}
+              helperText={t('products.form.measurement.packageHelper')}
+              value={numeric.packageAmount}
+              onChangeText={value => setField('packageAmount', value)}
+              keyboardType="decimal-pad"
+              errorText={numericFieldError('packageAmount')}
+            />
+
+            <ChipRow>
+              {ALL_UNITS.filter(candidate => candidate !== 'package').map(
+                candidate => (
+                  <Chip
+                    key={candidate}
+                    label={t(UNIT_LABEL_KEY[candidate])}
+                    selected={packageUnit === candidate}
+                    onPress={() => setPackageUnit(candidate)}
+                  />
+                ),
+              )}
+            </ChipRow>
+          </View>
+        ) : null}
+
+        {currentStep === 'nutrition' ? (
+          <View style={{gap: theme.spacing.md}}>
+            <Text variant="subtitle">{t('products.form.nutrition.title')}</Text>
+            <Text variant="caption" color="textSecondary">
+              {t('products.form.nutrition.description')}
+            </Text>
+
+            <View style={{flexDirection: 'row', gap: theme.spacing.sm}}>
+              <Chip
+                label={t('products.form.nutrition.per100g')}
+                selected={nutritionBasis === 'per_100g'}
+                onPress={() => setNutritionBasis('per_100g')}
+              />
+              <Chip
+                label={t('products.form.nutrition.per100ml')}
+                selected={nutritionBasis === 'per_100ml'}
+                onPress={() => setNutritionBasis('per_100ml')}
+              />
+            </View>
+
+            <TextField
+              label={t('products.form.nutrition.kcal')}
+              value={numeric.kcal}
+              onChangeText={value => setField('kcal', value)}
+              keyboardType="decimal-pad"
+              errorText={numericFieldError('kcal')}
+            />
+            <TextField
+              label={t('products.form.nutrition.protein')}
+              value={numeric.protein}
+              onChangeText={value => setField('protein', value)}
+              keyboardType="decimal-pad"
+              errorText={numericFieldError('protein')}
+            />
+            <TextField
+              label={t('products.form.nutrition.fat')}
+              value={numeric.fat}
+              onChangeText={value => setField('fat', value)}
+              keyboardType="decimal-pad"
+              errorText={numericFieldError('fat')}
+            />
+            <TextField
+              label={t('products.form.nutrition.saturatedFat')}
+              value={numeric.saturatedFat}
+              onChangeText={value => setField('saturatedFat', value)}
+              keyboardType="decimal-pad"
+              errorText={numericFieldError('saturatedFat')}
+            />
+            <TextField
+              label={t('products.form.nutrition.carbs')}
+              value={numeric.carbs}
+              onChangeText={value => setField('carbs', value)}
+              keyboardType="decimal-pad"
+              errorText={numericFieldError('carbs')}
+            />
+            <TextField
+              label={t('products.form.nutrition.sugars')}
+              value={numeric.sugars}
+              onChangeText={value => setField('sugars', value)}
+              keyboardType="decimal-pad"
+              errorText={numericFieldError('sugars')}
+            />
+            <TextField
+              label={t('products.form.nutrition.fiber')}
+              value={numeric.fiber}
+              onChangeText={value => setField('fiber', value)}
+              keyboardType="decimal-pad"
+              errorText={numericFieldError('fiber')}
+            />
+            <TextField
+              label={t('products.form.nutrition.salt')}
+              value={numeric.salt}
+              onChangeText={value => setField('salt', value)}
+              keyboardType="decimal-pad"
+              errorText={numericFieldError('salt')}
+            />
+            <TextField
+              label={t('products.form.nutrition.sodium')}
+              value={numeric.sodium}
+              onChangeText={value => setField('sodium', value)}
+              keyboardType="decimal-pad"
+              errorText={numericFieldError('sodium')}
             />
           </View>
+        ) : null}
 
-          <TextField
-            label={t('products.form.nutrition.kcal')}
-            value={numeric.kcal}
-            onChangeText={value => setField('kcal', value)}
-            keyboardType="decimal-pad"
-            errorText={numericFieldError('kcal')}
-          />
-          <TextField
-            label={t('products.form.nutrition.protein')}
-            value={numeric.protein}
-            onChangeText={value => setField('protein', value)}
-            keyboardType="decimal-pad"
-            errorText={numericFieldError('protein')}
-          />
-          <TextField
-            label={t('products.form.nutrition.fat')}
-            value={numeric.fat}
-            onChangeText={value => setField('fat', value)}
-            keyboardType="decimal-pad"
-            errorText={numericFieldError('fat')}
-          />
-          <TextField
-            label={t('products.form.nutrition.saturatedFat')}
-            value={numeric.saturatedFat}
-            onChangeText={value => setField('saturatedFat', value)}
-            keyboardType="decimal-pad"
-            errorText={numericFieldError('saturatedFat')}
-          />
-          <TextField
-            label={t('products.form.nutrition.carbs')}
-            value={numeric.carbs}
-            onChangeText={value => setField('carbs', value)}
-            keyboardType="decimal-pad"
-            errorText={numericFieldError('carbs')}
-          />
-          <TextField
-            label={t('products.form.nutrition.sugars')}
-            value={numeric.sugars}
-            onChangeText={value => setField('sugars', value)}
-            keyboardType="decimal-pad"
-            errorText={numericFieldError('sugars')}
-          />
-          <TextField
-            label={t('products.form.nutrition.fiber')}
-            value={numeric.fiber}
-            onChangeText={value => setField('fiber', value)}
-            keyboardType="decimal-pad"
-            errorText={numericFieldError('fiber')}
-          />
-          <TextField
-            label={t('products.form.nutrition.salt')}
-            value={numeric.salt}
-            onChangeText={value => setField('salt', value)}
-            keyboardType="decimal-pad"
-            errorText={numericFieldError('salt')}
-          />
-          <TextField
-            label={t('products.form.nutrition.sodium')}
-            value={numeric.sodium}
-            onChangeText={value => setField('sodium', value)}
-            keyboardType="decimal-pad"
-            errorText={numericFieldError('sodium')}
-          />
-        </View>
+        {currentStep === 'micro' ? (
+          <View style={{gap: theme.spacing.md}}>
+            <Text variant="subtitle">{t('products.form.micro.title')}</Text>
+            <Text variant="caption" color="textSecondary">
+              {t('products.form.micro.description')}
+            </Text>
+            {MICRO_FORM_KEYS.map(key => (
+              <TextField
+                key={key}
+                label={t(`products.form.micro.${key}`)}
+                value={microFields[key]}
+                onChangeText={value => setMicroField(key, value)}
+                keyboardType="decimal-pad"
+                errorText={
+                  microErrorKey === key
+                    ? t('products.form.error.number')
+                    : undefined
+                }
+              />
+            ))}
+          </View>
+        ) : null}
 
-        <View style={{gap: theme.spacing.md}}>
-          <Text variant="subtitle">{t('products.form.micro.title')}</Text>
-          <Text variant="caption" color="textSecondary">
-            {t('products.form.micro.description')}
-          </Text>
-          {MICRO_FORM_KEYS.map(key => (
+        {currentStep === 'extras' ? (
+          <View style={{gap: theme.spacing.lg}}>
             <TextField
-              key={key}
-              label={t(`products.form.micro.${key}`)}
-              value={microFields[key]}
-              onChangeText={value => setMicroField(key, value)}
-              keyboardType="decimal-pad"
-              errorText={
-                microErrorKey === key
-                  ? t('products.form.error.number')
-                  : undefined
-              }
+              label={t('products.form.allergens.label')}
+              helperText={t('products.form.allergens.helper')}
+              value={allergens}
+              onChangeText={setAllergens}
             />
-          ))}
-        </View>
 
-        <TextField
-          label={t('products.form.allergens.label')}
-          helperText={t('products.form.allergens.helper')}
-          value={allergens}
-          onChangeText={setAllergens}
-        />
+            <TextField
+              label={t('products.form.ingredients.label')}
+              helperText={t('products.form.ingredients.helper')}
+              value={ingredientsText}
+              onChangeText={setIngredientsText}
+              multiline
+            />
 
-        <TextField
-          label={t('products.form.ingredients.label')}
-          helperText={t('products.form.ingredients.helper')}
-          value={ingredientsText}
-          onChangeText={setIngredientsText}
-          multiline
-        />
-
-        <TextField
-          label={t('products.form.notes.label')}
-          value={notes}
-          onChangeText={setNotes}
-          multiline
-        />
+            <TextField
+              label={t('products.form.notes.label')}
+              value={notes}
+              onChangeText={setNotes}
+              multiline
+            />
+          </View>
+        ) : null}
 
         {formError ? (
           <Text variant="caption" color="danger">
             {formError}
           </Text>
         ) : null}
+
+        <View style={{flexDirection: 'row', gap: theme.spacing.sm}}>
+          {stepIndex > 0 ? (
+            <Button
+              label={t('products.form.action.previous')}
+              variant="secondary"
+              fullWidth={false}
+              onPress={() => setStepIndex(stepIndex - 1)}
+            />
+          ) : null}
+          {stepIndex < WIZARD_STEPS.length - 1 ? (
+            <Button
+              label={t('products.form.action.next')}
+              fullWidth={false}
+              onPress={() => setStepIndex(stepIndex + 1)}
+            />
+          ) : null}
+        </View>
 
         <Button
           label={t('common.action.save')}

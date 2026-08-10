@@ -3,6 +3,7 @@ import {View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {useTranslation} from 'react-i18next';
+import {ChevronRight, Save} from 'lucide-react-native';
 
 import {Routes} from '@/app/navigation/routes';
 import type {AppStackParamList} from '@/app/navigation/types';
@@ -18,6 +19,7 @@ import {
   MealSlotDefinition,
   Sex,
   ShoppingGrouping,
+  UserSettings,
   UserSettingsDraft,
 } from '@/domain/types';
 import {
@@ -30,6 +32,7 @@ import {
   Chip,
   DateField,
   ExpandableSection,
+  ListItem,
   Screen,
   Text,
   TextField,
@@ -171,6 +174,45 @@ export function SettingsScreen() {
 
   const warnings = rules ? balanceRulesWarnings(rules) : [];
 
+  const isDirty = useMemo(() => {
+    if (settings.uid.length === 0 || adoptedUid.current !== settings.uid) {
+      return false;
+    }
+    return !draftMatchesSettings({
+      sex,
+      birthDate,
+      weight,
+      height,
+      activity,
+      dailyKcal,
+      macros,
+      mealSlots,
+      grouping,
+      controlsSide,
+      voiceAssistantEnabled,
+      ttsEnabled,
+      ttsRate,
+      cookingContinuousListen,
+      settings,
+    });
+  }, [
+    sex,
+    birthDate,
+    weight,
+    height,
+    activity,
+    dailyKcal,
+    macros,
+    mealSlots,
+    grouping,
+    controlsSide,
+    voiceAssistantEnabled,
+    ttsEnabled,
+    ttsRate,
+    cookingContinuousListen,
+    settings,
+  ]);
+
   const submit = async () => {
     setBirthDateError(undefined);
     setWeightError(undefined);
@@ -240,6 +282,8 @@ export function SettingsScreen() {
     toast.show({message: t('settings.home.saved'), tone: 'success'});
   };
 
+  const chevronColor = theme.colors.textSecondary;
+
   return (
     <Screen scrollable>
       <AppBar
@@ -254,6 +298,10 @@ export function SettingsScreen() {
             {t('settings.home.error')}
           </Text>
         ) : null}
+
+        <Text variant="caption" color="textSecondary">
+          {t('settings.home.dietSection')}
+        </Text>
 
         <ExpandableSection
           title={t('settings.home.profileTitle')}
@@ -323,27 +371,6 @@ export function SettingsScreen() {
                   }
                 />
               ))}
-            </View>
-          </View>
-
-          <View style={{gap: theme.spacing.sm}}>
-            <Text variant="caption" color="textSecondary">
-              {t('settings.controlsSide.label')}
-            </Text>
-            <Text variant="caption" color="textSecondary">
-              {t('settings.controlsSide.hint')}
-            </Text>
-            <View style={{flexDirection: 'row', gap: theme.spacing.sm}}>
-              <Chip
-                label={t('settings.controlsSide.left')}
-                selected={controlsSide === 'left'}
-                onPress={() => setControlsSide('left')}
-              />
-              <Chip
-                label={t('settings.controlsSide.right')}
-                selected={controlsSide === 'right'}
-                onPress={() => setControlsSide('right')}
-              />
             </View>
           </View>
         </ExpandableSection>
@@ -435,11 +462,26 @@ export function SettingsScreen() {
           </View>
         </ExpandableSection>
 
-        {error ? (
-          <Text variant="caption" color="danger">
-            {error}
-          </Text>
-        ) : null}
+        <Text variant="caption" color="textSecondary">
+          {t('settings.home.appSection')}
+        </Text>
+
+        <ExpandableSection
+          title={t('settings.home.controlsSideTitle')}
+          description={t('settings.controlsSide.hint')}>
+          <View style={{flexDirection: 'row', gap: theme.spacing.sm}}>
+            <Chip
+              label={t('settings.controlsSide.left')}
+              selected={controlsSide === 'left'}
+              onPress={() => setControlsSide('left')}
+            />
+            <Chip
+              label={t('settings.controlsSide.right')}
+              selected={controlsSide === 'right'}
+              onPress={() => setControlsSide('right')}
+            />
+          </View>
+        </ExpandableSection>
 
         <ExpandableSection
           title={t('settings.pin.title')}
@@ -490,16 +532,33 @@ export function SettingsScreen() {
           </View>
         </ExpandableSection>
 
-        <Button
-          label={t('common.action.save')}
-          onPress={() => void submit()}
-          loading={isSaving}
-        />
+        <View
+          style={{
+            borderWidth: 1,
+            borderColor: theme.colors.outline,
+            borderRadius: theme.radius.md,
+            overflow: 'hidden',
+            backgroundColor: theme.colors.surface,
+          }}>
+          <ListItem
+            title={t('settings.dataSources.open')}
+            trailing={<ChevronRight size={20} color={chevronColor} />}
+            onPress={() => navigation.navigate(Routes.dataSources)}
+          />
+        </View>
+
+        {error ? (
+          <Text variant="caption" color="danger">
+            {error}
+          </Text>
+        ) : null}
 
         <Button
-          label={t('settings.dataSources.open')}
-          variant="secondary"
-          onPress={() => navigation.navigate(Routes.dataSources)}
+          label={t('common.action.save')}
+          icon={Save}
+          onPress={() => void submit()}
+          loading={isSaving}
+          disabled={!isDirty || isSaving}
         />
       </View>
     </Screen>
@@ -532,4 +591,99 @@ function optionalPositive(raw: string): number | undefined | 'invalid' {
   }
   const parsed = parseDecimal(raw);
   return parsed === undefined || parsed <= 0 ? 'invalid' : parsed;
+}
+
+function sameOptionalNumber(
+  raw: string,
+  stored: number | undefined,
+): boolean {
+  if (raw.trim().length === 0) {
+    return stored === undefined;
+  }
+  const parsed = parseDecimal(raw);
+  return parsed !== undefined && parsed === stored;
+}
+
+function sameMacroRange(
+  input: {min: string; max: string},
+  range: {minPct: number; maxPct: number},
+): boolean {
+  return (
+    parseDecimal(input.min) === range.minPct &&
+    parseDecimal(input.max) === range.maxPct
+  );
+}
+
+function draftMatchesSettings(args: {
+  sex: Sex | undefined;
+  birthDate: string;
+  weight: string;
+  height: string;
+  activity: ActivityLevel | undefined;
+  dailyKcal: string;
+  macros: MacroInputs;
+  mealSlots: MealSlotDefinition[];
+  grouping: ShoppingGrouping;
+  controlsSide: ControlsSide;
+  voiceAssistantEnabled: boolean;
+  ttsEnabled: boolean;
+  ttsRate: number;
+  cookingContinuousListen: boolean;
+  settings: UserSettings;
+}): boolean {
+  const {settings} = args;
+  const trimmedBirth = args.birthDate.trim();
+  const birthDate =
+    trimmedBirth.length > 0 ? trimmedBirth : undefined;
+
+  if (args.sex !== settings.sex) {
+    return false;
+  }
+  if (birthDate !== settings.birthDate) {
+    return false;
+  }
+  if (!sameOptionalNumber(args.weight, settings.weightKg)) {
+    return false;
+  }
+  if (!sameOptionalNumber(args.height, settings.heightCm)) {
+    return false;
+  }
+  if (args.activity !== settings.activityLevel) {
+    return false;
+  }
+  if (!sameOptionalNumber(args.dailyKcal, settings.balanceRules.dailyKcalTarget)) {
+    return false;
+  }
+  if (
+    !sameMacroRange(args.macros.protein, settings.balanceRules.protein) ||
+    !sameMacroRange(args.macros.carbs, settings.balanceRules.carbs) ||
+    !sameMacroRange(args.macros.fat, settings.balanceRules.fat)
+  ) {
+    return false;
+  }
+  if (
+    JSON.stringify(reindexMealSlots(args.mealSlots)) !==
+    JSON.stringify(reindexMealSlots(settings.mealSlots))
+  ) {
+    return false;
+  }
+  if (args.grouping !== settings.shoppingGrouping) {
+    return false;
+  }
+  if (args.controlsSide !== settings.controlsSide) {
+    return false;
+  }
+  if (args.voiceAssistantEnabled !== settings.voiceAssistantEnabled) {
+    return false;
+  }
+  if (args.ttsEnabled !== settings.ttsEnabled) {
+    return false;
+  }
+  if (args.ttsRate !== settings.ttsRate) {
+    return false;
+  }
+  if (args.cookingContinuousListen !== settings.cookingContinuousListen) {
+    return false;
+  }
+  return true;
 }

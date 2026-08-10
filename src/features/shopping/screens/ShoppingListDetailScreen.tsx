@@ -27,6 +27,7 @@ import {ProductPickerSheet} from '@/features/products/components/ProductPickerSh
 import {useProductsStore} from '@/features/products/store/useProductsStore';
 import {formatQuantity} from '@/features/shared/format/quantity';
 import {createLocalId} from '@/features/shared/id';
+import {CATEGORY_ICON} from '@/features/shared/i18n/categoryIcons';
 import {
   CATEGORY_LABEL_KEY,
   CONVERSION_ERROR_LABEL_KEY,
@@ -342,109 +343,119 @@ export function ShoppingListDetailScreen() {
     navigation.goBack();
   };
 
-  const renderItem = ({item}: {item: ShoppingListItem}) => (
-    <View
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: theme.spacing.md,
-        paddingHorizontal: theme.spacing.lg,
-        paddingVertical: theme.spacing.sm,
-      }}>
-      <Pressable
-        onPress={() => toggleChecked(item)}
-        accessibilityRole="checkbox"
-        accessibilityState={{checked: item.isChecked}}
-        accessibilityLabel={labelOf(item)}
+  const renderItem = ({item}: {item: ShoppingListItem}) => {
+    const CategoryIcon = CATEGORY_ICON[item.category];
+    return (
+      <View
         style={{
-          flex: 1,
           flexDirection: 'row',
           alignItems: 'center',
           gap: theme.spacing.md,
-          minHeight: minTouchSize,
+          paddingHorizontal: theme.spacing.lg,
+          paddingVertical: theme.spacing.sm,
         }}>
-        {item.isChecked ? (
-          <Check size={22} color={theme.colors.success} />
-        ) : (
-          <Square size={22} color={theme.colors.outline} />
-        )}
-
-        <View style={{flex: 1, gap: 2}}>
-          <Text
-            variant={item.isChecked ? 'body' : 'bodyStrong'}
-            color={item.isChecked ? 'textDisabled' : 'textPrimary'}>
-            {labelOf(item)}
-          </Text>
-          <Text variant="caption" color="textSecondary">
-            {formatQuantity(
-              item.quantity,
-              t(UNIT_LABEL_KEY[item.quantity.unit]),
-            )}
-          </Text>
-          {item.sources.map((source, index) => (
-            <Text
-              key={`${source.kind}-${source.refId ?? index}`}
-              variant="caption"
-              color="textSecondary">
-              {source.kind === 'manual' || source.kind === 'voice'
-                ? t(SOURCE_LABEL_KEY[source.kind])
-                : t(SOURCE_LABEL_KEY[source.kind], {name: source.label ?? ''})}
-            </Text>
-          ))}
-          {item.productId === undefined ? (
-            <Badge label={t('recipes.detail.freeText')} tone="info" />
-          ) : null}
-          {item.substitution?.suggestedName ? (
-            <Badge
-              label={t('shopping.detail.substitution', {
-                name: item.substitution.suggestedName,
-              })}
-              tone="info"
-            />
-          ) : null}
-        </View>
-      </Pressable>
-
-      {!item.isChecked ? (
         <Pressable
-          onPress={() =>
-            navigation.navigate(Routes.aiSubstitute, {
-              missingName: labelOf(item),
-              amount: item.quantity.amount,
-              unit: item.quantity.unit,
-              shoppingListId: list.id,
-              shoppingItemId: item.id,
-            })
-          }
-          accessibilityRole="button"
-          accessibilityLabel={t('shopping.detail.action.aiSubstitute')}
+          onPress={() => toggleChecked(item)}
+          accessibilityRole="checkbox"
+          accessibilityState={{checked: item.isChecked}}
+          accessibilityLabel={labelOf(item)}
           style={{
+            flex: 1,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: theme.spacing.md,
             minHeight: minTouchSize,
-            justifyContent: 'center',
-            paddingHorizontal: theme.spacing.xs,
           }}>
-          <Text variant="caption" color="info">
-            {t('shopping.detail.action.aiSubstituteShort')}
-          </Text>
+          {item.isChecked ? (
+            <Check size={22} color={theme.colors.success} />
+          ) : (
+            <Square size={22} color={theme.colors.outline} />
+          )}
+          <CategoryIcon
+            size={20}
+            color={
+              item.isChecked
+                ? theme.colors.textDisabled
+                : theme.colors.primary
+            }
+          />
+          <View style={{flex: 1, gap: 2}}>
+            <Text
+              variant={item.isChecked ? 'body' : 'bodyStrong'}
+              color={item.isChecked ? 'textDisabled' : 'textPrimary'}>
+              {labelOf(item)}
+            </Text>
+            <Text variant="caption" color="textSecondary">
+              {formatQuantity(
+                item.quantity,
+                t(UNIT_LABEL_KEY[item.quantity.unit]),
+              )}
+            </Text>
+            {item.sources.map((source, index) => (
+              <Text
+                key={`${source.kind}-${source.refId ?? index}`}
+                variant="caption"
+                color="textSecondary">
+                {source.kind === 'manual' || source.kind === 'voice'
+                  ? t(SOURCE_LABEL_KEY[source.kind])
+                  : t(SOURCE_LABEL_KEY[source.kind], {name: source.label ?? ''})}
+              </Text>
+            ))}
+            {item.productId === undefined ? (
+              <Badge label={t('recipes.detail.freeText')} tone="info" />
+            ) : null}
+            {item.substitution?.suggestedName ? (
+              <Badge
+                label={t('shopping.detail.substitution', {
+                  name: item.substitution.suggestedName,
+                })}
+                tone="info"
+              />
+            ) : null}
+          </View>
         </Pressable>
-      ) : null}
 
-      <Pressable
-        onPress={() => openEditSheet(item)}
-        accessibilityRole="button"
-        accessibilityLabel={t('common.action.edit')}
-        style={{
-          width: minTouchSize,
-          height: minTouchSize,
-          alignItems: 'center',
-          justifyContent: 'center',
-          // Przyciski trailing nie wchodzą pod SideActionRail (szyna prawa).
-          marginRight: controlsSide === 'right' ? buttonGutter : 0,
-        }}>
-        <Pencil size={20} color={theme.colors.textSecondary} />
-      </Pressable>
-    </View>
-  );
+        {!item.isChecked ? (
+          <Pressable
+            onPress={() =>
+              navigation.navigate(Routes.aiSubstitute, {
+                missingName: labelOf(item),
+                amount: item.quantity.amount,
+                unit: item.quantity.unit,
+                shoppingListId: list.id,
+                shoppingItemId: item.id,
+              })
+            }
+            accessibilityRole="button"
+            accessibilityLabel={t('shopping.detail.action.aiSubstitute')}
+            style={{
+              minHeight: minTouchSize,
+              justifyContent: 'center',
+              paddingHorizontal: theme.spacing.xs,
+            }}>
+            <Text variant="caption" color="info">
+              {t('shopping.detail.action.aiSubstituteShort')}
+            </Text>
+          </Pressable>
+        ) : null}
+
+        <Pressable
+          onPress={() => openEditSheet(item)}
+          accessibilityRole="button"
+          accessibilityLabel={t('common.action.edit')}
+          style={{
+            width: minTouchSize,
+            height: minTouchSize,
+            alignItems: 'center',
+            justifyContent: 'center',
+            // Przyciski trailing nie wchodzą pod SideActionRail (szyna prawa).
+            marginRight: controlsSide === 'right' ? buttonGutter : 0,
+          }}>
+          <Pencil size={20} color={theme.colors.textSecondary} />
+        </Pressable>
+      </View>
+    );
+  };
 
   const hasFreeTextItems = list.items.some(
     item => item.productId === undefined,

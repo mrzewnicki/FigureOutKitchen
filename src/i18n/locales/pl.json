@@ -283,6 +283,15 @@
     "form": {
       "addTitle": "Nowy produkt",
       "editTitle": "Edytuj produkt",
+      "progress": "Krok {{current}} z {{total}}",
+      "optionalHint": "Dane do przeliczeń, wartości odżywcze i mikroelementy są opcjonalne — zielony znacznik oznacza, że sekcja ma dane (np. ze skanu).",
+      "step": {
+        "basics": "Podstawy",
+        "measurement": "Przeliczenia",
+        "nutrition": "Odżywcze",
+        "micro": "Mikro",
+        "extras": "Dodatki"
+      },
       "name": {
         "label": "Nazwa",
         "placeholder": "np. Śmietana 18%"
@@ -355,7 +364,9 @@
       "action": {
         "archive": "Przenieś do archiwum",
         "restore": "Przywróć z archiwum",
-        "delete": "Usuń trwale"
+        "delete": "Usuń trwale",
+        "previous": "Wstecz",
+        "next": "Dalej"
       },
       "archiveHint": "Archiwum ukrywa produkt z list, ale zachowuje historię i powiązania.",
       "archiveInsteadOfDelete": "Ten produkt jest używany (spiżarnia, przepis, zakupy lub kalendarz), więc nie da się go usunąć. Możesz go zarchiwizować.",
@@ -1009,6 +1020,8 @@
   "settings": {
     "home": {
       "title": "Ustawienia",
+      "dietSection": "Dieta",
+      "appSection": "Aplikacja",
       "profileTitle": "Profil",
       "profileHint": "Dane profilu służą tylko kalkulatorom zapotrzebowania. Nic nie wysyłamy dalej.",
       "mealsTitle": "Posiłki",
@@ -1017,6 +1030,7 @@
       "dayPlanHint": "Ustal, ile posiłków jesz dziennie — kalendarz ułoży dzień według tej listy. Zmiana nie usuwa już zaplanowanych posiłków.",
       "shoppingTitle": "Lista zakupów",
       "shoppingHint": "Domyślne grupowanie nowych list.",
+      "controlsSideTitle": "Strona przycisków",
       "rulesTitle": "Posiłki",
       "rulesHint": "Udział makroskładników w kaloriach posiłku. Domyślnie 20–30% białka, 40–50% węglowodanów, 20–30% tłuszczu.",
       "listsTitle": "Lista zakupów",

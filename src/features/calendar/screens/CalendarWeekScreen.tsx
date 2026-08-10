@@ -208,7 +208,7 @@ export function CalendarWeekScreen() {
         }
       />
 
-      <View style={{gap: theme.spacing.lg}}>
+      <View style={{gap: theme.spacing.lg, paddingBottom: theme.spacing.xxxl}}>
         <View
           style={{
             flexDirection: 'row',

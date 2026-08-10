@@ -83,13 +83,22 @@ Resolver: `src/services/food/foodSourceResolver.ts` / `lookupByBarcode.ts`.
    polami z draftu OFF (nazwa, marka, kategoria, opakowanie, makro/mikro,
    alergeny, skład, kod). Użytkownik może poprawić przed zapisem.
 3. Każdy nowy kod dopisujemy do product.barcodes (także „dopisz do istniejącego”)
-4. Skanowanie seryjne: „Skanuj kolejny” wraca do skanera bez wychodzenia ze stosu
-5. Wejścia: Lodówka (szyna) oraz Katalog produktów (szyna)
+4. Utworzenie produktu ze skanu jest **idempotentne** względem kodu:
+   lokalny katalog → zapytanie Firestore → dopiero wtedy `create`.
+   Po create `lastLookup` przechodzi na `source: 'catalog'`, żeby ponowne
+   „Dodaj” nie tworzyło duplikatu. Double-tap blokuje `useRef` lock.
+5. Skanowanie seryjne: „Skanuj kolejny” wraca do skanera bez wychodzenia ze stosu
+6. Wejścia: Lodówka (szyna) oraz Katalog produktów (szyna)
 ```
 
 Wymagania UX skanera: ramka celownicza, informacja zwrotna (podwójna wibracja)
 po odczycie, debounce ~1,8 s, obsługa braku uprawnień do kamery, pole kodu
 zawsze widoczne (focus w polu wstrzymuje skanowanie kamery).
+
+Formularz produktu (`Products.Form`) to kreator kroków: podstawy, opcjonalne
+przeliczenia / wartości odżywcze / mikro (zielony check gdy sekcja ma dane,
+szary gdy pusta — można pominąć i zapisać), dodatki. Listy produktów pokazują
+ikonę kategorii (Lucide) na lewo od nazwy.
 
 ## Poskładaj z lodówki
 

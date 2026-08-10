@@ -39,8 +39,8 @@ w stosie nawigacji, bo w arkuszu byłyby ciasne.
 |---|---|---|---|
 | 1.1 | Model i repozytorium produktów | **done** | Typy w `src/domain/types/`, kodeki z walidacją `zod` (`src/data/codecs/`) + 23 testy mapperów, repozytorium na modularnym API Firestore z nasłuchem `onSnapshot` |
 | 1.2 | Normalizacja i wyszukiwanie | **done** | `normalize()` z jawną mapą polskich diakrytyków (`ł` i `ą` nie rozkładają się przez NFD), `matchByName`: dokładne → prefiks → zawieranie → Levenshtein z limitem; 17 testów |
-| 1.3 | Lista produktów | **done** | `ProductListScreen`: `FlatList`, wyszukiwarka, filtr kategorii (tylko kategorie faktycznie użyte), przełącznik archiwum, stan pusty z akcją |
-| 1.4 | Dodanie / edycja produktu | **done** | `ProductFormScreen`: nazwa, marka, aliasy, kategoria, jednostka domyślna, dane konwersji (gęstość, gramatura sztuki, opakowanie), wartości odżywcze z etykiety, `source.provider='user'` |
+| 1.3 | Lista produktów | **done** | `ProductListScreen`: `FlatList`, wyszukiwarka, filtr kategorii (tylko kategorie faktycznie użyte), ikony kategorii (Lucide) na lewo od nazwy, przełącznik archiwum, stan pusty z akcją |
+| 1.4 | Dodanie / edycja produktu | **done** | `ProductFormScreen`: kreator kroków (podstawy + opcjonalne przeliczenia/odżywcze/mikro z checkami + dodatki); zapis bez wchodzenia w opcjonalne; nazwa, marka, aliasy, kategoria, jednostka, `source.provider='user'` |
 | 1.5 | Archiwizacja produktu | **done** | Usuwania nie ma wcale — jedyną operacją jest archiwum, a produkt używany w spiżarni informuje o tym wprost w formularzu |
 
 ---
@@ -79,7 +79,7 @@ w stosie nawigacji, bo w arkuszu byłyby ciasne.
 
 | # | Funkcja | Status | Kryteria akceptacji |
 |---|---|---|---|
-| 4.1 | Ustawienia użytkownika | **done** | `SettingsScreen`: profil (płeć, data urodzenia, waga, wzrost, aktywność), reguły zbilansowanego posiłku (domyślnie 20–30/40–50/20–30) z walidacją zakresów, grupowanie listy zakupów; kodek ustawień (5 testów) |
+| 4.1 | Ustawienia użytkownika | **done** | `SettingsScreen`: grupy Dieta / Aplikacja; Zapisz z ikoną tylko gdy `isDirty`; źródła danych jako ListItem; PIN osobno; profil, reguły posiłku, grupowanie zakupów |
 | 4.2 | Kalkulacje odżywcze (domain) | **done** | `productNutrition` (8 testów) i `recipeNutrition` z `coverage` (7 testów) wg `docs/04 §2–3`, braki danych zgłaszane jawnie |
 | 4.3 | Bilans makro | **done** | `macroBalance` wg `§4`, statusy balanced / near / unbalanced, rozbieżność kcal z etykiety; 11 testów |
 | 4.4 | Wartości odżywcze w przepisie | **done** | `NutritionSummary` na porcję z `NutritionBar` i pokryciem danych, cache w dokumencie przepisu z `inputsHash` (`useRecipeNutrition`) |

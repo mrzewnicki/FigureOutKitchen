@@ -3,11 +3,13 @@ import {create} from 'zustand';
 import {
   createProduct as createProductInRepo,
   deleteProduct as deleteProductInRepo,
+  findProductByBarcode as findProductByBarcodeInRepo,
   observeProducts,
   setProductArchived,
   updateProduct as updateProductInRepo,
 } from '@/data/repositories/productRepository';
 import {canDeleteProduct} from '@/domain/products/canDeleteProduct';
+import {findProductByBarcode} from '@/domain/products/findByBarcode';
 import {Id, Product, ProductDraft} from '@/domain/types';
 import {usePlannedMealsStore} from '@/features/calendar/store/usePlannedMealsStore';
 import {useInventoryStore} from '@/features/pantry/store/useInventoryStore';
@@ -30,6 +32,13 @@ interface ProductsState {
   lastCreatedId?: Id;
   subscribe: () => () => void;
   create: (draft: ProductDraft) => Promise<Id | undefined>;
+  /**
+   * Idempotentne utworzenie po kodzie kreskowym: lokalny katalog → Firestore → create.
+   */
+  getOrCreateByBarcode: (
+    barcode: string,
+    draft: ProductDraft,
+  ) => Promise<Id | undefined>;
   update: (id: Id, draft: ProductDraft) => Promise<boolean>;
   setArchived: (id: Id, isArchived: boolean) => Promise<boolean>;
   remove: (id: Id) => Promise<DeleteProductResult>;
@@ -64,6 +73,33 @@ export const useProductsStore = create<ProductsState>((set, get) => ({
       console.error('Nie udało się zapisać produktu:', error);
       return undefined;
     }
+  },
+
+  getOrCreateByBarcode: async (barcode, draft) => {
+    const code = barcode.trim();
+    if (code.length === 0) {
+      return undefined;
+    }
+
+    const local = findProductByBarcode(get().products, code);
+    if (local) {
+      return local.id;
+    }
+
+    try {
+      const remote = await findProductByBarcodeInRepo(code);
+      if (remote) {
+        return remote.id;
+      }
+    } catch (error) {
+      console.error('Nie udało się sprawdzić kodu kreskowego:', error);
+    }
+
+    const merged: ProductDraft = {
+      ...draft,
+      barcodes: Array.from(new Set([...(draft.barcodes ?? []), code])),
+    };
+    return get().create(merged);
   },
 
   update: async (id, draft) => {

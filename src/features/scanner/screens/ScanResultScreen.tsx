@@ -1,4 +1,4 @@
-import React, {useMemo, useState} from 'react';
+import React, {useMemo, useRef, useState} from 'react';
 import {View} from 'react-native';
 import {useNavigation, useRoute} from '@react-navigation/native';
 import type {RouteProp} from '@react-navigation/native';
@@ -7,7 +7,9 @@ import {useTranslation} from 'react-i18next';
 
 import {Routes} from '@/app/navigation/routes';
 import type {AppStackParamList} from '@/app/navigation/types';
-import {ProductDraft} from '@/domain/types';
+import {findProductByBarcode} from '@/domain/products/findByBarcode';
+import {normalize} from '@/domain/search/normalize';
+import {Product, ProductDraft, SCHEMA_VERSION} from '@/domain/types';
 import {ProductPickerSheet} from '@/features/products/components/ProductPickerSheet';
 import {useProductsStore} from '@/features/products/store/useProductsStore';
 import {
@@ -31,6 +33,18 @@ const SOURCE_KEY = {
   none: 'scanner.result.source.none',
 } as const;
 
+function productFromDraft(id: string, draft: ProductDraft): Product {
+  const now = new Date();
+  return {
+    ...draft,
+    id,
+    nameNormalized: normalize(draft.name),
+    createdAt: now,
+    updatedAt: now,
+    schemaVersion: SCHEMA_VERSION,
+  };
+}
+
 export function ScanResultScreen() {
   const {t} = useTranslation();
   const theme = useTheme();
@@ -40,15 +54,19 @@ export function ScanResultScreen() {
   const toast = useToast();
 
   const lastLookup = useBarcodeScanStore(state => state.lastLookup);
+  const setLookup = useBarcodeScanStore(state => state.setLookup);
   const setPendingPantryProductId = useBarcodeScanStore(
     state => state.setPendingPantryProductId,
   );
-  const createProduct = useProductsStore(state => state.create);
+  const getOrCreateByBarcode = useProductsStore(
+    state => state.getOrCreateByBarcode,
+  );
   const updateProduct = useProductsStore(state => state.update);
   const products = useProductsStore(state => state.products);
 
   const [linking, setLinking] = useState(false);
   const [busy, setBusy] = useState(false);
+  const actionLock = useRef(false);
 
   const barcode = route.params.barcode;
   const lookup =
@@ -68,19 +86,51 @@ export function ScanResultScreen() {
     if (lookup?.product) {
       return lookup.product.id;
     }
+
+    const existing = findProductByBarcode(products, barcode);
+    if (existing) {
+      setLookup({
+        barcode,
+        source: 'catalog',
+        product: existing,
+      });
+      return existing.id;
+    }
+
     if (!lookup?.draft) {
       return undefined;
     }
+
     const draft: ProductDraft = {
       ...lookup.draft,
       barcodes: Array.from(
         new Set([...(lookup.draft.barcodes ?? []), barcode]),
       ),
     };
-    return createProduct(draft);
+    const productId = await getOrCreateByBarcode(barcode, draft);
+    if (!productId) {
+      return undefined;
+    }
+
+    const created =
+      findProductByBarcode(
+        useProductsStore.getState().products,
+        barcode,
+      ) ?? productFromDraft(productId, draft);
+
+    setLookup({
+      barcode,
+      source: 'catalog',
+      product: created,
+    });
+    return productId;
   };
 
   const onAddToPantry = async () => {
+    if (actionLock.current) {
+      return;
+    }
+    actionLock.current = true;
     setBusy(true);
     try {
       if (lookup?.source === 'none' || (!lookup?.product && !lookup?.draft)) {
@@ -96,6 +146,7 @@ export function ScanResultScreen() {
       navigation.navigate(Routes.pantryAddItem, {productId});
     } finally {
       setBusy(false);
+      actionLock.current = false;
     }
   };
 
@@ -104,10 +155,14 @@ export function ScanResultScreen() {
   };
 
   const onLinkToProduct = async (productId: string) => {
+    if (actionLock.current) {
+      return;
+    }
     const product = products.find(item => item.id === productId);
     if (!product) {
       return;
     }
+    actionLock.current = true;
     setBusy(true);
     try {
       const barcodes = Array.from(new Set([...product.barcodes, barcode]));
@@ -116,12 +171,19 @@ export function ScanResultScreen() {
         toast.show({message: t('scanner.error.saveProduct'), tone: 'danger'});
         return;
       }
+      const linked = {...product, barcodes};
+      setLookup({
+        barcode,
+        source: 'catalog',
+        product: linked,
+      });
       toast.show({message: t('scanner.result.linked'), tone: 'success'});
       setLinking(false);
       setPendingPantryProductId(productId);
       navigation.navigate(Routes.pantryAddItem, {productId});
     } finally {
       setBusy(false);
+      actionLock.current = false;
     }
   };
 

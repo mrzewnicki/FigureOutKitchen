@@ -3,6 +3,10 @@ import {useNavigation} from '@react-navigation/native';
 import type {NavigationProp, ParamListBase} from '@react-navigation/native';
 import {useTranslation} from 'react-i18next';
 
+import {
+  isCancelPhrase,
+  isConfirmPhrase,
+} from '@/domain/voice/confirmPhrases';
 import {parseCommand} from '@/domain/voice/parseCommand';
 import {ParsedVoiceCommand} from '@/domain/voice/types';
 import {useCookingSessionStore} from '@/features/cooking/store/useCookingSessionStore';
@@ -28,7 +32,9 @@ export function useVoiceAssistant() {
   const [listening, setListening] = useState(false);
   const [transcript, setTranscript] = useState<string | undefined>();
   const [feedback, setFeedback] = useState<string | undefined>();
-  const dialog = useVoiceDialogStore();
+  const awaitingConfirmation = useVoiceDialogStore(
+    state => state.awaitingConfirmation,
+  );
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const clearHideTimer = useCallback(() => {
@@ -99,6 +105,7 @@ export function useVoiceAssistant() {
 
   const runCommand = useCallback(
     async (command: ParsedVoiceCommand, confirmed?: boolean) => {
+      const dialog = useVoiceDialogStore.getState();
       if (dialog.isExpired()) {
         dialog.clear();
       }
@@ -113,7 +120,7 @@ export function useVoiceAssistant() {
       });
 
       if (result.kind === 'need_confirm') {
-        dialog.setPending(command, true);
+        useVoiceDialogStore.getState().setPending(command, true);
         const message = translate(result.messageKey ?? 'voice.mic.confirm');
         showFeedback(message, {durationMs: FEEDBACK_DIALOG_MS});
         await maybeSpeak(result.speakText ?? message);
@@ -121,13 +128,13 @@ export function useVoiceAssistant() {
       }
 
       if (result.kind === 'need_clarify') {
-        const canAsk = dialog.bumpClarify();
+        const canAsk = useVoiceDialogStore.getState().bumpClarify();
         if (!canAsk) {
-          dialog.clear();
+          useVoiceDialogStore.getState().clear();
           showFeedback(translate('voice.mic.notUnderstood'));
           return;
         }
-        dialog.setPending(command, false);
+        useVoiceDialogStore.getState().setPending(command, false);
         const message = translate(
           result.messageKey ?? 'voice.mic.notUnderstood',
           result.messageParams,
@@ -150,11 +157,11 @@ export function useVoiceAssistant() {
           showFeedback(stepText, {durationMs: FEEDBACK_DIALOG_MS});
           await maybeSpeak(stepText);
         }
-        dialog.clear();
+        useVoiceDialogStore.getState().clear();
         return;
       }
 
-      dialog.clear();
+      useVoiceDialogStore.getState().clear();
       if (result.messageKey) {
         const message = translate(result.messageKey, result.messageParams);
         showFeedback(message);
@@ -163,35 +170,44 @@ export function useVoiceAssistant() {
         dismissFeedback();
       }
     },
-    [dialog, dismissFeedback, maybeSpeak, navigation, showFeedback, t],
+    [dismissFeedback, maybeSpeak, navigation, showFeedback, t],
   );
+
+  const confirmPending = useCallback(async () => {
+    const dialog = useVoiceDialogStore.getState();
+    if (!dialog.awaitingConfirmation || !dialog.pending) {
+      return;
+    }
+    await runCommand(dialog.pending, true);
+  }, [runCommand]);
 
   const handleTranscript = useCallback(
     async (raw: string) => {
       setTranscript(raw);
-      const normalized = raw.trim().toLowerCase();
-      if (
-        dialog.awaitingConfirmation &&
-        dialog.pending &&
-        (normalized === 'tak' || normalized === 'potwierdzam')
-      ) {
-        await runCommand(dialog.pending, true);
-        return;
-      }
-      if (
-        dialog.awaitingConfirmation &&
-        (normalized === 'nie' || normalized === 'anuluj')
-      ) {
-        dialog.clear();
-        showFeedback(t('voice.mic.cancelled'));
-        await maybeSpeak(t('voice.mic.cancelled'));
+      const dialog = useVoiceDialogStore.getState();
+
+      if (dialog.awaitingConfirmation && dialog.pending) {
+        if (isConfirmPhrase(raw)) {
+          await runCommand(dialog.pending, true);
+          return;
+        }
+        if (isCancelPhrase(raw)) {
+          dialog.clear();
+          showFeedback(t('voice.mic.cancelled'));
+          await maybeSpeak(t('voice.mic.cancelled'));
+          return;
+        }
+        // Ani confirm, ani cancel — nie parsuj nowego intentu; ponów pytanie.
+        const message = t('voice.mic.confirm');
+        showFeedback(message, {durationMs: FEEDBACK_DIALOG_MS});
+        await maybeSpeak(message);
         return;
       }
 
       const command = await resolveCommand(raw);
       await runCommand(command, false);
     },
-    [dialog, maybeSpeak, resolveCommand, runCommand, showFeedback, t],
+    [maybeSpeak, resolveCommand, runCommand, showFeedback, t],
   );
 
   const startListening = useCallback(async () => {
@@ -236,7 +252,9 @@ export function useVoiceAssistant() {
     listening,
     transcript,
     feedback,
+    awaitingConfirmation,
     startListening,
+    confirmPending,
     dismissFeedback,
     stopSpeaking,
   };

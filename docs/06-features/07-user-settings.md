@@ -6,18 +6,25 @@
 
 ## Sekcje ekranu
 
-Ekran ustawień ma rozwijane sekcje (domyślnie zwinięte), żeby skrócić scroll:
+Ekran ustawień ma dwie grupy z nagłówkami, a w nich rozwijane sekcje
+(domyślnie zwinięte):
 
-| Sekcja | Zawartość |
-|---|---|
-| Profil | Płeć, data urodzenia, waga, wzrost, poziom aktywności, strona przycisków akcji (lewa/prawa) |
-| Posiłki | Reguły zbilansowanego posiłku, opcjonalny dzienny cel kcal |
-| Plan dnia | Liczba posiłków dziennie, nazwy slotów, opcjonalna godzina spożycia |
-| Lista zakupów | Domyślne grupowanie list |
-| Asystent głosowy | Włącz/wyłącz asystenta, TTS, prędkość mowy, ciągły nasłuch w gotowaniu |
-| Źródła danych | Atrybucje i informacja o pochodzeniu danych |
-| Dane i konto | Konto Google, eksport danych, wylogowanie (z potwierdzeniem) |
-| O aplikacji | Wersja, licencje bibliotek |
+| Grupa | Sekcja | Zawartość |
+|---|---|---|
+| Dieta | Profil | Płeć, data urodzenia, waga, wzrost, poziom aktywności |
+| Dieta | Posiłki | Reguły zbilansowanego posiłku, opcjonalny dzienny cel kcal |
+| Dieta | Plan dnia | Liczba posiłków dziennie, nazwy slotów, opcjonalna godzina spożycia |
+| Dieta | Lista zakupów | Domyślne grupowanie list |
+| Aplikacja | Strona przycisków | `controlsSide` lewa/prawa |
+| Aplikacja | Kod PIN | Ustawianie / zmiana / usuwanie PIN (zapis lokalny, niezależny od „Zapisz”) |
+| Aplikacja | Asystent głosowy | Włącz/wyłącz asystenta, TTS, prędkość mowy, ciągły nasłuch w gotowaniu |
+| Aplikacja | Źródła danych żywieniowych | Pozycja listy → ekran atrybucji OFF / USDA / PZH / EFSA |
+
+Przycisk **Zapisz** (ikona) jest aktywny tylko gdy lokalny draft różni się od
+zapisanych ustawień (`isDirty`). PIN nie wchodzi w dirty — zapisuje się
+osobno w swojej sekcji.
+
+Planowane (jeszcze nie w UI): Dane i konto, O aplikacji.
 
 ## Reguły zbilansowanego posiłku
 

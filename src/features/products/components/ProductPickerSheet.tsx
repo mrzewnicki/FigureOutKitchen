@@ -4,8 +4,10 @@ import {useTranslation} from 'react-i18next';
 
 import {matchByName} from '@/domain/search/matchName';
 import {Id, Product} from '@/domain/types';
+import {CATEGORY_ICON} from '@/features/shared/i18n/categoryIcons';
 import {CATEGORY_LABEL_KEY} from '@/features/shared/i18n/labels';
 import {ListItem, Sheet, Text, TextField} from '@/ui/components';
+import {useTheme} from '@/ui/theme';
 
 import {useProductsStore} from '../store/useProductsStore';
 
@@ -30,6 +32,7 @@ export function ProductPickerSheet({
   excludeIds,
 }: ProductPickerSheetProps) {
   const {t} = useTranslation();
+  const theme = useTheme();
   const [query, setQuery] = useState('');
 
   const products = useProductsStore(state => state.products);
@@ -72,19 +75,25 @@ export function ProductPickerSheet({
         </Text>
       ) : (
         <View>
-          {results.map(product => (
-            <ListItem
-              key={product.id}
-              title={product.name}
-              subtitle={[product.brand, t(CATEGORY_LABEL_KEY[product.category])]
-                .filter(Boolean)
-                .join(' · ')}
-              onPress={() => {
-                onSelect(product);
-                onClose();
-              }}
-            />
-          ))}
+          {results.map(product => {
+            const CategoryIcon = CATEGORY_ICON[product.category];
+            return (
+              <ListItem
+                key={product.id}
+                title={product.name}
+                subtitle={[product.brand, t(CATEGORY_LABEL_KEY[product.category])]
+                  .filter(Boolean)
+                  .join(' · ')}
+                leading={
+                  <CategoryIcon size={22} color={theme.colors.primary} />
+                }
+                onPress={() => {
+                  onSelect(product);
+                  onClose();
+                }}
+              />
+            );
+          })}
         </View>
       )}
     </Sheet>

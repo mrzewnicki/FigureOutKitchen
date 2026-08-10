@@ -36,6 +36,7 @@ rozstrzygnięta; klucz OpenAI z limitem budżetu skonfigurowany.
 | 2.4 | Ręczne wpisanie kodu | done | Fallback dla nieczytelnego kodu |
 | 2.5 | Dopisanie kodu do produktu | done | Nowy kod trafia do `product.barcodes`; jeden produkt może mieć wiele kodów |
 | 2.6 | Szybkie dodanie do spiżarni | done | Po rozpoznaniu od razu ekran ilości; skanowanie seryjne (kolejny kod bez wychodzenia) |
+| 2.7 | Idempotencja create po barcode | done | `getOrCreateByBarcode` + lock double-tap; po create `lastLookup` → catalog; formularz reuse kodu |
 
 ---
 

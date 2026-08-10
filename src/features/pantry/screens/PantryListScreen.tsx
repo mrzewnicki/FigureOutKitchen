@@ -22,6 +22,7 @@ import {
 import {useTheme} from '@/ui/theme';
 import {formatQuantity} from '@/features/shared/format/quantity';
 import {useRegisterSideRailActions} from '@/features/shared/hooks/useRegisterSideRailActions';
+import {CATEGORY_ICON} from '@/features/shared/i18n/categoryIcons';
 import {
   CATEGORY_LABEL_KEY,
   UNIT_LABEL_KEY,
@@ -86,12 +87,16 @@ export function PantryListScreen() {
   const renderEntry = ({item}: {item: PantryEntry}) => {
     const unitLabel = t(UNIT_LABEL_KEY[item.stock.canonical.unit]);
     const badge = expiryBadge(item);
+    const CategoryIcon = CATEGORY_ICON[item.product.category];
 
     return (
       <ListItem
         title={item.product.name}
         subtitle={t(CATEGORY_LABEL_KEY[item.product.category])}
         trailingText={formatQuantity(item.stock.canonical, unitLabel)}
+        leading={
+          <CategoryIcon size={22} color={theme.colors.primary} />
+        }
         trailing={
           badge ? (
             <Badge label={t(badge.labelKey, {count: badge.count})} tone={badge.tone} />

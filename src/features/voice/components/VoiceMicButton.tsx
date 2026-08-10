@@ -56,8 +56,18 @@ export function VoiceMicButton() {
       {voice.feedback ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={t('voice.mic.dismissFeedback')}
-          onPress={() => voice.dismissFeedback()}
+          accessibilityLabel={
+            voice.awaitingConfirmation
+              ? t('voice.mic.confirm')
+              : t('voice.mic.dismissFeedback')
+          }
+          onPress={() => {
+            if (voice.awaitingConfirmation) {
+              void voice.confirmPending();
+              return;
+            }
+            voice.dismissFeedback();
+          }}
           style={{
             position: 'absolute',
             bottom: 0,
@@ -96,17 +106,29 @@ export function VoiceMicButton() {
         onLongPress={() => {
           void voice.stopSpeaking();
         }}
-        style={{
+        style={({pressed}) => ({
           width: minTouchSize,
           height: minTouchSize,
           borderRadius: minTouchSize / 2,
           backgroundColor: voice.listening
             ? theme.colors.danger
-            : theme.colors.primary,
+            : theme.colors.surface,
+          borderWidth: 1,
+          borderColor: voice.listening
+            ? theme.colors.danger
+            : theme.colors.outline,
           alignItems: 'center',
           justifyContent: 'center',
-        }}>
-        <Mic size={20} color={theme.colors.textOnPrimary} />
+          opacity: pressed ? 0.75 : 1,
+        })}>
+        <Mic
+          size={22}
+          color={
+            voice.listening
+              ? theme.colors.textOnPrimary
+              : theme.colors.primary
+          }
+        />
       </Pressable>
     </View>
   );

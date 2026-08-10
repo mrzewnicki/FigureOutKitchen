@@ -10,6 +10,7 @@ import type {AppStackParamList} from '@/app/navigation/types';
 import {matchByName} from '@/domain/search/matchName';
 import {Product, ProductCategory, PRODUCT_CATEGORIES} from '@/domain/types';
 import {useRegisterSideRailActions} from '@/features/shared/hooks/useRegisterSideRailActions';
+import {CATEGORY_ICON} from '@/features/shared/i18n/categoryIcons';
 import {
   CATEGORY_LABEL_KEY,
   UNIT_LABEL_KEY,
@@ -90,16 +91,22 @@ export function ProductListScreen() {
     ]).map(match => match.item);
   }, [category, products, query, showArchived]);
 
-  const renderProduct = ({item}: {item: Product}) => (
-    <ListItem
-      title={item.name}
-      subtitle={[item.brand, t(CATEGORY_LABEL_KEY[item.category])]
-        .filter(Boolean)
-        .join(' · ')}
-      trailingText={t(UNIT_LABEL_KEY[item.defaultUnit])}
-      onPress={() => openForm(item.id)}
-    />
-  );
+  const renderProduct = ({item}: {item: Product}) => {
+    const CategoryIcon = CATEGORY_ICON[item.category];
+    return (
+      <ListItem
+        title={item.name}
+        subtitle={[item.brand, t(CATEGORY_LABEL_KEY[item.category])]
+          .filter(Boolean)
+          .join(' · ')}
+        trailingText={t(UNIT_LABEL_KEY[item.defaultUnit])}
+        leading={
+          <CategoryIcon size={22} color={theme.colors.primary} />
+        }
+        onPress={() => openForm(item.id)}
+      />
+    );
+  };
 
   return (
     <Screen padded={false}>

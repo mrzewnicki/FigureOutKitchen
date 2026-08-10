@@ -106,7 +106,13 @@ U: „Tak”
 
 Zasady:
 - Maksymalnie 2 pytania doprecyzowujące, potem przejście na formularz.
-- Akcje **zmieniające dane** wymagają potwierdzenia głosowego lub tapnięcia.
+- Akcje **zmieniające dane** wymagają potwierdzenia głosowego lub tapnięcia
+  w dymek feedback (gdy `awaitingConfirmation`).
+- Frazy potwierdzenia / anulowania: normalizacja STT (`trim`, małe litery,
+  strip końcowej interpunkcji) + dopasowanie prefiksu
+  (`src/domain/voice/confirmPhrases.ts`): „tak”, „potwierdzam”, „nie”, „anuluj”.
+- Gdy dialog czeka na potwierdzenie, inna wypowiedź **nie** startuje nowego
+  intentu — asystent ponawia „Potwierdzasz?”.
 - Akcje odczytu i nawigacji wykonują się bez potwierdzenia.
 - Kontekst dialogu wygasa po 30 s bezczynności.
 
@@ -125,7 +131,8 @@ prędkości w ustawieniach, brak czytania, gdy `ttsEnabled = false`.
 
 - Przycisk mikrofonu obecny na ekranach obsługujących komendy; ukryty, gdy
   `voiceAssistantEnabled = false`. Umieszczony w `SideActionRail`
-  (lewa/prawa wg `controlsSide`), nad paskiem zakładek.
+  (lewa/prawa wg `controlsSide`), nad paskiem zakładek. Idle: ten sam styl
+  co pozostałe FAB-y szyny (`surface` + `outline`); nasłuch: `danger`.
 - Tryb domyślny: push‑to‑talk (naciśnij i mów).
 - W trybie gotowania opcjonalny nasłuch ciągły z wyraźnym wskaźnikiem
   aktywnego mikrofonu.
