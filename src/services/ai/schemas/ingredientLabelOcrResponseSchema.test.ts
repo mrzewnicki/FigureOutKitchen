@@ -49,4 +49,15 @@ describe('parseIngredientLabelOcrResponse', () => {
     const parsed = parseIngredientLabelOcrResponse({confidence: 'low'});
     expect(parsed.ok).toBe(true);
   });
+
+  it('accepts optional barcodes from the label', () => {
+    const parsed = parseIngredientLabelOcrResponse({
+      confidence: 'medium',
+      barcodes: ['5901234123457'],
+    });
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) {
+      expect(parsed.value.barcodes).toEqual(['5901234123457']);
+    }
+  });
 });

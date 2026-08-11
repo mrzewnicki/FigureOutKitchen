@@ -2,41 +2,62 @@ import {create} from 'zustand';
 
 import {ComparableProductFields} from '@/domain/products/productFieldDiff';
 
+/** Maks. zdjęć etykiety w jednym wywołaniu OCR (koszt / timeout). */
+export const MAX_INGREDIENT_OCR_PHOTOS = 5;
+
 export interface IngredientScanPhoto {
   base64: string;
   mimeType: string;
+  /** Podgląd na ekranie stagingu (nie wysyłany do API). */
+  uri?: string;
 }
 
 interface IngredientScanStore {
-  photo?: IngredientScanPhoto;
+  photos: IngredientScanPhoto[];
   /** Migawka bieżącego stanu formularza przed OCR. */
   currentFields?: ComparableProductFields;
   /** Wynik po zatwierdzeniu przez użytkownika na ekranie przeglądu. */
   pendingPatch?: Partial<ComparableProductFields>;
-  /** Wejście z formularza — jeszcze bez zdjęcia (ekran z AppBar / anuluj). */
+  /** Wejście z formularza — jeszcze bez zdjęć (ekran z AppBar / anuluj). */
   prepareScan: (currentFields: ComparableProductFields) => void;
-  setPhoto: (photo: IngredientScanPhoto) => void;
-  clearPhoto: () => void;
+  addPhotos: (photos: IngredientScanPhoto[]) => void;
+  removePhotoAt: (index: number) => void;
+  clearPhotos: () => void;
   setPendingPatch: (patch: Partial<ComparableProductFields>) => void;
   consumePendingPatch: () => Partial<ComparableProductFields> | undefined;
   clear: () => void;
 }
 
 export const useIngredientScanStore = create<IngredientScanStore>((set, get) => ({
-  photo: undefined,
+  photos: [],
   currentFields: undefined,
   pendingPatch: undefined,
 
   prepareScan: currentFields =>
     set({
-      photo: undefined,
+      photos: [],
       currentFields,
       pendingPatch: undefined,
     }),
 
-  setPhoto: photo => set({photo, pendingPatch: undefined}),
+  addPhotos: incoming => {
+    const current = get().photos;
+    const room = MAX_INGREDIENT_OCR_PHOTOS - current.length;
+    if (room <= 0) {
+      return;
+    }
+    set({
+      photos: [...current, ...incoming.slice(0, room)],
+      pendingPatch: undefined,
+    });
+  },
 
-  clearPhoto: () => set({photo: undefined}),
+  removePhotoAt: index =>
+    set(state => ({
+      photos: state.photos.filter((_, i) => i !== index),
+    })),
+
+  clearPhotos: () => set({photos: []}),
 
   setPendingPatch: patch => set({pendingPatch: patch}),
 
@@ -45,7 +66,7 @@ export const useIngredientScanStore = create<IngredientScanStore>((set, get) => 
     if (patch) {
       set({
         pendingPatch: undefined,
-        photo: undefined,
+        photos: [],
         currentFields: undefined,
       });
     }
@@ -54,7 +75,7 @@ export const useIngredientScanStore = create<IngredientScanStore>((set, get) => 
 
   clear: () =>
     set({
-      photo: undefined,
+      photos: [],
       currentFields: undefined,
       pendingPatch: undefined,
     }),

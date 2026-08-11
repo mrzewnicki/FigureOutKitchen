@@ -3,7 +3,7 @@ import {ActivityIndicator, FlatList, View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {useTranslation} from 'react-i18next';
-import {Plus, ScanBarcode} from 'lucide-react-native';
+import {Camera, Plus, ScanBarcode} from 'lucide-react-native';
 
 import {Routes} from '@/app/navigation/routes';
 import type {AppStackParamList} from '@/app/navigation/types';
@@ -27,6 +27,7 @@ import {
   CATEGORY_LABEL_KEY,
   UNIT_LABEL_KEY,
 } from '@/features/shared/i18n/labels';
+import {useIngredientScanStore} from '@/features/products/store/useIngredientScanStore';
 
 import {PantryEntry, usePantryStock} from '../hooks/usePantryStock';
 
@@ -38,6 +39,7 @@ export function PantryListScreen() {
   const {t} = useTranslation();
   const theme = useTheme();
   const navigation = useNavigation<Navigation>();
+  const prepareScan = useIngredientScanStore(state => state.prepareScan);
 
   const {entries, isLoading, hasError} = usePantryStock();
   const [query, setQuery] = useState('');
@@ -45,6 +47,18 @@ export function PantryListScreen() {
 
   useRegisterSideRailActions(
     () => [
+      {
+        id: 'captureLabel',
+        icon: Camera,
+        accessibilityLabel: t('pantry.list.action.captureLabel'),
+        onPress: () => {
+          prepareScan({});
+          navigation.navigate(Routes.productIngredientScan, {
+            autoCapture: true,
+            pantryEntry: true,
+          });
+        },
+      },
       {
         id: 'scan',
         icon: ScanBarcode,
@@ -58,7 +72,7 @@ export function PantryListScreen() {
         onPress: () => navigation.navigate(Routes.pantryAddItem),
       },
     ],
-    [navigation, t],
+    [navigation, prepareScan, t],
   );
 
   const filtered = useMemo(() => {

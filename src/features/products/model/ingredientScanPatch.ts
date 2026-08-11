@@ -5,6 +5,7 @@ import {
   ProductFieldValue,
 } from '@/domain/products/productFieldDiff';
 import {IngredientLabelOcrResponse} from '@/services/ai/schemas';
+import {extractValidBarcodes} from '@/services/food/extractValidBarcodes';
 import {NutritionFacts, Unit} from '@/domain/types';
 
 /** Mapuje odpowiedź OCR na pola porównywalne z formularzem. */
@@ -23,6 +24,10 @@ export function ocrResponseToComparable(
   }
   if (response.allergens) {
     fields.allergens = response.allergens;
+  }
+  const barcodes = extractValidBarcodes(response.barcodes);
+  if (barcodes.length > 0) {
+    fields.barcodes = barcodes;
   }
   if (response.nutritionBasis) {
     fields.nutritionBasis = response.nutritionBasis;
@@ -104,6 +109,10 @@ function applyFieldToPatch(
   }
   if (field === 'allergens' && Array.isArray(value)) {
     patch.allergens = value;
+    return;
+  }
+  if (field === 'barcodes' && Array.isArray(value)) {
+    patch.barcodes = value;
     return;
   }
   if (field === 'nutritionBasis' && typeof value === 'string') {

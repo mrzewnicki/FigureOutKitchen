@@ -241,7 +241,18 @@ function guessCategory(product: Record<string, unknown>): ProductCategory {
   ]
     .join(' ')
     .toLowerCase();
+  // Nazwa jako zapas — OFF często ma tylko szeroki tag rodzica.
+  const name = (pickName(product) ?? '').toLowerCase();
+  const haystack = `${tags} ${name}`;
 
+  // Przyprawy przed warzywami (papryka mielona) i napojami.
+  if (
+    /spice|seasoning|herb|przypraw|zio[łl]|papryk|paprika|pieprz|curry|cynamon|oregano|bazyl|tymian|kminek|kurkum|chili|en:salts|en:peppers|en:dried-herbs/.test(
+      haystack,
+    )
+  ) {
+    return 'spices_herbs';
+  }
   if (/milk|dairy|cheese|yogurt|nabial/.test(tags)) {
     return 'dairy';
   }
@@ -260,7 +271,17 @@ function guessCategory(product: Record<string, unknown>): ProductCategory {
   if (/fish|ryb|seafood/.test(tags)) {
     return 'fish';
   }
-  if (/beverage|drink|napoj|water|juice/.test(tags)) {
+  // Nie łapać rodzica OFF `plant-based-foods-and-beverages` (zawiera „beverages”).
+  // Bez lookbehind — Hermes/emulator bywa kapryśny na `(?<!…)`.
+  const tagsWithoutPlantParent = tags.replace(
+    /plant-based-foods-and-beverages/g,
+    ' ',
+  );
+  if (
+    /(?:^|[\s,])en:beverages(?:[\s,]|$)|en:plant-based-beverages|en:waters\b|en:juices\b|en:sodas\b|en:hot-beverages\b|\bdrinks?\b|\bnapoj|\bnapój/.test(
+      tagsWithoutPlantParent,
+    )
+  ) {
     return 'beverages';
   }
   if (/snack|sweet|chocolate|ciast|cukier/.test(tags)) {

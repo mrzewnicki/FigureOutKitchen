@@ -8,40 +8,62 @@ import {AiResult} from '../types';
 import {toInvalidResponse, withDailyLimit} from '../withDailyLimit';
 
 const OCR_TIMEOUT_MS = 20_000;
+const OCR_MULTI_TIMEOUT_MS = 35_000;
+
+export interface ScanIngredientLabelImage {
+  base64: string;
+  mimeType: string;
+}
 
 export interface ScanIngredientLabelInput {
-  imageBase64: string;
-  mimeType: string;
+  /** Jedno lub więcej zdjęć tego samego opakowania (kolejność dowolna). */
+  images: ScanIngredientLabelImage[];
 }
 
 /**
  * AI #5 — OCR składu z etykiety. Model przepisuje widoczne pola; użytkownik
- * zatwierdza każde pole przed zapisem. Timeout 20 s (obraz).
+ * zatwierdza każde pole przed zapisem. Przy wielu zdjęciach łączy kontekst.
  */
 export async function scanIngredientLabel(
   input: ScanIngredientLabelInput,
   options?: {signal?: AbortSignal},
 ): Promise<AiResult<IngredientLabelOcrResponse>> {
+  const images = input.images.filter(
+    image => image.base64.trim().length > 0,
+  );
+  if (images.length === 0) {
+    return {
+      ok: false,
+      error: {
+        code: 'invalid_response',
+        message: 'No images provided for ingredient label OCR',
+      },
+    };
+  }
+
+  const multi = images.length > 1;
+
   return withDailyLimit(
     {
       useCase: 'ingredient_label_ocr',
-      promptSummary: 'ingredient_label_ocr:package_label',
+      promptSummary: `ingredient_label_ocr:package_label:x${images.length}`,
     },
     async () => {
       const completion = await completeChatJson({
         systemPrompt: INGREDIENT_LABEL_OCR_SYSTEM_PROMPT,
         userContent: JSON.stringify({
-          action:
-            'Odczytaj dane produktu z załączonego zdjęcia etykiety opakowania. Zwróć JSON zgodny ze schematem systemowym.',
+          action: multi
+            ? 'Odczytaj dane produktu z załączonych zdjęć etykiety. To ten sam produkt (różne kąty / miejsca nalepek). Połącz kontekst w jeden JSON zgodny ze schematem systemowym.'
+            : 'Odczytaj dane produktu z załączonego zdjęcia etykiety opakowania. Zwróć JSON zgodny ze schematem systemowym.',
+          imageCount: images.length,
+          mergeContext: multi,
         }),
-        images: [
-          {
-            base64: input.imageBase64,
-            mimeType: input.mimeType,
-          },
-        ],
+        images: images.map(image => ({
+          base64: image.base64,
+          mimeType: image.mimeType,
+        })),
         temperature: 0.1,
-        timeoutMs: OCR_TIMEOUT_MS,
+        timeoutMs: multi ? OCR_MULTI_TIMEOUT_MS : OCR_TIMEOUT_MS,
         signal: options?.signal,
       });
 
@@ -77,7 +99,7 @@ export async function scanIngredientLabel(
         ok: true,
         value: parsed.value,
         model: completion.value.model,
-        responseSummary: `ocr:${parsed.value.confidence}:${fields.join(',')}`,
+        responseSummary: `ocr:${parsed.value.confidence}:x${images.length}:${fields.join(',')}`,
         tokens: completion.value.tokens,
       };
     },

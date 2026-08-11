@@ -183,6 +183,7 @@ export function ProductFormScreen() {
   const shoppingLists = useShoppingStore(state => state.lists);
   const plannedMeals = usePlannedMealsStore(state => state.meals);
   const lastLookup = useBarcodeScanStore(state => state.lastLookup);
+  const clearLookup = useBarcodeScanStore(state => state.clearLookup);
   const prepareScan = useIngredientScanStore(state => state.prepareScan);
   const consumePendingPatch = useIngredientScanStore(
     state => state.consumePendingPatch,
@@ -281,6 +282,7 @@ export function ProductFormScreen() {
         setIngredientsText,
         setNutritionBasis,
         setPackageUnit,
+        setBarcodes,
         setNumeric,
         setMicroFields,
       });
@@ -392,6 +394,7 @@ export function ProductFormScreen() {
         .split(',')
         .map(item => item.trim())
         .filter(Boolean),
+      barcodes: barcodes.length > 0 ? barcodes : undefined,
       nutritionBasis,
       nutrition: hasNutrition ? nutrition : undefined,
       packageAmount:
@@ -597,6 +600,17 @@ export function ProductFormScreen() {
       return;
     }
 
+    // Ze skanu kodu: wróć od razu do skanera (seryjnie), nie do wyniku tego samego EAN.
+    const openedFromBarcodeScan = Boolean(barcodeParam) && !existing;
+    const canOpenScanner = navigation
+      .getState()
+      .routeNames.includes(Routes.pantryScanner);
+    if (openedFromBarcodeScan && canOpenScanner) {
+      clearLookup();
+      navigation.navigate(Routes.pantryScanner);
+      return;
+    }
+
     navigation.goBack();
   };
 
@@ -657,6 +671,12 @@ export function ProductFormScreen() {
 
       <View style={{gap: theme.spacing.lg}}>
         <View style={{gap: theme.spacing.sm}}>
+          <Button
+            label={t('products.form.ocr.scanAction')}
+            variant="secondary"
+            onPress={onScanIngredientLabel}
+            icon={Camera}
+          />
           <FormWizardSteps
             steps={WIZARD_STEPS.map((candidate, index) => {
               const optional = OPTIONAL_STEPS.has(candidate);
@@ -676,12 +696,6 @@ export function ProductFormScreen() {
               };
             })}
             onSelect={setStepIndex}
-          />
-          <Button
-            label={t('products.form.ocr.scanAction')}
-            variant="secondary"
-            onPress={onScanIngredientLabel}
-            icon={Camera}
           />
         </View>
         {currentStep === 'basics' ? (
@@ -1044,6 +1058,7 @@ function applyComparablePatch(
     setIngredientsText: (value: string) => void;
     setNutritionBasis: (value: NutritionBasis) => void;
     setPackageUnit: (value: Unit) => void;
+    setBarcodes: React.Dispatch<React.SetStateAction<string[]>>;
     setNumeric: React.Dispatch<React.SetStateAction<NumericFields>>;
     setMicroFields: React.Dispatch<React.SetStateAction<MicroFields>>;
   },
@@ -1059,6 +1074,11 @@ function applyComparablePatch(
   }
   if (patch.allergens !== undefined) {
     setters.setAllergens(patch.allergens.join(', '));
+  }
+  if (patch.barcodes !== undefined && patch.barcodes.length > 0) {
+    setters.setBarcodes(current =>
+      Array.from(new Set([...current, ...patch.barcodes!])),
+    );
   }
   if (patch.nutritionBasis !== undefined) {
     setters.setNutritionBasis(patch.nutritionBasis);

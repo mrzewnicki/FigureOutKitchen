@@ -41,6 +41,11 @@ export const ingredientLabelOcrResponseSchema = z
       .strict()
       .optional(),
     confidence: z.enum(['high', 'medium', 'low']),
+    /**
+     * Cyfry EAN-8 / EAN-13 widoczne na opakowaniu (AI przepisuje; walidacja
+     * checksum po stronie aplikacji — `extractValidBarcodes`).
+     */
+    barcodes: z.array(z.string().min(1)).optional(),
   })
   .strict();
 

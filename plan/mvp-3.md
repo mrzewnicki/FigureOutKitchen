@@ -74,12 +74,13 @@ rozstrzygnięta; klucz OpenAI z limitem budżetu skonfigurowany.
 
 | # | Funkcja | Status | Kryteria akceptacji |
 |---|---|---|---|
-| 5.1 | Transport multimodalny | done | `aiClient` przyjmuje opcjonalne obrazy (base64) w treści user; timeout OCR 20 s |
-| 5.2 | Schemat + prompt OCR | done | Zod bez `validateNoNutrition` (celowy wyjątek); prompt zakazuje szacowania/przeliczania |
-| 5.3 | Use case `scanIngredientLabel` | done | Limit dzienny + `AiRequestLog` (`ingredient_label_ocr`); testy schematu i audytu |
+| 5.1 | Transport multimodalny | done | `aiClient` przyjmuje tablicę obrazów (base64); timeout OCR 20 s / 35 s przy wielu zdjęciach |
+| 5.2 | Schemat + prompt OCR | done | Zod bez `validateNoNutrition` (celowy wyjątek); prompt łączy kontekst wielu zdjęć, zakazuje szacowania |
+| 5.3 | Use case `scanIngredientLabel` | done | Limit dzienny + audyt; `images[]` + `mergeContext`; testy schematu i multi-image |
 | 5.4 | Diff pól produktu | done | Czysta `diffProductFields` + testy; identyczne pomijane, różnice → UI |
-| 5.5 | Ekran przeglądu | done | `Products.IngredientScan`: wybór per pole (obecne vs OCR), domyślnie zachowaj obecne przy konflikcie |
-| 5.6 | Integracja z formularzem | done | Przycisk w `Products.Form`; zdjęcie tymczasowe; patch wraca do stanu formularza bez nadpisywania `source.provider` |
+| 5.5 | Ekran przeglądu | done | Staging do 5 zdjęć (aparat/galeria multi-select), potem wybór per pole (obecne vs OCR) |
+| 5.6 | Integracja z formularzem | done | Przycisk w `Products.Form`; zdjęcia tymczasowe; patch wraca bez nadpisywania `source.provider` |
+| 5.7 | OCR + EAN z lodówki | done | FAB aparatu na `Pantry.List`; AI zwraca opcjonalne `barcodes`; walidacja EAN → ScanResult lub Form |
 
 ---
 

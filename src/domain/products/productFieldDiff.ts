@@ -14,6 +14,8 @@ export interface ComparableProductFields {
   brand?: string;
   ingredientsText?: string;
   allergens?: string[];
+  /** EAN-8/13 z OCR — po walidacji checksum. */
+  barcodes?: string[];
   nutritionBasis?: NutritionBasis;
   nutrition?: NutritionFacts;
   packageAmount?: number;
@@ -36,6 +38,7 @@ export type ProductFieldPath =
   | 'brand'
   | 'ingredientsText'
   | 'allergens'
+  | 'barcodes'
   | 'nutritionBasis'
   | 'packageAmount'
   | 'packageUnit'
@@ -176,6 +179,22 @@ export function diffProductFields(
       pushDiff(
         diffs,
         'allergens',
+        hasPrevious ? previous : undefined,
+        next,
+        hasPrevious && allergensEqual(previous!, next),
+      );
+    }
+  }
+
+  if (scanned.barcodes !== undefined) {
+    const next = scanned.barcodes;
+    const previous =
+      current.barcodes !== undefined ? current.barcodes : undefined;
+    const hasPrevious = previous !== undefined && previous.length > 0;
+    if (next.length > 0 || hasPrevious) {
+      pushDiff(
+        diffs,
+        'barcodes',
         hasPrevious ? previous : undefined,
         next,
         hasPrevious && allergensEqual(previous!, next),

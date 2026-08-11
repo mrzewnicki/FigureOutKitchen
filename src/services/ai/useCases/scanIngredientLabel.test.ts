@@ -59,8 +59,7 @@ describe('scanIngredientLabel', () => {
     });
 
     const result = await scanIngredientLabel({
-      imageBase64: 'abc123',
-      mimeType: 'image/jpeg',
+      images: [{base64: 'abc123', mimeType: 'image/jpeg'}],
     });
 
     expect(mockWithDailyLimit).toHaveBeenCalledWith(
@@ -81,6 +80,35 @@ describe('scanIngredientLabel', () => {
     }
   });
 
+  it('sends merge context and longer timeout for multiple images', async () => {
+    mockCompleteChatJson.mockResolvedValue({
+      ok: true,
+      value: {
+        content: {confidence: 'high', name: 'Jogurt'},
+        model: 'gpt-4o-mini',
+      },
+    });
+
+    const result = await scanIngredientLabel({
+      images: [
+        {base64: 'a', mimeType: 'image/jpeg'},
+        {base64: 'b', mimeType: 'image/jpeg'},
+      ],
+    });
+
+    expect(mockCompleteChatJson).toHaveBeenCalledWith(
+      expect.objectContaining({
+        images: [
+          {base64: 'a', mimeType: 'image/jpeg'},
+          {base64: 'b', mimeType: 'image/jpeg'},
+        ],
+        timeoutMs: 35_000,
+        userContent: expect.stringContaining('"mergeContext":true'),
+      }),
+    );
+    expect(result.ok).toBe(true);
+  });
+
   it('returns invalid_response when schema fails', async () => {
     mockCompleteChatJson.mockResolvedValue({
       ok: true,
@@ -91,8 +119,7 @@ describe('scanIngredientLabel', () => {
     });
 
     const result = await scanIngredientLabel({
-      imageBase64: 'abc',
-      mimeType: 'image/jpeg',
+      images: [{base64: 'abc', mimeType: 'image/jpeg'}],
     });
 
     expect(result.ok).toBe(false);

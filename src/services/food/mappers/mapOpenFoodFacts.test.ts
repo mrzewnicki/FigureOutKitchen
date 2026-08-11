@@ -44,6 +44,48 @@ describe('mapOpenFoodFactsProduct', () => {
     expect(byCode?.draft.name).toBe('5901234123457');
     expect(byCode?.draft.source.confidence).toBe('low');
   });
+
+  it('mapuje paprykę Kamis jako przyprawy, nie napój (tag rodzica OFF)', () => {
+    const mapped = mapOpenFoodFactsProduct('5900085012345', {
+      product_name: 'Papryka słodka',
+      brands: 'Kamis',
+      categories_tags: [
+        'en:plant-based-foods-and-beverages',
+        'en:plant-based-foods',
+        'en:condiments',
+        'en:spices',
+        'en:paprika',
+      ],
+      nutriments: {},
+    });
+    expect(mapped?.draft.category).toBe('spices_herbs');
+  });
+
+  it('nie klasyfikuje rodzica plant-based-foods-and-beverages jako napój', () => {
+    const mapped = mapOpenFoodFactsProduct('1', {
+      product_name: 'Fasola',
+      categories_tags: [
+        'en:plant-based-foods-and-beverages',
+        'en:plant-based-foods',
+        'en:legumes',
+      ],
+      nutriments: {},
+    });
+    expect(mapped?.draft.category).not.toBe('beverages');
+  });
+
+  it('rozpoznaje napój po konkretnym tagu en:beverages', () => {
+    const mapped = mapOpenFoodFactsProduct('2', {
+      product_name: 'Sok jabłkowy',
+      categories_tags: [
+        'en:plant-based-foods-and-beverages',
+        'en:beverages',
+        'en:juices',
+      ],
+      nutriments: {},
+    });
+    expect(mapped?.draft.category).toBe('beverages');
+  });
 });
 
 describe('mapPackage', () => {

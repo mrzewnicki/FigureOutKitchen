@@ -82,13 +82,19 @@ Resolver: `src/services/food/foodSourceResolver.ts` / `lookupByBarcode.ts`.
    BRAK / ręczna edycja → `Products.Form` z automatycznie uzupełnionymi
    polami z draftu OFF (nazwa, marka, kategoria, opakowanie, makro/mikro,
    alergeny, skład, kod). Użytkownik może poprawić przed zapisem.
+   Po **Zapisz** wracamy od razu do `Pantry.Scanner` (skanowanie seryjne),
+   nie do `ScanResult` tego samego kodu.
 3. Każdy nowy kod dopisujemy do product.barcodes (także „dopisz do istniejącego”)
 4. Utworzenie produktu ze skanu jest **idempotentne** względem kodu:
    lokalny katalog → zapytanie Firestore → dopiero wtedy `create`.
    Po create `lastLookup` przechodzi na `source: 'catalog'`, żeby ponowne
    „Dodaj” nie tworzyło duplikatu. Double-tap blokuje `useRef` lock.
 5. Skanowanie seryjne: „Skanuj kolejny” wraca do skanera bez wychodzenia ze stosu
-6. Wejścia: Lodówka (szyna) oraz Katalog produktów (szyna)
+6. Wejścia: Lodówka i Katalog produktów (szyna: aparat etykiety + skaner EAN)
+7. Alternatywa „jedno zdjęcie”: FAB aparatu na `Pantry.List` → OCR etykiety (AI #5).
+   Gdy na zdjęciu widać EAN, AI zwraca `barcodes`; po walidacji checksum → ten sam
+   pipeline co skaner (`lookup` → `Pantry.ScanResult`), a pola OCR trafiają do
+   formularza jako `pendingPatch`. Bez EAN → od razu `Products.Form`.
 ```
 
 Wymagania UX skanera: ramka celownicza, informacja zwrotna (podwójna wibracja)

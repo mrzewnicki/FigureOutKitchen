@@ -3,7 +3,7 @@ import {ActivityIndicator, FlatList, View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {useTranslation} from 'react-i18next';
-import {Plus, ScanBarcode} from 'lucide-react-native';
+import {Camera, Plus, ScanBarcode} from 'lucide-react-native';
 
 import {Routes} from '@/app/navigation/routes';
 import type {AppStackParamList} from '@/app/navigation/types';
@@ -27,6 +27,7 @@ import {
 } from '@/ui/components';
 import {useTheme} from '@/ui/theme';
 
+import {useIngredientScanStore} from '../store/useIngredientScanStore';
 import {useProductsStore} from '../store/useProductsStore';
 
 type Navigation = NativeStackNavigationProp<AppStackParamList>;
@@ -35,6 +36,7 @@ export function ProductListScreen() {
   const {t} = useTranslation();
   const theme = useTheme();
   const navigation = useNavigation<Navigation>();
+  const prepareScan = useIngredientScanStore(state => state.prepareScan);
 
   const products = useProductsStore(state => state.products);
   const status = useProductsStore(state => state.status);
@@ -53,6 +55,18 @@ export function ProductListScreen() {
   useRegisterSideRailActions(
     () => [
       {
+        id: 'captureLabel',
+        icon: Camera,
+        accessibilityLabel: t('products.list.action.captureLabel'),
+        onPress: () => {
+          prepareScan({});
+          navigation.navigate(Routes.productIngredientScan, {
+            autoCapture: true,
+            pantryEntry: true,
+          });
+        },
+      },
+      {
         id: 'scan',
         icon: ScanBarcode,
         accessibilityLabel: t('products.list.action.scan'),
@@ -65,7 +79,7 @@ export function ProductListScreen() {
         onPress: () => openForm(),
       },
     ],
-    [navigation, t],
+    [navigation, prepareScan, t],
   );
 
   const usedCategories = useMemo(() => {

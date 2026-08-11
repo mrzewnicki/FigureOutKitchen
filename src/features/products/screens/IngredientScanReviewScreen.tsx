@@ -1,10 +1,12 @@
-import React, {useEffect, useMemo, useState} from 'react';
-import {View} from 'react-native';
-import {useNavigation} from '@react-navigation/native';
+import React, {useMemo, useRef, useState} from 'react';
+import {Image, Pressable, ScrollView, View} from 'react-native';
+import {useNavigation, useRoute} from '@react-navigation/native';
+import type {RouteProp} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {useTranslation} from 'react-i18next';
-import {Camera, Images} from 'lucide-react-native';
+import {Camera, Images, Sparkles, X} from 'lucide-react-native';
 
+import {Routes} from '@/app/navigation/routes';
 import type {AppStackParamList} from '@/app/navigation/types';
 import {
   diffProductFields,
@@ -17,23 +19,34 @@ import {
   PhotoSource,
   pickPhoto,
 } from '@/features/shared/media/pickPhoto';
+import {useBarcodeScanStore} from '@/features/scanner/store/useBarcodeScanStore';
 import {IngredientLabelOcrResponse} from '@/services/ai/schemas';
 import {scanIngredientLabel} from '@/services/ai/useCases/scanIngredientLabel';
+import {extractValidBarcodes} from '@/services/food/extractValidBarcodes';
+import {lookupProductByBarcode} from '@/services/food/lookupByBarcode';
 import {AppBar, Button, Screen, Text, useToast} from '@/ui/components';
-import {useTheme} from '@/ui/theme';
+import {minTouchSize, useTheme} from '@/ui/theme';
 
 import {FieldDiffRow} from '../components/FieldDiffRow';
 import {
   buildPatchFromSelections,
   ocrResponseToComparable,
 } from '../model/ingredientScanPatch';
-import {useIngredientScanStore} from '../store/useIngredientScanStore';
+import {
+  MAX_INGREDIENT_OCR_PHOTOS,
+  useIngredientScanStore,
+} from '../store/useIngredientScanStore';
 
 type Navigation = NativeStackNavigationProp<AppStackParamList>;
+type ScanRoute = RouteProp<
+  AppStackParamList,
+  typeof Routes.productIngredientScan
+>;
 
 const FIELD_LABEL_KEY = {
   name: 'ai.ingredientOcr.fieldLabel.name',
   brand: 'ai.ingredientOcr.fieldLabel.brand',
+  barcodes: 'ai.ingredientOcr.fieldLabel.barcodes',
   ingredientsText: 'ai.ingredientOcr.fieldLabel.ingredientsText',
   allergens: 'ai.ingredientOcr.fieldLabel.allergens',
   nutritionBasis: 'ai.ingredientOcr.fieldLabel.nutritionBasis',
@@ -73,34 +86,34 @@ export function IngredientScanReviewScreen() {
   const {t} = useTranslation();
   const theme = useTheme();
   const navigation = useNavigation<Navigation>();
+  const route = useRoute<ScanRoute>();
   const toast = useToast();
 
-  const photo = useIngredientScanStore(state => state.photo);
+  const autoCapture = route.params?.autoCapture === true;
+  const pantryEntry = route.params?.pantryEntry === true;
+
+  const photos = useIngredientScanStore(state => state.photos);
   const currentFields = useIngredientScanStore(state => state.currentFields);
-  const setPhoto = useIngredientScanStore(state => state.setPhoto);
-  const clearPhoto = useIngredientScanStore(state => state.clearPhoto);
+  const addPhotos = useIngredientScanStore(state => state.addPhotos);
+  const removePhotoAt = useIngredientScanStore(state => state.removePhotoAt);
+  const clearPhotos = useIngredientScanStore(state => state.clearPhotos);
   const setPendingPatch = useIngredientScanStore(state => state.setPendingPatch);
   const clear = useIngredientScanStore(state => state.clear);
+  const setLookup = useBarcodeScanStore(state => state.setLookup);
 
   const request = useAiRequest<IngredientLabelOcrResponse>();
   const [selections, setSelections] = useState<Record<string, boolean>>({});
   const [selectionsReady, setSelectionsReady] = useState(false);
   const [picking, setPicking] = useState(false);
+  /** Po starcie OCR zostajemy w trybie wyników, aż „Zrób inne zdjęcia”. */
+  const [analysisStarted, setAnalysisStarted] = useState(false);
+  /** Lookup EAN / nawigacja po OCR z lodówki/katalogu. */
+  const [routingBusy, setRoutingBusy] = useState(false);
+  const autoCaptureStarted = useRef(false);
 
-  useEffect(() => {
-    if (!photo) {
-      return;
-    }
-    setSelectionsReady(false);
-    void request.run(signal =>
-      scanIngredientLabel(
-        {imageBase64: photo.base64, mimeType: photo.mimeType},
-        {signal},
-      ),
-    );
-    // Jednorazowo przy nowym photo — nie re-run przy zmianie request.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [photo?.base64]);
+  const roomLeft = MAX_INGREDIENT_OCR_PHOTOS - photos.length;
+  const canAddMore = roomLeft > 0;
+  const busy = picking || request.loading || routingBusy;
 
   const diffs = useMemo(() => {
     if (!request.value || !currentFields) {
@@ -112,18 +125,17 @@ export function IngredientScanReviewScreen() {
     );
   }, [currentFields, request.value]);
 
-  useEffect(() => {
-    if (!request.value || selectionsReady) {
+  React.useEffect(() => {
+    if (!request.value || selectionsReady || pantryEntry) {
       return;
     }
     const next: Record<string, boolean> = {};
     for (const diff of diffs) {
-      // new → domyślnie dodaj; changed → domyślnie zachowaj obecną
       next[diff.field] = diff.status === 'new';
     }
     setSelections(next);
     setSelectionsReady(true);
-  }, [diffs, request.value, selectionsReady]);
+  }, [diffs, pantryEntry, request.value, selectionsReady]);
 
   const onApply = () => {
     const patch = buildPatchFromSelections(diffs, selections);
@@ -132,19 +144,168 @@ export function IngredientScanReviewScreen() {
   };
 
   const onBack = () => {
+    if (routingBusy) {
+      return;
+    }
     request.cancel();
     clear();
     navigation.goBack();
   };
 
-  const onPick = async (source: PhotoSource) => {
-    if (picking) {
+  const onPick = async (source: PhotoSource): Promise<boolean> => {
+    if (busy || !canAddMore) {
+      return false;
+    }
+    setPicking(true);
+    try {
+      const picked = await pickPhoto(source, {
+        includeBase64: true,
+        selectionLimit: source === 'library' ? roomLeft : 1,
+      });
+      if (picked.status === 'cancelled') {
+        return false;
+      }
+      if (picked.status === 'denied') {
+        toast.show({
+          message: t('products.form.ocr.error.denied'),
+          tone: 'warning',
+        });
+        return false;
+      }
+      if (picked.status === 'error') {
+        toast.show({
+          message: t('products.form.ocr.error.camera'),
+          tone: 'danger',
+        });
+        return false;
+      }
+      const next = picked.photos
+        .filter(photo => photo.base64)
+        .map(photo => ({
+          base64: photo.base64!,
+          mimeType: photo.mimeType ?? 'image/jpeg',
+          uri: photo.uri,
+        }));
+      if (next.length === 0) {
+        toast.show({
+          message: t('products.form.ocr.error.camera'),
+          tone: 'danger',
+        });
+        return false;
+      }
+      addPhotos(next);
+      if (photos.length + next.length >= MAX_INGREDIENT_OCR_PHOTOS) {
+        toast.show({
+          message: t('ai.ingredientOcr.maxPhotos', {
+            count: MAX_INGREDIENT_OCR_PHOTOS,
+          }),
+          tone: 'neutral',
+        });
+      }
+      return true;
+    } finally {
+      setPicking(false);
+    }
+  };
+
+  const finishPantryCapture = async (ocr: IngredientLabelOcrResponse) => {
+    setRoutingBusy(true);
+    try {
+      const patch = ocrResponseToComparable(ocr);
+      const barcode = extractValidBarcodes(ocr.barcodes)[0];
+
+      if (ocr.confidence !== 'high') {
+        toast.show({
+          message: t('ai.ingredientOcr.lowConfidenceWarning'),
+          tone: 'warning',
+        });
+      }
+
+      if (barcode) {
+        try {
+          const result = await lookupProductByBarcode(barcode);
+          if (result.ok) {
+            setLookup({
+              barcode,
+              source: result.value.source,
+              product: result.value.product,
+              draft: result.value.draft,
+              externalId: result.value.externalId,
+            });
+            if (!result.value.product) {
+              setPendingPatch(patch);
+            }
+          } else {
+            setLookup({barcode, source: 'none'});
+            setPendingPatch(patch);
+          }
+        } catch {
+          setLookup({barcode, source: 'none'});
+          setPendingPatch(patch);
+        }
+        navigation.replace(Routes.pantryScanResult, {barcode});
+        return;
+      }
+
+      setPendingPatch(patch);
+      navigation.replace(Routes.productForm, undefined);
+    } catch {
+      setRoutingBusy(false);
+      toast.show({
+        message: t('ai.error.generic'),
+        tone: 'danger',
+      });
+    }
+  };
+
+  const runOcrWithImages = async (
+    images: {base64: string; mimeType: string}[],
+  ) => {
+    if (images.length === 0 || request.loading || routingBusy) {
+      return;
+    }
+    setSelectionsReady(false);
+    setAnalysisStarted(true);
+    const result = await request.run(signal =>
+      scanIngredientLabel(
+        {
+          images: images.map(image => ({
+            base64: image.base64,
+            mimeType: image.mimeType,
+          })),
+        },
+        {signal},
+      ),
+    );
+    if (pantryEntry && result?.ok) {
+      await finishPantryCapture(result.value);
+    }
+  };
+
+  const runOcr = () => {
+    void runOcrWithImages(
+      photos.map(photo => ({
+        base64: photo.base64,
+        mimeType: photo.mimeType,
+      })),
+    );
+  };
+
+  const openCameraAndMaybeOcr = async () => {
+    if (busy) {
       return;
     }
     setPicking(true);
     try {
-      const picked = await pickPhoto(source, {includeBase64: true});
+      const picked = await pickPhoto('camera', {
+        includeBase64: true,
+        selectionLimit: 1,
+      });
       if (picked.status === 'cancelled') {
+        if (autoCapture && photos.length === 0) {
+          clear();
+          navigation.goBack();
+        }
         return;
       }
       if (picked.status === 'denied') {
@@ -152,25 +313,68 @@ export function IngredientScanReviewScreen() {
           message: t('products.form.ocr.error.denied'),
           tone: 'warning',
         });
+        if (autoCapture && photos.length === 0) {
+          clear();
+          navigation.goBack();
+        }
         return;
       }
-      if (picked.status === 'error' || !picked.photo.base64) {
+      if (picked.status === 'error' || !picked.photos[0]?.base64) {
         toast.show({
           message: t('products.form.ocr.error.camera'),
           tone: 'danger',
         });
+        if (autoCapture && photos.length === 0) {
+          clear();
+          navigation.goBack();
+        }
         return;
       }
-      setPhoto({
-        base64: picked.photo.base64,
-        mimeType: picked.photo.mimeType ?? 'image/jpeg',
-      });
+      const next = picked.photos
+        .filter(photo => photo.base64)
+        .map(photo => ({
+          base64: photo.base64!,
+          mimeType: photo.mimeType ?? 'image/jpeg',
+          uri: photo.uri,
+        }));
+      addPhotos(next);
+      if (pantryEntry) {
+        await runOcrWithImages(
+          next.map(photo => ({
+            base64: photo.base64,
+            mimeType: photo.mimeType,
+          })),
+        );
+      }
     } finally {
       setPicking(false);
     }
   };
 
-  // Brak sesji z formularza — nic do zrobienia.
+  React.useEffect(() => {
+    if (!autoCapture || !currentFields || autoCaptureStarted.current) {
+      return;
+    }
+    autoCaptureStarted.current = true;
+    // Sam setTimeout — InteractionManager na emulatorze bywa „wieczny”
+    // (nieskończone interakcje → spinner bez aparatu).
+    const timer = setTimeout(() => {
+      void openCameraAndMaybeOcr();
+    }, 450);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoCapture, currentFields]);
+
+  const onRetake = () => {
+    if (routingBusy) {
+      return;
+    }
+    request.reset();
+    setSelectionsReady(false);
+    setAnalysisStarted(false);
+    clearPhotos();
+  };
+
   if (!currentFields) {
     return (
       <Screen>
@@ -186,8 +390,8 @@ export function IngredientScanReviewScreen() {
     );
   }
 
-  // Przed zdjęciem: ekran z AppBar (anuluj) + wybór źródła.
-  if (!photo) {
+  // Staging: zbieranie 1..N zdjęć przed OCR.
+  if (!analysisStarted) {
     return (
       <Screen scrollable>
         <AppBar
@@ -196,26 +400,125 @@ export function IngredientScanReviewScreen() {
           backAccessibilityLabel={t('common.action.back')}
         />
         <View style={{gap: theme.spacing.md}}>
-          <Text variant="body" color="textSecondary">
-            {t('ai.ingredientOcr.captureHint')}
-          </Text>
-          <Button
-            label={t('ai.ingredientOcr.action.takePhoto')}
-            icon={Camera}
-            loading={picking}
-            onPress={() => {
-              void onPick('camera');
-            }}
-          />
-          <Button
-            label={t('ai.ingredientOcr.action.pickFromGallery')}
-            variant="secondary"
-            icon={Images}
-            loading={picking}
-            onPress={() => {
-              void onPick('library');
-            }}
-          />
+          {autoCapture ? (
+            <>
+              <AiRequestStatus loading={picking || routingBusy} error={null} />
+              {!picking && !routingBusy ? (
+                <Button
+                  label={t('ai.ingredientOcr.action.takePhoto')}
+                  icon={Camera}
+                  onPress={() => {
+                    void openCameraAndMaybeOcr();
+                  }}
+                />
+              ) : null}
+              <Button
+                label={t('common.action.cancel')}
+                variant="ghost"
+                onPress={onBack}
+              />
+            </>
+          ) : (
+            <Text variant="body" color="textSecondary">
+              {t('ai.ingredientOcr.captureHint')}
+            </Text>
+          )}
+
+          {photos.length > 0 ? (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{gap: theme.spacing.sm}}>
+              {photos.map((photo, index) => (
+                <View key={photo.uri ?? `photo-${index}`}>
+                  {photo.uri ? (
+                    <Image
+                      source={{uri: photo.uri}}
+                      style={{
+                        width: 88,
+                        height: 88,
+                        borderRadius: theme.radius.md,
+                        backgroundColor: theme.colors.surfaceVariant,
+                      }}
+                    />
+                  ) : (
+                    <View
+                      style={{
+                        width: 88,
+                        height: 88,
+                        borderRadius: theme.radius.md,
+                        backgroundColor: theme.colors.surfaceVariant,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}>
+                      <Text variant="caption">{index + 1}</Text>
+                    </View>
+                  )}
+                  {!autoCapture ? (
+                    <Pressable
+                      onPress={() => removePhotoAt(index)}
+                      accessibilityRole="button"
+                      accessibilityLabel={t(
+                        'ai.ingredientOcr.action.removePhoto',
+                      )}
+                      hitSlop={theme.spacing.sm}
+                      style={{
+                        position: 'absolute',
+                        top: -6,
+                        right: -6,
+                        width: minTouchSize * 0.55,
+                        height: minTouchSize * 0.55,
+                        borderRadius: theme.radius.pill,
+                        backgroundColor: theme.colors.danger,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}>
+                      <X size={14} color={theme.colors.textOnPrimary} />
+                    </Pressable>
+                  ) : null}
+                </View>
+              ))}
+            </ScrollView>
+          ) : null}
+
+          {!autoCapture && photos.length > 0 ? (
+            <Text variant="caption" color="textSecondary">
+              {t('ai.ingredientOcr.photoCount', {
+                count: photos.length,
+                max: MAX_INGREDIENT_OCR_PHOTOS,
+              })}
+            </Text>
+          ) : null}
+
+          {!autoCapture && canAddMore ? (
+            <>
+              <Button
+                label={t('ai.ingredientOcr.action.takePhoto')}
+                icon={Camera}
+                loading={picking}
+                onPress={() => {
+                  void onPick('camera');
+                }}
+              />
+              <Button
+                label={t('ai.ingredientOcr.action.pickFromGallery')}
+                variant="secondary"
+                icon={Images}
+                loading={picking}
+                onPress={() => {
+                  void onPick('library');
+                }}
+              />
+            </>
+          ) : null}
+
+          {!autoCapture && photos.length > 0 ? (
+            <Button
+              label={t('ai.ingredientOcr.action.analyze')}
+              icon={Sparkles}
+              onPress={runOcr}
+            />
+          ) : null}
         </View>
       </Screen>
     );
@@ -231,39 +534,33 @@ export function IngredientScanReviewScreen() {
 
       <View style={{gap: theme.spacing.md}}>
         <AiProposalBanner />
+        {photos.length > 1 ? (
+          <Text variant="caption" color="textSecondary">
+            {t('ai.ingredientOcr.multiPhotoHint', {count: photos.length})}
+          </Text>
+        ) : null}
 
         <AiRequestStatus
-          loading={request.loading}
-          error={request.error}
-          onCancel={request.cancel}
+          loading={request.loading || routingBusy}
+          error={routingBusy ? null : request.error}
+          onCancel={routingBusy ? undefined : request.cancel}
         />
 
-        {request.error && !request.loading ? (
+        {request.error && !request.loading && !routingBusy ? (
           <View style={{gap: theme.spacing.sm}}>
             <Button
               label={t('common.action.retry')}
-              onPress={() => {
-                setSelectionsReady(false);
-                void request.run(signal =>
-                  scanIngredientLabel(
-                    {imageBase64: photo.base64, mimeType: photo.mimeType},
-                    {signal},
-                  ),
-                );
-              }}
+              onPress={runOcr}
             />
             <Button
               label={t('ai.ingredientOcr.action.retake')}
               variant="secondary"
-              onPress={() => {
-                request.reset();
-                setSelectionsReady(false);
-                clearPhoto();
-              }}
-            />          </View>
+              onPress={onRetake}
+            />
+          </View>
         ) : null}
 
-        {request.value ? (
+        {request.value && !pantryEntry ? (
           <>
             {request.value.confidence !== 'high' ? (
               <Text variant="caption" color="warning">
