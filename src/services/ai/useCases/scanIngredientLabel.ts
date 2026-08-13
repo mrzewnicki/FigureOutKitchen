@@ -53,10 +53,11 @@ export async function scanIngredientLabel(
         systemPrompt: INGREDIENT_LABEL_OCR_SYSTEM_PROMPT,
         userContent: JSON.stringify({
           action: multi
-            ? 'Odczytaj dane produktu z załączonych zdjęć etykiety. To ten sam produkt (różne kąty / miejsca nalepek). Połącz kontekst w jeden JSON zgodny ze schematem systemowym.'
-            : 'Odczytaj dane produktu z załączonego zdjęcia etykiety opakowania. Zwróć JSON zgodny ze schematem systemowym.',
+            ? 'Odczytaj dane produktu z załączonych zdjęć etykiety (dowolny język nadruku). To ten sam produkt (różne kąty / miejsca nalepek). Połącz kontekst w jeden JSON zgodny ze schematem systemowym. Pola name, brand, ingredientsText zawsze po polsku.'
+            : 'Odczytaj dane produktu z załączonego zdjęcia etykiety opakowania (dowolny język nadruku). Zwróć JSON zgodny ze schematem systemowym. Pola name, brand, ingredientsText zawsze po polsku.',
           imageCount: images.length,
           mergeContext: multi,
+          outputLanguage: 'pl',
         }),
         images: images.map(image => ({
           base64: image.base64,

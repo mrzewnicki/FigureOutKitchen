@@ -81,6 +81,7 @@ rozstrzygnięta; klucz OpenAI z limitem budżetu skonfigurowany.
 | 5.5 | Ekran przeglądu | done | Staging do 5 zdjęć (aparat/galeria multi-select), potem wybór per pole (obecne vs OCR) |
 | 5.6 | Integracja z formularzem | done | Przycisk w `Products.Form`; zdjęcia tymczasowe; patch wraca bez nadpisywania `source.provider` |
 | 5.7 | OCR + EAN z lodówki | done | FAB aparatu na `Pantry.List`; AI zwraca opcjonalne `barcodes`; walidacja EAN → ScanResult lub Form |
+| 5.8 | Błędy OCR + etykiety wielojęzyczne | done | Toast/status przy błędzie API; brak wiecznego spinnera po OCR; prompt: dowolny język → teksty PL |
 
 ---
 

@@ -15,6 +15,7 @@ import {
 import {AiProposalBanner} from '@/features/ai/components/AiProposalBanner';
 import {AiRequestStatus} from '@/features/ai/components/AiRequestStatus';
 import {useAiRequest} from '@/features/ai/hooks/useAiRequest';
+import {aiErrorI18nKey} from '@/features/ai/model/aiErrorI18n';
 import {
   PhotoSource,
   pickPhoto,
@@ -109,6 +110,8 @@ export function IngredientScanReviewScreen() {
   const [analysisStarted, setAnalysisStarted] = useState(false);
   /** Lookup EAN / nawigacja po OCR z lodówki/katalogu. */
   const [routingBusy, setRoutingBusy] = useState(false);
+  /** true gdy finishPantryCapture rzucił — pokaż ponów bez fałszywego flashu po sukcesie. */
+  const [routingFailed, setRoutingFailed] = useState(false);
   const autoCaptureStarted = useRef(false);
 
   const roomLeft = MAX_INGREDIENT_OCR_PHOTOS - photos.length;
@@ -210,6 +213,7 @@ export function IngredientScanReviewScreen() {
 
   const finishPantryCapture = async (ocr: IngredientLabelOcrResponse) => {
     setRoutingBusy(true);
+    setRoutingFailed(false);
     try {
       const patch = ocrResponseToComparable(ocr);
       const barcode = extractValidBarcodes(ocr.barcodes)[0];
@@ -250,11 +254,13 @@ export function IngredientScanReviewScreen() {
       setPendingPatch(patch);
       navigation.replace(Routes.productForm, undefined);
     } catch {
-      setRoutingBusy(false);
+      setRoutingFailed(true);
       toast.show({
         message: t('ai.error.generic'),
         tone: 'danger',
       });
+    } finally {
+      setRoutingBusy(false);
     }
   };
 
@@ -266,6 +272,7 @@ export function IngredientScanReviewScreen() {
     }
     setSelectionsReady(false);
     setAnalysisStarted(true);
+    setRoutingFailed(false);
     const result = await request.run(signal =>
       scanIngredientLabel(
         {
@@ -277,7 +284,19 @@ export function IngredientScanReviewScreen() {
         {signal},
       ),
     );
-    if (pantryEntry && result?.ok) {
+    if (!result) {
+      return;
+    }
+    if (!result.ok) {
+      if (result.error.code !== 'cancelled') {
+        toast.show({
+          message: t(aiErrorI18nKey(result.error.code)),
+          tone: 'danger',
+        });
+      }
+      return;
+    }
+    if (pantryEntry) {
       await finishPantryCapture(result.value);
     }
   };
@@ -296,6 +315,7 @@ export function IngredientScanReviewScreen() {
       return;
     }
     setPicking(true);
+    let ocrImages: {base64: string; mimeType: string}[] | null = null;
     try {
       const picked = await pickPhoto('camera', {
         includeBase64: true,
@@ -339,15 +359,16 @@ export function IngredientScanReviewScreen() {
         }));
       addPhotos(next);
       if (pantryEntry) {
-        await runOcrWithImages(
-          next.map(photo => ({
-            base64: photo.base64,
-            mimeType: photo.mimeType,
-          })),
-        );
+        ocrImages = next.map(photo => ({
+          base64: photo.base64,
+          mimeType: photo.mimeType,
+        }));
       }
     } finally {
       setPicking(false);
+    }
+    if (ocrImages) {
+      await runOcrWithImages(ocrImages);
     }
   };
 
@@ -372,6 +393,7 @@ export function IngredientScanReviewScreen() {
     request.reset();
     setSelectionsReady(false);
     setAnalysisStarted(false);
+    setRoutingFailed(false);
     clearPhotos();
   };
 
@@ -402,7 +424,13 @@ export function IngredientScanReviewScreen() {
         <View style={{gap: theme.spacing.md}}>
           {autoCapture ? (
             <>
-              <AiRequestStatus loading={picking || routingBusy} error={null} />
+              <AiRequestStatus
+                loading={picking}
+                error={request.error}
+                onCancel={
+                  request.loading && !routingBusy ? request.cancel : undefined
+                }
+              />
               {!picking && !routingBusy ? (
                 <Button
                   label={t('ai.ingredientOcr.action.takePhoto')}
@@ -551,6 +579,46 @@ export function IngredientScanReviewScreen() {
             <Button
               label={t('common.action.retry')}
               onPress={runOcr}
+            />
+            <Button
+              label={t('ai.ingredientOcr.action.retake')}
+              variant="secondary"
+              onPress={onRetake}
+            />
+          </View>
+        ) : null}
+
+        {!request.loading &&
+        !routingBusy &&
+        !request.error &&
+        !request.value ? (
+          <View style={{gap: theme.spacing.sm}}>
+            <Text variant="body" color="textSecondary">
+              {t('ai.ingredientOcr.analysisIncomplete')}
+            </Text>
+            <Button label={t('common.action.retry')} onPress={runOcr} />
+            <Button
+              label={t('ai.ingredientOcr.action.retake')}
+              variant="secondary"
+              onPress={onRetake}
+            />
+          </View>
+        ) : null}
+
+        {routingFailed &&
+        pantryEntry &&
+        request.value &&
+        !request.loading &&
+        !routingBusy ? (
+          <View style={{gap: theme.spacing.sm}}>
+            <Text variant="body" color="textSecondary">
+              {t('ai.ingredientOcr.routingFailed')}
+            </Text>
+            <Button
+              label={t('common.action.retry')}
+              onPress={() => {
+                void finishPantryCapture(request.value!);
+              }}
             />
             <Button
               label={t('ai.ingredientOcr.action.retake')}

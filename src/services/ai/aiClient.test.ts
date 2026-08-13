@@ -50,6 +50,69 @@ describe('completeChatJson', () => {
     }
   });
 
+  it('maps 400 to invalid_response without retry', async () => {
+    const fetchImpl = jest.fn(async () => ({
+      ok: false,
+      status: 400,
+      json: async () => ({}),
+    })) as unknown as typeof fetch;
+
+    const result = await completeChatJson({
+      systemPrompt: 'sys',
+      userContent: '{}',
+      temperature: 0,
+      fetchImpl,
+    });
+
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error.code).toBe('invalid_response');
+    }
+  });
+
+  it('maps 422 to invalid_response without retry', async () => {
+    const fetchImpl = jest.fn(async () => ({
+      ok: false,
+      status: 422,
+      json: async () => ({}),
+    })) as unknown as typeof fetch;
+
+    const result = await completeChatJson({
+      systemPrompt: 'sys',
+      userContent: '{}',
+      temperature: 0,
+      fetchImpl,
+    });
+
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error.code).toBe('invalid_response');
+    }
+  });
+
+  it('retries once on HTTP 5xx then fails as network', async () => {
+    const fetchImpl = jest.fn(async () => ({
+      ok: false,
+      status: 503,
+      json: async () => ({}),
+    })) as unknown as typeof fetch;
+
+    const result = await completeChatJson({
+      systemPrompt: 'sys',
+      userContent: '{}',
+      temperature: 0,
+      fetchImpl,
+    });
+
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error.code).toBe('network');
+    }
+  });
+
   it('retries once on network failure then succeeds', async () => {
     const fetchImpl = jest
       .fn()

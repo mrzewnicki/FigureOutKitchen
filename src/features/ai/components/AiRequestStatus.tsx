@@ -3,9 +3,11 @@ import {ActivityIndicator, View} from 'react-native';
 import {useTranslation} from 'react-i18next';
 
 import {AI_DAILY_REQUEST_LIMIT} from '@/domain/types';
-import {AiError, AiErrorCode} from '@/services/ai/types';
+import {AiError} from '@/services/ai/types';
 import {Button, Text} from '@/ui/components';
 import {useTheme} from '@/ui/theme';
+
+import {aiErrorI18nKey} from '../model/aiErrorI18n';
 
 export interface AiRequestStatusProps {
   loading: boolean;
@@ -13,27 +15,6 @@ export interface AiRequestStatusProps {
   onCancel?: () => void;
   testID?: string;
 }
-
-type AiErrorI18nKey =
-  | 'ai.error.network'
-  | 'ai.error.timeout'
-  | 'ai.error.unauthorized'
-  | 'ai.error.rate_limit'
-  | 'ai.error.invalid_response'
-  | 'ai.error.daily_limit'
-  | 'ai.error.not_configured'
-  | 'ai.error.generic';
-
-const ERROR_KEY: Record<AiErrorCode, AiErrorI18nKey> = {
-  network: 'ai.error.network',
-  timeout: 'ai.error.timeout',
-  unauthorized: 'ai.error.unauthorized',
-  rate_limit: 'ai.error.rate_limit',
-  invalid_response: 'ai.error.invalid_response',
-  daily_limit: 'ai.error.daily_limit',
-  not_configured: 'ai.error.not_configured',
-  cancelled: 'ai.error.generic',
-};
 
 /**
  * Wskaźnik postępu AI z anulowaniem oraz komunikatem błędu z i18n.
@@ -80,7 +61,7 @@ export function AiRequestStatus({
       {showError && error ? (
         <View style={{gap: theme.spacing.xs}}>
           <Text variant="caption" color="danger">
-            {t(ERROR_KEY[error.code])}
+            {t(aiErrorI18nKey(error.code))}
           </Text>
           {error.code === 'daily_limit' ? (
             <Text variant="caption" color="textSecondary">

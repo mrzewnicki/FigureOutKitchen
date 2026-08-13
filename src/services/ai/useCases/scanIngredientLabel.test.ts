@@ -71,6 +71,8 @@ describe('scanIngredientLabel', () => {
         images: [{base64: 'abc123', mimeType: 'image/jpeg'}],
         timeoutMs: 20_000,
         temperature: 0.1,
+        userContent: expect.stringContaining('"outputLanguage":"pl"'),
+        systemPrompt: expect.stringContaining('zawsze po polsku'),
       }),
     );
     expect(result.ok).toBe(true);

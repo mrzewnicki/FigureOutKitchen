@@ -160,6 +160,11 @@ async function attemptOnce(input: {
     if (response.status === 429) {
       return err(aiError('rate_limit', 'OpenAI rate limit'));
     }
+    if (response.status === 400 || response.status === 422) {
+      return err(
+        aiError('invalid_response', `OpenAI HTTP ${response.status}`),
+      );
+    }
     if (!response.ok) {
       return err(
         aiError('network', `OpenAI HTTP ${response.status}`),
