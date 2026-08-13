@@ -132,6 +132,7 @@ export function FinishShoppingScreen() {
       ? products.find(product => product.id === item.productId)
       : undefined;
 
+  // Nieodznaczone zostają na liście; tekstowe też, nawet jeśli odznaczone.
   const remaining = list.items.filter(item => !item.isChecked);
 
   /**

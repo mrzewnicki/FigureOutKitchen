@@ -4,10 +4,11 @@ import {useNavigation, useRoute} from '@react-navigation/native';
 import type {RouteProp} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {useTranslation} from 'react-i18next';
-import {Check, Pencil, Square} from 'lucide-react-native';
+import {Pencil, Plus, Save} from 'lucide-react-native';
 
 import {Routes} from '@/app/navigation/routes';
 import type {AppStackParamList} from '@/app/navigation/types';
+import {matchByName} from '@/domain/search/matchName';
 import {sortByCategory} from '@/domain/shopping/buildList';
 import {isShoppingListStale} from '@/domain/shopping/generateFromPlan';
 import {parseDecimal} from '@/domain/text/parseNumber';
@@ -26,6 +27,7 @@ import {usePlannedMealsStore} from '@/features/calendar/store/usePlannedMealsSto
 import {ProductPickerSheet} from '@/features/products/components/ProductPickerSheet';
 import {useProductsStore} from '@/features/products/store/useProductsStore';
 import {formatQuantity} from '@/features/shared/format/quantity';
+import {useRegisterSideRailActions} from '@/features/shared/hooks/useRegisterSideRailActions';
 import {createLocalId} from '@/features/shared/id';
 import {CATEGORY_ICON} from '@/features/shared/i18n/categoryIcons';
 import {
@@ -39,8 +41,11 @@ import {
   Button,
   Chip,
   EmptyState,
+  ListItem,
+  OptionPickerSheet,
   QuantityInput,
   Screen,
+  SelectField,
   Sheet,
   Text,
   TextField,
@@ -53,17 +58,26 @@ import {useShoppingStore} from '../store/useShoppingStore';
 
 type Navigation = NativeStackNavigationProp<AppStackParamList>;
 
+/** Długa nazwa w wierszu listy — skrót, żeby układ nie pękał. */
+const ITEM_NAME_MAX_CHARS = 50;
+
 const SOURCE_LABEL_KEY = {
   meal: 'shopping.source.meal',
   always_ready: 'shopping.source.always_ready',
-  manual: 'shopping.source.manual',
   voice: 'shopping.source.voice',
 } as const;
+
+function truncateItemName(name: string): string {
+  if (name.length <= ITEM_NAME_MAX_CHARS) {
+    return name;
+  }
+  return `${name.slice(0, ITEM_NAME_MAX_CHARS)}…`;
+}
 
 export function ShoppingListDetailScreen() {
   const {t} = useTranslation();
   const theme = useTheme();
-  const {buttonGutter, controlsSide} = useSideActionRailInsets();
+  const {controlsSide} = useSideActionRailInsets();
   const navigation = useNavigation<Navigation>();
   const route =
     useRoute<RouteProp<AppStackParamList, typeof Routes.shoppingListDetail>>();
@@ -112,9 +126,12 @@ export function ShoppingListDetailScreen() {
   const [pickerVisible, setPickerVisible] = useState(false);
   const [formProduct, setFormProduct] = useState<Product | undefined>();
   const [formFreeText, setFormFreeText] = useState('');
+  const [formCategory, setFormCategory] = useState<ProductCategory>('other');
   const [formAmount, setFormAmount] = useState('');
   const [formUnit, setFormUnit] = useState<Unit>('g');
   const [formError, setFormError] = useState<string | undefined>();
+  const [categoryPickerOpen, setCategoryPickerOpen] = useState(false);
+  const [contextItemId, setContextItemId] = useState<Id | undefined>();
 
   // Po utworzeniu listy wchodzimy na ekran, zanim dojdzie migawka z Firestore —
   // nazwę uzupełniamy, gdy dokument się pojawi, ale nie nadpisujemy edycji.
@@ -166,6 +183,43 @@ export function ShoppingListDetailScreen() {
       }),
     );
   }, [list?.grouping, list?.items, t]);
+
+  const catalogSuggestions = useMemo(() => {
+    const query = formFreeText.trim();
+    if (query.length === 0 || formProduct !== undefined) {
+      return [];
+    }
+
+    const catalog = products.filter(product => !product.isArchived);
+    return matchByName(query, catalog, product => [
+      product.name,
+      ...product.aliases,
+    ])
+      .map(match => match.item)
+      .slice(0, 8);
+  }, [formFreeText, formProduct, products]);
+
+  const openAddSheet = () => {
+    setFormProduct(undefined);
+    setFormFreeText('');
+    setFormCategory('other');
+    setFormAmount('');
+    setFormUnit('g');
+    setFormError(undefined);
+    setIsAdding(true);
+  };
+
+  useRegisterSideRailActions(
+    () => [
+      {
+        id: 'addItem',
+        icon: Plus,
+        accessibilityLabel: t('shopping.detail.action.addItem'),
+        onPress: openAddSheet,
+      },
+    ],
+    [t],
+  );
 
   if (!list) {
     return (
@@ -230,21 +284,13 @@ export function ShoppingListDetailScreen() {
     });
   };
 
-  const openAddSheet = () => {
-    setFormProduct(undefined);
-    setFormFreeText('');
-    setFormAmount('');
-    setFormUnit('g');
-    setFormError(undefined);
-    setIsAdding(true);
-  };
-
   const openEditSheet = (item: ShoppingListItem) => {
     setEditingId(item.id);
     setFormProduct(
       item.productId ? productsById.get(item.productId) : undefined,
     );
     setFormFreeText(item.freeText ?? '');
+    setFormCategory(item.category);
     setFormAmount(String(item.quantity.amount).replace('.', ','));
     setFormUnit(item.quantity.unit);
     setFormError(undefined);
@@ -253,6 +299,16 @@ export function ShoppingListDetailScreen() {
   const closeSheets = () => {
     setIsAdding(false);
     setEditingId(undefined);
+    setCategoryPickerOpen(false);
+  };
+
+  const closeContextMenu = () => setContextItemId(undefined);
+
+  const selectFormProduct = (product: Product) => {
+    setFormProduct(product);
+    setFormFreeText('');
+    setFormCategory(product.category);
+    setFormUnit(product.defaultUnit === 'package' ? 'g' : product.defaultUnit);
   };
 
   /**
@@ -279,7 +335,7 @@ export function ShoppingListDetailScreen() {
         freeText,
         quantity,
         canonical: {amount: 0, unit: 'piece' as const},
-        category: 'other' as const,
+        category: formCategory,
         sources: base?.sources ?? [{kind: 'manual' as const, quantity}],
         isChecked: base?.isChecked ?? false,
       };
@@ -331,6 +387,7 @@ export function ShoppingListDetailScreen() {
 
   const removeItem = async (itemId: Id) => {
     closeSheets();
+    closeContextMenu();
     await persist(list.items.filter(item => item.id !== itemId));
   };
 
@@ -344,100 +401,90 @@ export function ShoppingListDetailScreen() {
   };
 
   const renderItem = ({item}: {item: ShoppingListItem}) => {
+    const inCatalog = item.productId !== undefined;
+    const showCategoryIcon = item.category !== 'other';
     const CategoryIcon = CATEGORY_ICON[item.category];
+    const fullName = labelOf(item);
+    const checkedBackground = theme.isDark
+      ? 'rgba(132, 192, 151, 0.18)'
+      : 'rgba(63, 125, 82, 0.15)';
+
     return (
-      <View
+      <Pressable
+        onPress={() => toggleChecked(item)}
+        onLongPress={() => setContextItemId(item.id)}
+        delayLongPress={350}
+        accessibilityRole="checkbox"
+        accessibilityState={{checked: item.isChecked}}
+        accessibilityLabel={fullName}
+        accessibilityHint={t('shopping.detail.contextMenu.hint')}
         style={{
-          flexDirection: 'row',
+          flexDirection: controlsSide === 'left' ? 'row' : 'row-reverse',
           alignItems: 'center',
-          gap: theme.spacing.md,
-          paddingHorizontal: theme.spacing.lg,
+          gap: theme.spacing.sm,
           paddingVertical: theme.spacing.sm,
+          paddingHorizontal: theme.spacing.lg,
+          minHeight: minTouchSize,
+          backgroundColor: item.isChecked ? checkedBackground : 'transparent',
         }}>
-        <Pressable
-          onPress={() => toggleChecked(item)}
-          accessibilityRole="checkbox"
-          accessibilityState={{checked: item.isChecked}}
-          accessibilityLabel={labelOf(item)}
+        <View
           style={{
-            flex: 1,
-            flexDirection: 'row',
+            flexDirection: controlsSide === 'left' ? 'row' : 'row-reverse',
             alignItems: 'center',
-            gap: theme.spacing.md,
-            minHeight: minTouchSize,
+            gap: theme.spacing.xs,
           }}>
-          {item.isChecked ? (
-            <Check size={22} color={theme.colors.success} />
-          ) : (
-            <Square size={22} color={theme.colors.outline} />
-          )}
-          <CategoryIcon
-            size={20}
-            color={
-              item.isChecked
-                ? theme.colors.textDisabled
-                : theme.colors.primary
-            }
-          />
-          <View style={{flex: 1, gap: 2}}>
-            <Text
-              variant={item.isChecked ? 'body' : 'bodyStrong'}
-              color={item.isChecked ? 'textDisabled' : 'textPrimary'}>
-              {labelOf(item)}
-            </Text>
-            <Text variant="caption" color="textSecondary">
-              {formatQuantity(
-                item.quantity,
-                t(UNIT_LABEL_KEY[item.quantity.unit]),
-              )}
-            </Text>
-            {item.sources.map((source, index) => (
+          {showCategoryIcon ? (
+            <CategoryIcon size={20} color={theme.colors.primary} />
+          ) : null}
+          <View
+            accessible
+            accessibilityLabel={
+              inCatalog
+                ? t('shopping.detail.inCatalog')
+                : t('shopping.detail.notInCatalog')
+            }>
+            <Save
+              size={18}
+              color={
+                inCatalog ? theme.colors.success : theme.colors.textDisabled
+              }
+            />
+          </View>
+        </View>
+
+        <View style={{flex: 1, gap: 2}}>
+          <Text variant="bodyStrong" color="textPrimary">
+            {truncateItemName(fullName)}
+          </Text>
+          <Text variant="caption" color="textSecondary">
+            {formatQuantity(
+              item.quantity,
+              t(UNIT_LABEL_KEY[item.quantity.unit]),
+            )}
+          </Text>
+          {item.sources
+            .filter(source => source.kind !== 'manual')
+            .map((source, index) => (
               <Text
                 key={`${source.kind}-${source.refId ?? index}`}
                 variant="caption"
                 color="textSecondary">
-                {source.kind === 'manual' || source.kind === 'voice'
-                  ? t(SOURCE_LABEL_KEY[source.kind])
-                  : t(SOURCE_LABEL_KEY[source.kind], {name: source.label ?? ''})}
+                {source.kind === 'voice'
+                  ? t(SOURCE_LABEL_KEY.voice)
+                  : t(SOURCE_LABEL_KEY[source.kind], {
+                      name: source.label ?? '',
+                    })}
               </Text>
             ))}
-            {item.productId === undefined ? (
-              <Badge label={t('recipes.detail.freeText')} tone="info" />
-            ) : null}
-            {item.substitution?.suggestedName ? (
-              <Badge
-                label={t('shopping.detail.substitution', {
-                  name: item.substitution.suggestedName,
-                })}
-                tone="info"
-              />
-            ) : null}
-          </View>
-        </Pressable>
-
-        {!item.isChecked ? (
-          <Pressable
-            onPress={() =>
-              navigation.navigate(Routes.aiSubstitute, {
-                missingName: labelOf(item),
-                amount: item.quantity.amount,
-                unit: item.quantity.unit,
-                shoppingListId: list.id,
-                shoppingItemId: item.id,
-              })
-            }
-            accessibilityRole="button"
-            accessibilityLabel={t('shopping.detail.action.aiSubstitute')}
-            style={{
-              minHeight: minTouchSize,
-              justifyContent: 'center',
-              paddingHorizontal: theme.spacing.xs,
-            }}>
-            <Text variant="caption" color="info">
-              {t('shopping.detail.action.aiSubstituteShort')}
-            </Text>
-          </Pressable>
-        ) : null}
+          {item.substitution?.suggestedName ? (
+            <Badge
+              label={t('shopping.detail.substitution', {
+                name: item.substitution.suggestedName,
+              })}
+              tone="info"
+            />
+          ) : null}
+        </View>
 
         <Pressable
           onPress={() => openEditSheet(item)}
@@ -448,18 +495,19 @@ export function ShoppingListDetailScreen() {
             height: minTouchSize,
             alignItems: 'center',
             justifyContent: 'center',
-            // Przyciski trailing nie wchodzą pod SideActionRail (szyna prawa).
-            marginRight: controlsSide === 'right' ? buttonGutter : 0,
           }}>
           <Pencil size={20} color={theme.colors.textSecondary} />
         </Pressable>
-      </View>
+      </Pressable>
     );
   };
 
   const hasFreeTextItems = list.items.some(
     item => item.productId === undefined,
   );
+
+  const FormCategoryIcon = CATEGORY_ICON[formCategory];
+  const contextItem = list.items.find(item => item.id === contextItemId);
 
   return (
     <Screen padded={false}>
@@ -506,12 +554,6 @@ export function ShoppingListDetailScreen() {
             total: list.items.length,
           })}
         </Text>
-
-        {hasFreeTextItems ? (
-          <Text variant="caption" color="info">
-            {t('shopping.detail.freeTextHint')}
-          </Text>
-        ) : null}
 
         {isStale ? (
           <View style={{gap: theme.spacing.sm}}>
@@ -579,12 +621,6 @@ export function ShoppingListDetailScreen() {
         }
         ListFooterComponent={
           <View style={{padding: theme.spacing.lg, gap: theme.spacing.sm}}>
-            <Button
-              label={t('shopping.detail.action.addItem')}
-              variant="secondary"
-              onPress={openAddSheet}
-            />
-
             {list.items.length > 0 && list.status !== 'done' ? (
               <Button
                 label={t('shopping.detail.action.finish')}
@@ -611,12 +647,22 @@ export function ShoppingListDetailScreen() {
               variant="ghost"
               onPress={() => void deleteList()}
             />
+
+            {hasFreeTextItems ? (
+              <Text variant="caption" color="info">
+                {t('shopping.detail.freeTextHint')}
+              </Text>
+            ) : null}
           </View>
         }
       />
 
       <Sheet
-        visible={(isAdding || editingId !== undefined) && !pickerVisible}
+        visible={
+          (isAdding || editingId !== undefined) &&
+          !pickerVisible &&
+          !categoryPickerOpen
+        }
         title={
           editingId === undefined
             ? t('shopping.detail.addItem.title')
@@ -639,12 +685,50 @@ export function ShoppingListDetailScreen() {
           />
 
           {formProduct === undefined ? (
-            <TextField
-              label={t('shopping.detail.addItem.freeText')}
-              placeholder={t('shopping.detail.addItem.freeTextPlaceholder')}
-              value={formFreeText}
-              onChangeText={setFormFreeText}
-            />
+            <>
+              {catalogSuggestions.length > 0 ? (
+                <View>
+                  <Text variant="caption" color="textSecondary">
+                    {t('shopping.detail.addItem.suggestions')}
+                  </Text>
+                  {catalogSuggestions.map(product => {
+                    const Icon = CATEGORY_ICON[product.category];
+                    return (
+                      <ListItem
+                        key={product.id}
+                        title={product.name}
+                        subtitle={[
+                          product.brand,
+                          t(CATEGORY_LABEL_KEY[product.category]),
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                        leading={
+                          <Icon size={22} color={theme.colors.primary} />
+                        }
+                        onPress={() => selectFormProduct(product)}
+                      />
+                    );
+                  })}
+                </View>
+              ) : null}
+              <TextField
+                label={t('shopping.detail.addItem.freeText')}
+                placeholder={t('shopping.detail.addItem.freeTextPlaceholder')}
+                value={formFreeText}
+                onChangeText={setFormFreeText}
+                autoCorrect={false}
+              />
+              <SelectField
+                label={t('products.form.category.label')}
+                value={t(CATEGORY_LABEL_KEY[formCategory])}
+                placeholder={t('common.field.select')}
+                leading={
+                  <FormCategoryIcon size={20} color={theme.colors.primary} />
+                }
+                onPress={() => setCategoryPickerOpen(true)}
+              />
+            </>
           ) : null}
 
           <QuantityInput
@@ -682,17 +766,60 @@ export function ShoppingListDetailScreen() {
         </View>
       </Sheet>
 
+      <Sheet
+        visible={contextItem !== undefined}
+        title={
+          contextItem
+            ? truncateItemName(labelOf(contextItem))
+            : t('shopping.detail.contextMenu.title')
+        }
+        onClose={closeContextMenu}
+        closeAccessibilityLabel={t('common.action.cancel')}>
+        {contextItem ? (
+          <View>
+            <ListItem
+              title={t('shopping.detail.action.aiSubstitute')}
+              onPress={() => {
+                const item = contextItem;
+                closeContextMenu();
+                navigation.navigate(Routes.aiSubstitute, {
+                  missingName: labelOf(item),
+                  amount: item.quantity.amount,
+                  unit: item.quantity.unit,
+                  shoppingListId: list.id,
+                  shoppingItemId: item.id,
+                });
+              }}
+            />
+            <ListItem
+              title={t('common.action.delete')}
+              onPress={() => void removeItem(contextItem.id)}
+            />
+          </View>
+        ) : null}
+      </Sheet>
+
+      <OptionPickerSheet
+        visible={categoryPickerOpen}
+        title={t('products.form.category.label')}
+        selectedValue={formCategory}
+        options={PRODUCT_CATEGORIES.map(candidate => {
+          const Icon = CATEGORY_ICON[candidate];
+          return {
+            value: candidate,
+            label: t(CATEGORY_LABEL_KEY[candidate]),
+            leading: <Icon size={22} color={theme.colors.primary} />,
+          };
+        })}
+        onSelect={value => setFormCategory(value as ProductCategory)}
+        onClose={() => setCategoryPickerOpen(false)}
+      />
+
       <ProductPickerSheet
         visible={pickerVisible}
         title={t('products.picker.title')}
         onClose={() => setPickerVisible(false)}
-        onSelect={product => {
-          setFormProduct(product);
-          setFormFreeText('');
-          setFormUnit(
-            product.defaultUnit === 'package' ? 'g' : product.defaultUnit,
-          );
-        }}
+        onSelect={selectFormProduct}
       />
     </Screen>
   );

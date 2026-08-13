@@ -68,8 +68,8 @@ zachodzą na szyny. Listy, tekst i inne elementy mogą zachodzić na strefę szy
 siedzi w flow layoutu nad tab barem — bez `overlayBottom`, żeby nie zostawiać
 pustego pasa pod polem kodu.
 Akcje list (Lodówka: skan/dodaj, Katalog produktów: skan/dodaj, Przepisy: dodaj,
-Zakupy: nowa lista) rejestrują się w `SideActionRail` przez
-`useRegisterSideRailActions` — nie w `AppBar`.
+Zakupy: nowa lista, Szczegół listy zakupów: dodaj pozycję) rejestrują się w
+`SideActionRail` przez `useRegisterSideRailActions` — nie w `AppBar`.
 AppBar bez trailing Plus/Scan na tych listach.
 
 Błędy walidacji formularzy pokazujemy bezpośrednio pod polem (`errorText`),

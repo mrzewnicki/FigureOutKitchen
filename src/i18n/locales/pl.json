@@ -875,7 +875,6 @@
     "source": {
       "meal": "Do dania: {{name}}",
       "always_ready": "Zawsze gotowy: {{name}}",
-      "manual": "Dopisane ręcznie",
       "voice": "Dodane głosem"
     },
     "grouping": {
@@ -907,10 +906,16 @@
       "name": {
         "label": "Nazwa listy"
       },
-      "checkedCount": "Odznaczone: {{checked}} z {{total}}",
-      "freeTextHint": "Pozycja tekstowa nie wejdzie do spiżarni — przy zamykaniu listy trzeba wskazać produkt.",
+      "inCatalog": "Produkt z katalogu",
+      "notInCatalog": "Bez produktu z katalogu",
+      "checkedCount": "Kupione: {{checked}} z {{total}}",
+      "freeTextHint": "Szara ikona zapisu oznacza pozycję tekstową — przy zamykaniu listy trzeba wskazać produkt z katalogu.",
       "staleBanner": "Plan posiłków zmienił się po wygenerowaniu tej listy.",
       "substitution": "Zamiennik: {{name}}",
+      "contextMenu": {
+        "title": "Akcje pozycji",
+        "hint": "Przytrzymaj, aby otworzyć menu pozycji"
+      },
       "action": {
         "addItem": "Dodaj pozycję",
         "finish": "Zakończ zakupy",
@@ -918,14 +923,14 @@
         "uncheckAll": "Odznacz wszystko",
         "removeItem": "Usuń pozycję",
         "regenerate": "Odśwież z planu",
-        "aiSubstitute": "Szukaj zamiennika z AI",
-        "aiSubstituteShort": "AI"
+        "aiSubstitute": "Szukaj zamiennika z AI"
       },
       "addItem": {
         "title": "Dodaj pozycję",
         "fromCatalog": "Wybierz z katalogu",
         "freeText": "Albo wpisz tekstem",
         "freeTextPlaceholder": "np. drożdże świeże",
+        "suggestions": "Podobne z katalogu",
         "selected": "Wybrany produkt"
       },
       "empty": {
@@ -1003,7 +1008,7 @@
     "finish": {
       "title": "Zakończ zakupy",
       "description": "Odznaczone pozycje wejdą do spiżarni jako nowe partie. Popraw ilości, jeśli w sklepie było inne opakowanie.",
-      "noChecked": "Nie odznaczyłeś żadnej pozycji. Odznacz to, co kupiłeś.",
+      "noChecked": "Nie odznaczyłeś żadnej pozycji. Dotknij rekordu na liście, żeby zaznaczyć to, co kupiłeś.",
       "unresolved": "Ta pozycja nie ma produktu z katalogu, więc nie wejdzie do spiżarni. Zostanie na liście.",
       "remaining_one": "{{count}} nieodznaczona pozycja zostanie na liście.",
       "remaining_few": "{{count}} nieodznaczone pozycje zostaną na liście.",
@@ -1442,6 +1447,8 @@
       "lowConfidenceWarning": "Odczyt jest niepewny — sprawdź wartości przed zapisaniem.",
       "missingPhoto": "Brak zdjęcia etykiety. Wróć do formularza i zrób zdjęcie ponownie.",
       "missingSession": "Brak danych formularza. Wróć i uruchom odczyt ponownie.",
+      "analysisIncomplete": "Odczyt został przerwany. Spróbuj ponownie albo zrób inne zdjęcia.",
+      "routingFailed": "Nie udało się otworzyć wyniku skanu. Spróbuj ponownie.",
       "photoCount": "{{count}} / {{max}} zdjęć",
       "maxPhotos": "Osiągnięto limit {{count}} zdjęć.",
       "multiPhotoHint": "Odczyt z {{count}} zdjęć — AI łączy kontekst.",

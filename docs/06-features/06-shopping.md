@@ -53,7 +53,17 @@ Przełącznik w nagłówku:
 
 ### Edycja ręczna
 
-- Dodanie pozycji spoza planu (produkt z katalogu lub tekst).
+- Dodanie pozycji spoza planu (produkt z katalogu lub tekst) — FAB „+” w
+  `SideActionRail` na ekranie szczegółu. Pozycja tekstowa: wybór kategorii
+  (jak w katalogu produktów) do grupowania na liście. Wpisując nazwę,
+  użytkownik dostaje podpowiedzi z katalogu (`matchByName`). Wybór podpowiedzi
+  wiąże pozycję z produktem.
+- Wiersz pozycji: ikona kategorii (ukryta dla `other`) po stronie szyny,
+  ikona zapisu (zielona = z katalogu, szara = tekst), skrócona nazwa,
+  edycja po stronie przeciwnej do szyny. Rekord może zachodzić na strefę
+  szyny. Dotknięcie rekordu (poza edycją) odznacza kupione — delikatne
+  zielone tło `rgba`. Długie przytrzymanie otwiera menu: zamiennik AI, usuń.
+  Źródło `manual` nie jest pokazywane w wierszu.
 - Zmiana ilości, usunięcie pozycji.
 - Regeneracja listy zachowuje pozycje dodane ręcznie i stan odznaczeń.
 
@@ -101,14 +111,15 @@ Szczegóły promptu i schematu odpowiedzi: `09-ai.md`.
 
 ```
 „Zakończ zakupy” →
-  dla każdej odznaczonej pozycji:
+  dla każdej odznaczonej pozycji z katalogu:
      InventoryItem (nowa partia) + InventoryTransaction(type='PURCHASE')
-  pozycje nieodznaczone: zostają na liście lub przechodzą na nową listę
+  pozycje nieodznaczone oraz tekstowe: zostają na liście
   status listy → 'done'
 ```
 
 Ekran podsumowania pozwala skorygować faktycznie kupione ilości przed zapisem
 do spiżarni (w sklepie często bierze się inne opakowanie niż planowane).
+Odznaczenie: tap w rekord na liście (zielone tło), bez osobnego checkboxa.
 
 ### Asystent głosowy (MVP 4)
 
