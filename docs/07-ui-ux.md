@@ -70,7 +70,8 @@ pustego pasa pod polem kodu.
 Akcje list (Lodówka: skan/dodaj, Katalog produktów: skan/dodaj, Przepisy: dodaj,
 Zakupy: nowa lista, Szczegół listy zakupów: dodaj pozycję) rejestrują się w
 `SideActionRail` przez `useRegisterSideRailActions` — nie w `AppBar`.
-AppBar bez trailing Plus/Scan na tych listach.
+Czyszczenie przy blur jest po `ownerId`, żeby wyścig focusu w stacku nie
+kasował FAB-ów kolejnego ekranu. AppBar bez trailing Plus/Scan na tych listach.
 
 Błędy walidacji formularzy pokazujemy bezpośrednio pod polem (`errorText`),
 nie zbiorczo na końcu ekranu. Błędy zapisu / akcji globalnej mogą zostać przy przycisku.

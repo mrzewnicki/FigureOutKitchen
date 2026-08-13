@@ -63,7 +63,8 @@ Przełącznik w nagłówku:
   edycja po stronie przeciwnej do szyny. Rekord może zachodzić na strefę
   szyny. Dotknięcie rekordu (poza edycją) odznacza kupione — delikatne
   zielone tło `rgba`. Długie przytrzymanie otwiera menu: zamiennik AI, usuń.
-  Źródło `manual` nie jest pokazywane w wierszu.
+  Źródło `manual` nie jest pokazywane w wierszu. Nagłówek jest zwarty: nazwa
+  listy w AppBar (edycja ołówkiem), chipy grupowania i licznik w jednym rzędzie.
 - Zmiana ilości, usunięcie pozycji.
 - Regeneracja listy zachowuje pozycje dodane ręcznie i stan odznaczeń.
 

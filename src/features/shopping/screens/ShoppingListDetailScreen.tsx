@@ -1,4 +1,4 @@
-import React, {useEffect, useMemo, useState} from 'react';
+import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {Pressable, SectionList, View} from 'react-native';
 import {useNavigation, useRoute} from '@react-navigation/native';
 import type {RouteProp} from '@react-navigation/native';
@@ -132,6 +132,7 @@ export function ShoppingListDetailScreen() {
   const [formError, setFormError] = useState<string | undefined>();
   const [categoryPickerOpen, setCategoryPickerOpen] = useState(false);
   const [contextItemId, setContextItemId] = useState<Id | undefined>();
+  const [isRenaming, setIsRenaming] = useState(false);
 
   // Po utworzeniu listy wchodzimy na ekran, zanim dojdzie migawka z Firestore —
   // nazwę uzupełniamy, gdy dokument się pojawi, ale nie nadpisujemy edycji.
@@ -199,7 +200,7 @@ export function ShoppingListDetailScreen() {
       .slice(0, 8);
   }, [formFreeText, formProduct, products]);
 
-  const openAddSheet = () => {
+  const openAddSheet = useCallback(() => {
     setFormProduct(undefined);
     setFormFreeText('');
     setFormCategory('other');
@@ -207,7 +208,7 @@ export function ShoppingListDetailScreen() {
     setFormUnit('g');
     setFormError(undefined);
     setIsAdding(true);
-  };
+  }, []);
 
   useRegisterSideRailActions(
     () => [
@@ -218,7 +219,7 @@ export function ShoppingListDetailScreen() {
         onPress: openAddSheet,
       },
     ],
-    [t],
+    [openAddSheet, t],
   );
 
   if (!list) {
@@ -271,7 +272,11 @@ export function ShoppingListDetailScreen() {
 
   const saveName = () => {
     const trimmed = name.trim();
-    if (trimmed.length === 0 || trimmed === list.name) {
+    if (trimmed.length === 0) {
+      setName(list.name);
+      return;
+    }
+    if (trimmed === list.name) {
       return;
     }
     void updateList(list.id, {
@@ -282,6 +287,11 @@ export function ShoppingListDetailScreen() {
       items: list.items,
       generatedAt: list.generatedAt,
     });
+  };
+
+  const finishRenaming = () => {
+    saveName();
+    setIsRenaming(false);
   };
 
   const openEditSheet = (item: ShoppingListItem) => {
@@ -514,46 +524,72 @@ export function ShoppingListDetailScreen() {
       <View
         style={{
           paddingHorizontal: theme.spacing.lg,
-          paddingTop: theme.spacing.lg,
-          gap: theme.spacing.md,
+          paddingTop: theme.spacing.md,
+          gap: theme.spacing.sm,
         }}>
         <AppBar
-          title={t('shopping.detail.title')}
+          title={name.length > 0 ? name : t('shopping.detail.title')}
           onBack={navigation.goBack}
           backAccessibilityLabel={t('common.action.back')}
+          trailing={
+            <Pressable
+              onPress={() => {
+                if (isRenaming) {
+                  finishRenaming();
+                } else {
+                  setIsRenaming(true);
+                }
+              }}
+              accessibilityRole="button"
+              accessibilityLabel={t('shopping.detail.name.label')}
+              style={{
+                width: minTouchSize,
+                height: minTouchSize,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}>
+              <Pencil size={20} color={theme.colors.textSecondary} />
+            </Pressable>
+          }
         />
 
-        <TextField
-          label={t('shopping.detail.name.label')}
-          value={name}
-          onChangeText={setName}
-          onBlur={saveName}
-        />
+        {isRenaming ? (
+          <TextField
+            accessibilityLabel={t('shopping.detail.name.label')}
+            placeholder={t('shopping.detail.name.label')}
+            value={name}
+            onChangeText={setName}
+            onBlur={finishRenaming}
+            onSubmitEditing={finishRenaming}
+            autoFocus
+            returnKeyType="done"
+          />
+        ) : null}
 
-        <View style={{gap: theme.spacing.sm}}>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: theme.spacing.sm,
+            flexWrap: 'wrap',
+          }}>
+          <Chip
+            label={t('shopping.grouping.by_category')}
+            selected={list.grouping === 'by_category'}
+            onPress={() => setGrouping('by_category')}
+          />
+          <Chip
+            label={t('shopping.grouping.by_meal')}
+            selected={list.grouping === 'by_meal'}
+            onPress={() => setGrouping('by_meal')}
+          />
           <Text variant="caption" color="textSecondary">
-            {t('shopping.grouping.label')}
+            {t('shopping.detail.checkedCount', {
+              checked: checkedCount,
+              total: list.items.length,
+            })}
           </Text>
-          <View style={{flexDirection: 'row', gap: theme.spacing.sm}}>
-            <Chip
-              label={t('shopping.grouping.by_category')}
-              selected={list.grouping === 'by_category'}
-              onPress={() => setGrouping('by_category')}
-            />
-            <Chip
-              label={t('shopping.grouping.by_meal')}
-              selected={list.grouping === 'by_meal'}
-              onPress={() => setGrouping('by_meal')}
-            />
-          </View>
         </View>
-
-        <Text variant="caption" color="textSecondary">
-          {t('shopping.detail.checkedCount', {
-            checked: checkedCount,
-            total: list.items.length,
-          })}
-        </Text>
 
         {isStale ? (
           <View style={{gap: theme.spacing.sm}}>

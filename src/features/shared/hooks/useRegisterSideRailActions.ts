@@ -8,6 +8,8 @@ import {
 
 /**
  * Podczas focusu ekranu akcje trafiają do SideActionRail; przy blur znika.
+ * Czyszczenie jest powiązane z ownerId — kolejność blur/focus przy stacku
+ * nie może skasować FAB-ów już ustawionych przez kolejny ekran.
  */
 export function useRegisterSideRailActions(
   build: () => SideRailAction[],
@@ -18,8 +20,8 @@ export function useRegisterSideRailActions(
 
   useFocusEffect(
     useCallback(() => {
-      setActions(build());
-      return () => clearActions();
+      const ownerId = setActions(build());
+      return () => clearActions(ownerId);
       // build jest świadomie poza deps — wywołujący podaje `deps`.
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, deps),
